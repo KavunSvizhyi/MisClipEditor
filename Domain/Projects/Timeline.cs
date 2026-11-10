@@ -1,0 +1,29 @@
+﻿using MisClipEditor.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Domain.Projects
+{
+    public sealed class Timeline
+    {
+        private readonly List<Track> _tracks = [];
+
+        public IReadOnlyList<Track> Tracks => _tracks;
+        public TimeSpan Duration => _tracks.Count == 0 ? TimeSpan.Zero : _tracks.Max(t => t.Duration);
+
+        public Track AddTrack(TrackKind kind, string? name = null)
+        {
+            var count = _tracks.Count(t => t.Kind == kind) + 1;
+            var track = new Track(kind, name ?? $"{kind} {count}");
+            _tracks.Add(track);
+            return track;
+        }
+
+        public void RemoveTrack(Guid trackId) => _tracks.Remove(GetTrack(trackId));
+
+        public Track GetTrack(Guid trackId) =>
+            _tracks.FirstOrDefault(t => t.Id == trackId)
+            ?? throw new DomainException("Track was not found.");
+    }
+}

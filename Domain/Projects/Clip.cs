@@ -1,0 +1,85 @@
+﻿using MisClipEditor.Domain.Common;
+using MisClipEditor.Domain.Effects;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Domain.Projects
+{
+    public sealed class Clip : Entity
+    {
+        private readonly List<ClipEffect> _effects = [];
+
+        public Clip(Guid assetId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            ValidateRange(timelineStart, sourceIn, sourceOut);
+            AssetId = assetId;
+            TimelineStart = timelineStart;
+            SourceIn = sourceIn;
+            SourceOut = sourceOut;
+        }
+
+        public Guid AssetId { get; }
+
+        public TimeSpan TimelineStart { get; private set; }
+
+        public TimeSpan SourceIn { get; private set; }
+        public TimeSpan SourceOut { get; private set; }
+
+        public double Volume { get; private set; } = 1.0;
+
+        public TimeSpan Duration => SourceOut - SourceIn;
+        public TimeSpan TimelineEnd => TimelineStart + Duration;
+
+        public IReadOnlyList<ClipEffect> Effects => _effects;
+
+        public void SetVolume(double volume)
+        {
+            if (volume is < 0 or > 4)
+                throw new DomainException("The volume should be in between of 0 and 4.");
+            Volume = volume;
+        }
+
+        public void AddEffect(ClipEffect effect) => _effects.Add(effect);
+
+        public void RemoveEffect(ClipEffect effect) => _effects.Remove(effect);
+
+        internal void MoveTo(TimeSpan newStart)
+        {
+            if (newStart < TimeSpan.Zero)
+                throw new DomainException("Positon on the timeline should be a positive number.");
+            TimelineStart = newStart;
+        }
+
+        internal void Trim(TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            ValidateRange(TimelineStart, sourceIn, sourceOut);
+            SourceIn = sourceIn;
+            SourceOut = sourceOut;
+        }
+
+        internal Clip SplitAt(TimeSpan timelinePosition)
+        {
+            var offset = timelinePosition - TimelineStart;
+            if (offset <= TimeSpan.Zero || offset >= Duration)
+                throw new DomainException("Offset should be on the clip.");
+
+            var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut);
+            right.SetVolume(Volume);
+
+            foreach (var e in _effects.Where(e => e is not FadeInEffect)) 
+                right.AddEffect(e);
+            _effects.RemoveAll(e => e is FadeOutEffect);
+
+            SourceOut = SourceIn + offset;
+            return right;
+        }
+
+        private static void ValidateRange(TimeSpan start, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            if (start < TimeSpan.Zero)
+                throw new DomainException("Position on the timeline cannot be a negative number.");
+            if (sourceIn < TimeSpan.Zero || sourceOut <= sourceIn)
+                throw new DomainException("Invalid data for the split function.");
+        }
+    }
