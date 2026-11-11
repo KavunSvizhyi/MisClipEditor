@@ -65,6 +65,26 @@ namespace MisClipEditor.Domain.Projects
             return clip;
         }
 
+        public void TrimClip(Guid trackId, Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var asset = GetAsset(track.GetClip(clipId).AssetId);
+
+            if (sourceOut > asset.Duration)
+                throw new DomainException("Clip duration is too large.");
+
+            track.TrimClip(clipId, sourceIn, sourceOut);
+        }
+
+        public void RemoveAsset(Guid assetId)
+        {
+            var asset = GetAsset(assetId);
+            if (Timeline.Tracks.Any(t => t.Clips.Any(c => c.AssetId == assetId)))
+                throw new DomainException("Media file is in the timeline.");
+
+            _assets.Remove(asset);
+        }
+
         public void Rename(string name)
         {
             if (string.IsNullOrWhiteSpace(name))

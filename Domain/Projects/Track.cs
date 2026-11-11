@@ -1,4 +1,5 @@
 ﻿using MisClipEditor.Domain.Common;
+using MisClipEditor.Domain.Effects;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -61,6 +62,39 @@ namespace MisClipEditor.Domain.Projects
             return right;
         }
 
+        public void TrimClip(Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+
+            if (sourceOut <= sourceIn)
+                throw new DomainException("Incorrect range for the trim.");
+
+            var newEnd = clip.TimelineStart + (sourceOut - sourceIn);
+            if (Overlaps(clip.TimelineStart, newEnd, ignore: clip))
+                throw new DomainException("Overlap after trim.");
+
+            clip.Trim(sourceIn, sourceOut);
+        }
+
+        public void SetClipVolume(Guid clipId, double volume)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).SetVolume(volume);
+        }
+
+        public void AddEffect(Guid clipId, ClipEffect effect)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).AddEffect(effect);
+        }
+
+        public void RemoveEffect(Guid clipId, ClipEffect effect)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).RemoveEffect(effect);
+        }
+
         public Clip GetClip(Guid clipId) =>
             _clips.FirstOrDefault(c => c.Id == clipId)
             ?? throw new DomainException("Clip was not found.");
@@ -73,3 +107,4 @@ namespace MisClipEditor.Domain.Projects
             if (IsLocked) throw new DomainException("Track is locked.");
         }
     }
+}
