@@ -1,10 +1,25 @@
-﻿using System;
+﻿using Microsoft.Extensions.DependencyInjection;
+using MisClipEditor.Application.Projects;
+using MisClipEditor.Application.Services;
+using MisClipEditor.Application.UseCases;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace MisClipEditor.Application
 {
-    internal class DependencyInjection
+    public static class DependencyInjection
     {
+        public static IServiceCollection AddApplication(this IServiceCollection services)
+        {
+            services.AddSingleton<ProjectSession>();
+
+            services.AddSingleton<ProjectService>();
+            services.AddSingleton<MediaService>();
+            services.AddSingleton<TrackService>();
+            services.AddSingleton<ClipService>();
+
+            return services;
+        }
     }
 }
