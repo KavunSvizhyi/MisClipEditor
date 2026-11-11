@@ -67,7 +67,7 @@ namespace MisClipEditor.Domain.Projects
             var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut);
             right.SetVolume(Volume);
 
-            foreach (var e in _effects.Where(e => e is not FadeInEffect)) 
+            foreach (var e in _effects.Where(e => e is not FadeInEffect))
                 right.AddEffect(e);
             _effects.RemoveAll(e => e is FadeOutEffect);
 
@@ -83,3 +83,4 @@ namespace MisClipEditor.Domain.Projects
                 throw new DomainException("Invalid data for the split function.");
         }
     }
+}
