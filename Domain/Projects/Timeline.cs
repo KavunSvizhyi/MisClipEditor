@@ -20,6 +20,13 @@ namespace MisClipEditor.Domain.Projects
             return track;
         }
 
+        public void AttachTrack(Track track)
+        {
+            if (_tracks.Any(t => t.Id == track.Id))
+                throw new DomainException("The track has been added already.");
+            _tracks.Add(track);
+        }
+
         public void RemoveTrack(Guid trackId) => _tracks.Remove(GetTrack(trackId));
 
         public Track GetTrack(Guid trackId) =>

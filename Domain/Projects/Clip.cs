@@ -10,7 +10,12 @@ namespace MisClipEditor.Domain.Projects
     {
         private readonly List<ClipEffect> _effects = [];
 
-        public Clip(Guid assetId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        public Clip(
+            Guid assetId, 
+            TimeSpan timelineStart, 
+            TimeSpan sourceIn, 
+            TimeSpan sourceOut, 
+            Guid? id = null) : base(id ?? Guid.NewGuid())
         {
             ValidateRange(timelineStart, sourceIn, sourceOut);
             AssetId = assetId;

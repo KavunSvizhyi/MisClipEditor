@@ -12,7 +12,7 @@ namespace MisClipEditor.Domain.Projects
     {
         private readonly List<Clip> _clips = [];
 
-        public Track(TrackKind kind, string name)
+        public Track(TrackKind kind, string name, Guid? id = null) : base(id ?? Guid.NewGuid())
         {
             Kind = kind;
             Name = name;

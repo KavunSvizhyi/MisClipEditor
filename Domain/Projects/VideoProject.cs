@@ -10,16 +10,23 @@ namespace MisClipEditor.Domain.Projects
     {
         private readonly List<MediaAsset> _assets = [];
 
-        public VideoProject(string name, ProjectSettings settings)
+        public VideoProject(string name, ProjectSettings settings) 
+            : this(Guid.NewGuid(), name, settings, addDefaultTracks: true) { }
+
+        private VideoProject(Guid id, string name, ProjectSettings settings, bool addDefaultTracks)
+            : base(id)
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new DomainException("The name of a project cannot be empty.");
+                throw new DomainException("Назва проєкту не може бути порожньою.");
 
             Name = name;
             Settings = settings;
 
-            Timeline.AddTrack(TrackKind.Video);
-            Timeline.AddTrack(TrackKind.Audio);
+            if (addDefaultTracks)
+            {
+                Timeline.AddTrack(TrackKind.Video);
+                Timeline.AddTrack(TrackKind.Audio);
+            }
         }
 
         public string Name { get; private set; }
@@ -90,6 +97,29 @@ namespace MisClipEditor.Domain.Projects
             if (string.IsNullOrWhiteSpace(name))
                 throw new DomainException("Name of a project cannot be empty.");
             Name = name;
+        }
+
+        public static VideoProject Restore(
+            Guid id, 
+            string name, 
+            ProjectSettings settings, 
+            IEnumerable<MediaAsset> assets, 
+            IEnumerable<Track> tracks)
+        {
+            var project = new VideoProject(id, name, settings, addDefaultTracks: false);
+
+            foreach (var asset in assets)
+                project._assets.Add(asset);
+
+            foreach (var track in tracks)
+            {
+                foreach (var clip in track.Clips)
+                    project.GetAsset(clip.AssetId);
+
+                project.Timeline.AttachTrack(track);
+            }
+
+            return project;
         }
     }
 }

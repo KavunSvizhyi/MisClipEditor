@@ -1,6 +1,7 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
+using MisClipEditor.Domain.Tests.Data;
 
 namespace MisClipEditor.Domain.Tests
 {

@@ -14,7 +14,8 @@ namespace MisClipEditor.Domain.Media
             int width, 
             int height, 
             double frameRate, 
-            bool hasAudio)
+            bool hasAudio,
+            Guid? id = null) : base(id ?? Guid.NewGuid())
         {
             if (string.IsNullOrWhiteSpace(filePath))
                 throw new DomainException("Possible empty file path.");
