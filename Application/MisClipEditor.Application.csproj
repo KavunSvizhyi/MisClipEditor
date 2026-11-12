@@ -14,11 +14,4 @@
     <ProjectReference Include="..\Domain\MisClipEditor.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Abstractions\" />
-    <Folder Include="UseCases\" />
-    <Folder Include="Projects\" />
-    <Folder Include="Rendering\" />
-  </ItemGroup>
-
 </Project>

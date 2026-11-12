@@ -6,10 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="Media\" />
-    <Folder Include="Effects\" />
-    <Folder Include="Projects\" />
-  </ItemGroup>
-
 </Project>

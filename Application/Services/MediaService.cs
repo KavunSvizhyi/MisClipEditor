@@ -1,0 +1,35 @@
+﻿using MisClipEditor.Application.Abstractions;
+using MisClipEditor.Application.Projects;
+using MisClipEditor.Domain.Media;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Application.Services
+{
+    public sealed class MediaService(IMediaAnalyzer analyzer, ProjectSession session)
+    {
+        public async Task<MediaAsset> ImportAsync(string filePath, CancellationToken ct = default)
+        {
+            var info = await analyzer.AnalyzeAsync(filePath, ct);
+            var asset = new MediaAsset(
+                filePath, 
+                info.Kind, 
+                info.Duration, 
+                info.Width, 
+                info.Height, 
+                info.FrameRate, 
+                info.HasAudio);
+
+            var result = session.Require().ImportAsset(asset);
+            session.NotifyChanged();
+            return result;
+        }
+
+        public void Remove(Guid assetId)
+        {
+            session.Require().RemoveAsset(assetId);
+            session.NotifyChanged();
+        }
+    }
+}

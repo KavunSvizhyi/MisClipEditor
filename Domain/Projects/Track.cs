@@ -1,0 +1,110 @@
+﻿using MisClipEditor.Domain.Common;
+using MisClipEditor.Domain.Effects;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Domain.Projects
+{
+    public enum TrackKind { Video, Audio }
+
+    public sealed class Track : Entity
+    {
+        private readonly List<Clip> _clips = [];
+
+        public Track(TrackKind kind, string name, Guid? id = null) : base(id ?? Guid.NewGuid())
+        {
+            Kind = kind;
+            Name = name;
+        }
+
+        public TrackKind Kind { get; }
+        public string Name { get; set; }
+        public bool IsMuted { get; set; }
+        public bool IsLocked { get; set; }
+
+        public IReadOnlyList<Clip> Clips => _clips;
+        public TimeSpan Duration => _clips.Count == 0 ? TimeSpan.Zero : _clips.Max(c => c.TimelineEnd);
+
+        public void AddClip(Clip clip)
+        {
+            EnsureUnlocked();
+            if (Overlaps(clip.TimelineStart, clip.TimelineEnd, ignore: null))
+                throw new DomainException("The one clip overlaps the other.");
+
+            _clips.Add(clip);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
+
+        public void RemoveClip(Guid clipId)
+        {
+            EnsureUnlocked();
+            _clips.Remove(GetClip(clipId));
+        }
+
+        public void MoveClip(Guid clipId, TimeSpan newStart)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+            if (Overlaps(newStart, newStart + clip.Duration, ignore: clip))
+                throw new DomainException("The new position overlaps the other clip.");
+
+            clip.MoveTo(newStart);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
+
+        public Clip SplitClip(Guid clipId, TimeSpan position)
+        {
+            EnsureUnlocked();
+            var right = GetClip(clipId).SplitAt(position);
+            _clips.Add(right);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+            return right;
+        }
+
+        public void TrimClip(Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+
+            if (sourceOut <= sourceIn)
+                throw new DomainException("Incorrect range for the trim.");
+
+            var newEnd = clip.TimelineStart + (sourceOut - sourceIn);
+            if (Overlaps(clip.TimelineStart, newEnd, ignore: clip))
+                throw new DomainException("Overlap after trim.");
+
+            clip.Trim(sourceIn, sourceOut);
+        }
+
+        public void SetClipVolume(Guid clipId, double volume)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).SetVolume(volume);
+        }
+
+        public void AddEffect(Guid clipId, ClipEffect effect)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).AddEffect(effect);
+        }
+
+        public void RemoveEffect(Guid clipId, ClipEffect effect)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).RemoveEffect(effect);
+        }
+
+        public Clip GetClip(Guid clipId) =>
+            _clips.FirstOrDefault(c => c.Id == clipId)
+            ?? throw new DomainException("Clip was not found.");
+
+        private bool Overlaps(TimeSpan start, TimeSpan end, Clip? ignore) =>
+            _clips.Any(c => c != ignore && start < c.TimelineEnd && c.TimelineStart < end);
+
+        private void EnsureUnlocked()
+        {
+            if (IsLocked) throw new DomainException("Track is locked.");
+        }
+    }
+}

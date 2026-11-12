@@ -1,0 +1,67 @@
+﻿using MisClipEditor.Application.Projects;
+using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Projects;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Application.Services
+{
+    public sealed class ClipService(ProjectSession session)
+    {
+        public Clip Add(
+            Guid trackId, Guid assetId, TimeSpan timelineStart,
+            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+        {
+            var clip = session.Require()
+                .AddClip(trackId, assetId, timelineStart, sourceIn, sourceOut);
+            session.NotifyChanged();
+            return clip;
+        }
+
+        public void Move(Guid trackId, Guid clipId, TimeSpan newStart)
+        {
+            GetTrack(trackId).MoveClip(clipId, newStart);
+            session.NotifyChanged();
+        }
+
+        public void Remove(Guid trackId, Guid clipId)
+        {
+            GetTrack(trackId).RemoveClip(clipId);
+            session.NotifyChanged();
+        }
+
+        public Clip Split(Guid trackId, Guid clipId, TimeSpan position)
+        {
+            var right = GetTrack(trackId).SplitClip(clipId, position);
+            session.NotifyChanged();
+            return right;
+        }
+
+        public void Trim(Guid trackId, Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            session.Require().TrimClip(trackId, clipId, sourceIn, sourceOut);
+            session.NotifyChanged();
+        }
+
+        public void SetVolume(Guid trackId, Guid clipId, double volume)
+        {
+            GetTrack(trackId).SetClipVolume(clipId, volume);
+            session.NotifyChanged();
+        }
+
+        public void AddEffect(Guid trackId, Guid clipId, ClipEffect effect)
+        {
+            GetTrack(trackId).AddEffect(clipId, effect);
+            session.NotifyChanged();
+        }
+
+        public void RemoveEffect(Guid trackId, Guid clipId, ClipEffect effect)
+        {
+            GetTrack(trackId).RemoveEffect(clipId, effect);
+            session.NotifyChanged();
+        }
+
+        private Track GetTrack(Guid trackId) => session.Require().Timeline.GetTrack(trackId);
+    }
+}
