@@ -3,7 +3,9 @@
     <Project Path="Application/MisClipEditor.Application.csproj" />
     <Project Path="Domain/MisClipEditor.Domain.csproj" />
   </Folder>
-  <Folder Name="/Infrastructure/" />
+  <Folder Name="/Infrastructure/">
+    <Project Path="MisClipEditor.Infrastructure/MisClipEditor.Infrastructure.csproj" Id="87b31415-2c43-43dc-a10a-c018f4c72740" />
+  </Folder>
   <Folder Name="/Presentation/" />
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />

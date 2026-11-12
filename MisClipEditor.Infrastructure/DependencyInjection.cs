@@ -1,0 +1,10 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Infrastructure
+{
+    internal class DependencyInjection
+    {
+    }
+}
