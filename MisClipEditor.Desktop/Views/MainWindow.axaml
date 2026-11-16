@@ -1,42 +1,35 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MisClipEditor.Desktop.ViewModels"
-        xmlns:c="using:MisClipEditor.Desktop.Controls"
+        xmlns:vmstart="using:MisClipEditor.Desktop.ViewModels.Start"
+        xmlns:vmworkspace="using:MisClipEditor.Desktop.ViewModels.Workspace"
+        xmlns:shell="using:MisClipEditor.Desktop.Views.Shell"
+        xmlns:start="using:MisClipEditor.Desktop.Views.Start"
+        xmlns:workspace="using:MisClipEditor.Desktop.Views.Workspace"
         x:Class="MisClipEditor.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Width="1280" Height="800"
         MinWidth="960" MinHeight="600"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="None"
+        ExtendClientAreaTitleBarHeightHint="-1">
 
     <DockPanel>
 
-        <!-- Імітація Header -->
-        <Border DockPanel.Dock="Top"
-                Height="{DynamicResource HeaderHeight}"
-                Background="{DynamicResource HeaderBackgroundBrush}"
-                BorderBrush="{DynamicResource DividerBrush}"
-                BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Margin="12,0" Spacing="12">
-                <c:Icon Data="{DynamicResource Icon.Logo}" Stroke="{DynamicResource IconActiveBrush}" />
-                <TextBlock Text="VideoEditor" VerticalAlignment="Center" />
-            </StackPanel>
-        </Border>
+        <shell:HeaderView DockPanel.Dock="Top" DataContext="{Binding Header}" />
 
-        <!-- Тест іконок -->
-        <WrapPanel Margin="24">
-            <c:Icon Data="{DynamicResource Icon.Media}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Effects}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Transitions}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Objects}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Play}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Scissors}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Trash}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Lock}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Mute}" Margin="8" />
-            <c:Icon Data="{DynamicResource Icon.Settings}" Margin="8" Size="32" />
-            <c:Icon Data="{DynamicResource Icon.Close}" Margin="8" Stroke="{DynamicResource DangerBrush}" />
-        </WrapPanel>
+        <ContentControl Content="{Binding CurrentPage}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vmstart:StartViewModel">
+                    <start:StartView />
+                </DataTemplate>
+                <DataTemplate DataType="vmworkspace:WorkspaceViewModel">
+                    <workspace:WorkspaceView />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
 
     </DockPanel>
 </Window>

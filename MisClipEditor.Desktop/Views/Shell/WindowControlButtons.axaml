@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             x:Class="MisClipEditor.Desktop.Views.Shell.WindowControlButtons">
+
+    <StackPanel Orientation="Horizontal">
+
+        <Button Classes="header-button" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
+            <c:Icon Data="{DynamicResource Icon.Minimize}" Size="{DynamicResource IconSizeS}" />
+        </Button>
+
+        <Button x:Name="MaximizeButton" Classes="header-button" Click="OnMaximizeClick">
+            <Panel>
+                <c:Icon x:Name="MaximizeIcon"
+                        Data="{DynamicResource Icon.Maximize}"
+                        Size="{DynamicResource IconSizeS}" />
+                <c:Icon x:Name="RestoreIcon"
+                        Data="{DynamicResource Icon.Restore}"
+                        Size="{DynamicResource IconSizeS}"
+                        IsVisible="False" />
+            </Panel>
+        </Button>
+
+        <Button Classes="header-button header-close" Click="OnCloseClick" ToolTip.Tip="Close">
+            <c:Icon Data="{DynamicResource Icon.Close}" Size="{DynamicResource IconSizeS}" />
+        </Button>
+
+    </StackPanel>
+</UserControl>

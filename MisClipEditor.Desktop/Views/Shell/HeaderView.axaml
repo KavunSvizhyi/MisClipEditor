@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:MisClipEditor.Desktop"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Shell"
+             xmlns:shell="using:MisClipEditor.Desktop.Views.Shell"
+             x:Class="MisClipEditor.Desktop.Views.Shell.HeaderView"
+             x:DataType="vm:HeaderViewModel"
+             Height="{DynamicResource HeaderHeight}">
+
+    <Border Background="{DynamicResource HeaderBackgroundBrush}"
+            BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="0,0,0,1">
+
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+
+            <!-- Логотип і назва -->
+            <Button Grid.Column="0"
+                    Classes="header-logo"
+                    Command="{Binding GoToStartCommand}"
+                    ToolTip.Tip="To the Home page">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
+                    <c:Icon Data="{DynamicResource Icon.Logo}"
+                            Stroke="{DynamicResource IconActiveBrush}" />
+                    <TextBlock Text="{x:Static app:AppInfo.Name}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <!-- Зона перетягування вікна -->
+            <Border x:Name="DragZone" Grid.Column="1" Background="Transparent" />
+
+            <Button Grid.Column="2"
+                    Classes="header-button"
+                    Command="{Binding OpenSettingsCommand}"
+                    ToolTip.Tip="Settings">
+                <c:Icon Data="{DynamicResource Icon.Settings}" />
+            </Button>
+
+            <shell:WindowControlButtons Grid.Column="3" />
+
+        </Grid>
+    </Border>
+</UserControl>

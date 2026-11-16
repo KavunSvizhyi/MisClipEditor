@@ -4,7 +4,8 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.Services
 {
-    internal class ISettingsService
+    public interface IUnsavedChangesGuard
     {
+        Task<bool> ConfirmAsync();
     }
 }

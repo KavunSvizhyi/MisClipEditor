@@ -1,8 +1,13 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using MisClipEditor.Desktop.Services;
+using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using MisClipEditor.Desktop.ViewModels.Shell;
+using MisClipEditor.Desktop.ViewModels.Start;
+using MisClipEditor.Desktop.ViewModels.Workspace;
+using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
+using MisClipEditor.Desktop.ViewModels.Workspace.Player;
+using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 
 namespace MisClipEditor.Desktop.Composition
 {
@@ -10,7 +15,26 @@ namespace MisClipEditor.Desktop.Composition
     {
         public static IServiceCollection AddPresentation(this IServiceCollection services)
         {
+            // UI-сервіси
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IDialogService, DialogService>();
+            services.AddSingleton<IFilePickerService, FilePickerService>();
+            services.AddSingleton<IUnsavedChangesGuard, UnsavedChangesGuard>();
+
+            // ViewModel
             services.AddSingleton<MainWindowViewModel>();
+            services.AddSingleton<HeaderViewModel>();
+            services.AddSingleton<StartViewModel>();
+
+            services.AddSingleton<WorkspaceViewModel>();
+            services.AddSingleton<NavigationRailViewModel>();
+            services.AddSingleton<MediaPanelViewModel>();
+            services.AddSingleton<EffectsPanelViewModel>();
+            services.AddSingleton<TransitionsPanelViewModel>();
+            services.AddSingleton<ObjectsPanelViewModel>();
+            services.AddSingleton<PlayerPlaceholderViewModel>();
+            services.AddSingleton<TimelineViewModel>();
+
             return services;
         }
     }

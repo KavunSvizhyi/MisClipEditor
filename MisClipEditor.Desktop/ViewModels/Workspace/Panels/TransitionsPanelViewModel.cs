@@ -4,7 +4,5 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
-    internal class TransitionsPanelViewModel
-    {
-    }
+    public sealed class TransitionsPanelViewModel() : SidePanelViewModel(SidePanelKind.Transitions, "Transitions");
 }

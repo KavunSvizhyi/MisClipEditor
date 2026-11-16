@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Start"
+             x:Class="MisClipEditor.Desktop.Views.Start.StartView"
+             x:DataType="vm:StartViewModel">
+
+    <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="{DynamicResource SpaceL}">
+        <TextBlock Text="Home page" Classes="heading" HorizontalAlignment="Center" />
+        <TextBlock Text="Temporary" Classes="secondary" HorizontalAlignment="Center" />
+        <Button Content="Create new project"
+                Classes="primary"
+                HorizontalAlignment="Center"
+                Command="{Binding CreateProjectCommand}" />
+    </StackPanel>
+</UserControl>

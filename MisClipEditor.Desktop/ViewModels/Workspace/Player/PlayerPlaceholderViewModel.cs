@@ -4,7 +4,5 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 {
-    internal class PlayerPlaceholderViewModel
-    {
-    }
+    public sealed class PlayerPlaceholderViewModel : ViewModelBase;
 }

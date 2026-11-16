@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace MisClipEditor.Desktop.Services
+namespace MisClipEditor.Desktop.Services.Contracts
 {
-    internal class IFilePickerService
+    internal class IUiDispatcher
     {
     }
 }

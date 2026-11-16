@@ -2,8 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Common.axaml" />
-
-    <!-- Додаватимуться на наступних кроках:
-         Controls/Header.axaml, Controls/NavigationRail.axaml, Controls/Timeline.axaml -->
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Header.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/NavigationRail.axaml" />
 
 </Styles>

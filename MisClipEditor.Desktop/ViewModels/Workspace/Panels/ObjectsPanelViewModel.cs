@@ -4,7 +4,5 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
-    internal class ObjectsPanelViewModel
-    {
-    }
+    public sealed class ObjectsPanelViewModel() : SidePanelViewModel(SidePanelKind.Objects, "Objects");
 }

@@ -21,6 +21,14 @@ namespace MisClipEditor.Application.Projects
             Changed?.Invoke();
         }
 
+        public void Close()
+        {
+            Current = null;
+            FilePath = null;
+            IsDirty = false;
+            Changed?.Invoke();
+        }
+
         public VideoProject Require() =>
             Current ?? throw new InvalidOperationException("A project is not opened.");
 
