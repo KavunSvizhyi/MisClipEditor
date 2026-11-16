@@ -6,7 +6,7 @@ using MisClipEditor.Desktop.Views;
 
 namespace MisClipEditor.Desktop;
 
-public partial class App : Application
+public partial class App : Avalonia.Application
 {
     public override void Initialize()
     {
