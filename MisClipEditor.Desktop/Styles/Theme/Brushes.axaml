@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Фони областей -->
+    <SolidColorBrush x:Key="AppBackgroundBrush"          Color="{DynamicResource ColorGray950}" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush"       Color="{DynamicResource ColorGray900}" />
+    <SolidColorBrush x:Key="NavRailBackgroundBrush"      Color="{DynamicResource ColorGray900}" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush"        Color="{DynamicResource ColorGray850}" />
+    <SolidColorBrush x:Key="PanelRaisedBackgroundBrush"  Color="{DynamicResource ColorGray800}" />
+    <SolidColorBrush x:Key="PlayerBackgroundBrush"       Color="{DynamicResource ColorGray950}" />
+
+    <!-- Таймлайн -->
+    <SolidColorBrush x:Key="TimelineBackgroundBrush"     Color="{DynamicResource ColorGray900}" />
+    <SolidColorBrush x:Key="RulerBackgroundBrush"        Color="{DynamicResource ColorGray900}" />
+    <SolidColorBrush x:Key="TrackBackgroundBrush"        Color="{DynamicResource ColorGray850}" />
+    <SolidColorBrush x:Key="TrackHeaderBackgroundBrush"  Color="{DynamicResource ColorGray800}" />
+    <SolidColorBrush x:Key="ClipVideoBrush"              Color="{DynamicResource ColorClipVideo}" />
+    <SolidColorBrush x:Key="ClipAudioBrush"              Color="{DynamicResource ColorClipAudio}" />
+    <SolidColorBrush x:Key="ClipSelectedBorderBrush"     Color="{DynamicResource ColorAccent}" />
+    <SolidColorBrush x:Key="PlayheadBrush"               Color="{DynamicResource ColorDanger}" />
+
+    <!-- Лінії та розділювачі -->
+    <SolidColorBrush x:Key="DividerBrush"                Color="{DynamicResource ColorGray700}" />
+    <SolidColorBrush x:Key="SplitterBrush"               Color="{DynamicResource ColorGray800}" />
+    <SolidColorBrush x:Key="SplitterHoverBrush"          Color="{DynamicResource ColorAccent}" />
+
+    <!-- Текст -->
+    <SolidColorBrush x:Key="TextPrimaryBrush"            Color="{DynamicResource ColorGray100}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush"          Color="{DynamicResource ColorGray300}" />
+    <SolidColorBrush x:Key="TextDisabledBrush"           Color="{DynamicResource ColorGray500}" />
+    <SolidColorBrush x:Key="TextOnAccentBrush"           Color="{DynamicResource ColorWhite}" />
+
+    <!-- Іконки -->
+    <SolidColorBrush x:Key="IconBrush"                   Color="{DynamicResource ColorGray200}" />
+    <SolidColorBrush x:Key="IconMutedBrush"              Color="{DynamicResource ColorGray400}" />
+    <SolidColorBrush x:Key="IconActiveBrush"             Color="{DynamicResource ColorAccent}" />
+
+    <!-- Акцент -->
+    <SolidColorBrush x:Key="AccentBrush"                 Color="{DynamicResource ColorAccent}" />
+    <SolidColorBrush x:Key="AccentHoverBrush"            Color="{DynamicResource ColorAccentHover}" />
+    <SolidColorBrush x:Key="AccentPressedBrush"          Color="{DynamicResource ColorAccentPressed}" />
+
+    <!-- Інтерактивні стани -->
+    <SolidColorBrush x:Key="HoverBackgroundBrush"        Color="{DynamicResource ColorGray700}" />
+    <SolidColorBrush x:Key="PressedBackgroundBrush"      Color="{DynamicResource ColorGray600}" />
+    <SolidColorBrush x:Key="NavItemActiveBackgroundBrush" Color="{DynamicResource ColorGray800}" />
+    <SolidColorBrush x:Key="NavItemActiveIndicatorBrush" Color="{DynamicResource ColorAccent}" />
+    <SolidColorBrush x:Key="CloseButtonHoverBrush"       Color="{DynamicResource ColorDanger}" />
+
+    <!-- Статуси -->
+    <SolidColorBrush x:Key="DangerBrush"                 Color="{DynamicResource ColorDanger}" />
+    <SolidColorBrush x:Key="SuccessBrush"                Color="{DynamicResource ColorSuccess}" />
+    <SolidColorBrush x:Key="WarningBrush"                Color="{DynamicResource ColorWarning}" />
+
+</ResourceDictionary>

@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Dark">
+
+            <!-- Нейтральна шкала -->
+            <Color x:Key="ColorGray950">#0F1115</Color>
+            <Color x:Key="ColorGray900">#15181D</Color>
+            <Color x:Key="ColorGray850">#1B1F26</Color>
+            <Color x:Key="ColorGray800">#222730</Color>
+            <Color x:Key="ColorGray700">#2C323D</Color>
+            <Color x:Key="ColorGray600">#3A4150</Color>
+            <Color x:Key="ColorGray500">#566074</Color>
+            <Color x:Key="ColorGray400">#7C879B</Color>
+            <Color x:Key="ColorGray300">#A3ACBD</Color>
+            <Color x:Key="ColorGray200">#C9CFDA</Color>
+            <Color x:Key="ColorGray100">#E6E9EF</Color>
+            <Color x:Key="ColorWhite">#FFFFFF</Color>
+
+            <!-- Акцент -->
+            <Color x:Key="ColorAccent">#4C8DFF</Color>
+            <Color x:Key="ColorAccentHover">#6AA0FF</Color>
+            <Color x:Key="ColorAccentPressed">#3A76E0</Color>
+
+            <!-- Стани -->
+            <Color x:Key="ColorDanger">#E5484D</Color>
+            <Color x:Key="ColorSuccess">#30A46C</Color>
+            <Color x:Key="ColorWarning">#F5A524</Color>
+
+            <!-- Кліпи на таймлайні -->
+            <Color x:Key="ColorClipVideo">#3B6FD4</Color>
+            <Color x:Key="ColorClipAudio">#2E9E7A</Color>
+
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

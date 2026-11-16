@@ -1,6 +1,7 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MisClipEditor.Desktop.ViewModels"
+        xmlns:c="using:MisClipEditor.Desktop.Controls"
         x:Class="MisClipEditor.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
@@ -8,7 +9,34 @@
         MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterScreen">
 
-    <TextBlock Text="VideoEditor"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+    <DockPanel>
+
+        <!-- Імітація Header -->
+        <Border DockPanel.Dock="Top"
+                Height="{DynamicResource HeaderHeight}"
+                Background="{DynamicResource HeaderBackgroundBrush}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Margin="12,0" Spacing="12">
+                <c:Icon Data="{DynamicResource Icon.Logo}" Stroke="{DynamicResource IconActiveBrush}" />
+                <TextBlock Text="VideoEditor" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Тест іконок -->
+        <WrapPanel Margin="24">
+            <c:Icon Data="{DynamicResource Icon.Media}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Effects}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Transitions}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Objects}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Play}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Scissors}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Trash}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Lock}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Mute}" Margin="8" />
+            <c:Icon Data="{DynamicResource Icon.Settings}" Margin="8" Size="32" />
+            <c:Icon Data="{DynamicResource Icon.Close}" Margin="8" Stroke="{DynamicResource DangerBrush}" />
+        </WrapPanel>
+
+    </DockPanel>
 </Window>

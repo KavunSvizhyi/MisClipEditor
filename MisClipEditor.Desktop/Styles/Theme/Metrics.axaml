@@ -1,0 +1,47 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Каркас вікна -->
+    <x:Double x:Key="HeaderHeight">40</x:Double>
+    <x:Double x:Key="WindowButtonWidth">46</x:Double>
+    <GridLength x:Key="NavRailWidth">72</GridLength>
+    <x:Double x:Key="NavItemHeight">64</x:Double>
+    <x:Double x:Key="SidePanelDefaultWidth">320</x:Double>
+    <x:Double x:Key="SidePanelMinWidth">220</x:Double>
+    <x:Double x:Key="SidePanelMaxWidth">560</x:Double>
+    <x:Double x:Key="PlayerMinHeight">240</x:Double>
+    <x:Double x:Key="TimelineDefaultHeight">300</x:Double>
+    <x:Double x:Key="TimelineMinHeight">180</x:Double>
+    <x:Double x:Key="SplitterSize">4</x:Double>
+
+    <!-- Таймлайн -->
+    <x:Double x:Key="RulerHeight">28</x:Double>
+    <x:Double x:Key="TrackHeight">56</x:Double>
+    <x:Double x:Key="TrackHeaderWidth">160</x:Double>
+    <x:Double x:Key="TimelineToolbarHeight">40</x:Double>
+
+    <!-- Відступи -->
+    <x:Double x:Key="SpaceXS">4</x:Double>
+    <x:Double x:Key="SpaceS">8</x:Double>
+    <x:Double x:Key="SpaceM">12</x:Double>
+    <x:Double x:Key="SpaceL">16</x:Double>
+    <Thickness x:Key="PaddingS">8</Thickness>
+    <Thickness x:Key="PaddingM">12</Thickness>
+    <Thickness x:Key="PaddingL">16</Thickness>
+
+    <!-- Заокруглення -->
+    <CornerRadius x:Key="RadiusS">4</CornerRadius>
+    <CornerRadius x:Key="RadiusM">8</CornerRadius>
+
+    <!-- Іконки -->
+    <x:Double x:Key="IconSizeS">16</x:Double>
+    <x:Double x:Key="IconSizeM">20</x:Double>
+    <x:Double x:Key="IconSizeL">24</x:Double>
+
+    <!-- Шрифти -->
+    <x:Double x:Key="FontSizeCaption">11</x:Double>
+    <x:Double x:Key="FontSizeBody">13</x:Double>
+    <x:Double x:Key="FontSizeTitle">15</x:Double>
+    <x:Double x:Key="FontSizeHeading">20</x:Double>
+
+</ResourceDictionary>
