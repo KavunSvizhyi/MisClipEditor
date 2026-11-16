@@ -1,26 +1,31 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
+using MisClipEditor.Desktop.Composition;
 using MisClipEditor.Desktop.ViewModels;
 using MisClipEditor.Desktop.Views;
+using AvaloniaApplication = Avalonia.Application;
 
 namespace MisClipEditor.Desktop;
 
-public partial class App : Avalonia.Application
+public partial class App : AvaloniaApplication
 {
-    public override void Initialize()
-    {
-        AvaloniaXamlLoader.Load(this);
-    }
+    private ServiceProvider? _provider;
+
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
+        _provider = AppBootstrapper.Build();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainWindowViewModel(),
+                DataContext = _provider.GetRequiredService<MainWindowViewModel>()
             };
+            desktop.Exit += (_, _) => _provider.Dispose();
         }
 
         base.OnFrameworkInitializationCompleted();

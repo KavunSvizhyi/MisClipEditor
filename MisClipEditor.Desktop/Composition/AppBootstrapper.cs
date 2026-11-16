@@ -19,7 +19,7 @@ namespace MisClipEditor.Desktop.Composition
 
             return services.BuildServiceProvider(new ServiceProviderOptions
             {
-                ValidateOnBuild = true,   // помилки реєстрації видно одразу при старті
+                ValidateOnBuild = true,
                 ValidateScopes = true
             });
         }

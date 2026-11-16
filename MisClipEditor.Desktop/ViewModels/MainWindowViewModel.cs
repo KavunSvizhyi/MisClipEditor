@@ -1,9 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using MisClipEditor.Application.Projects;
 
 namespace MisClipEditor.Desktop.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel(ProjectSession session) : ViewModelBase
 {
-    [ObservableProperty]
-    public partial string Greeting { get; set; } = "Welcome to Avalonia!";
+    public string Title =>
+        session.Current is { } project
+            ? $"{project.Name}{(session.IsDirty ? " *" : "")} — VideoEditor"
+            : "VideoEditor";
 }
