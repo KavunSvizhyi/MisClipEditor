@@ -1,10 +1,11 @@
-﻿using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Common;
+using MisClipEditor.Domain.Projects;
+using System.Collections.ObjectModel;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
@@ -15,9 +16,11 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private readonly IFilePickerService _files;
         private readonly IDialogService _dialogs;
         private readonly IThumbnailCache _thumbnails;
+        private readonly ClipService _clips;
 
         public MediaPanelViewModel(
             MediaService media,
+            ClipService clips,
             ProjectSession session,
             IFilePickerService files,
             IDialogService dialogs,
@@ -25,6 +28,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             : base(SidePanelKind.Media, "Imported files")
         {
             _media = media;
+            _clips = clips;
             _session = session;
             _files = files;
             _dialogs = dialogs;
@@ -66,6 +70,30 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
                 await _dialogs.ShowErrorAsync("Could not import the file", string.Join(Environment.NewLine, errors));
         }
 
+        private async Task AddToTimelineAsync(MediaAssetViewModel tile)
+        {
+            var project = _session.Require();
+            var kind = tile.IsVideo ? TrackKind.Video : TrackKind.Audio;
+
+            var track = project.Timeline.Tracks.FirstOrDefault(t => t.Kind == kind && !t.IsLocked);
+            if (track is null)
+            {
+                await _dialogs.ShowErrorAsync(
+                    "Не вдалося додати кліп",
+                    tile.IsVideo ? "Немає вільної відеодоріжки." : "Немає вільної аудіодоріжки.");
+                return;
+            }
+
+            try
+            {
+                _clips.Add(track.Id, tile.Id, track.Duration);
+            }
+            catch (DomainException e)
+            {
+                await _dialogs.ShowErrorAsync("Не вдалося додати кліп", e.Message);
+            }
+        }
+
         [RelayCommand]
         private Task RemoveSelectedAsync() =>
             SelectedAsset is { } asset ? RemoveAsync(asset) : Task.CompletedTask;
@@ -97,7 +125,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             {
                 if (Assets.Any(vm => vm.Id == asset.Id)) continue;
 
-                var tile = new MediaAssetViewModel(asset, _thumbnails, RemoveAsync);
+                var tile = new MediaAssetViewModel(asset, _thumbnails, RemoveAsync, AddToTimelineAsync);
                 Assets.Add(tile);
                 _ = tile.LoadThumbnailAsync();  
             }

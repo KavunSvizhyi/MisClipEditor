@@ -56,6 +56,7 @@
 
                             <StackPanel.ContextMenu>
                                 <ContextMenu>
+                                    <MenuItem Header="Add to the timeline" Command="{Binding AddToTimelineCommand}" />
                                     <MenuItem Header="Delete from the project"
                                               Command="{Binding RemoveCommand}" />
                                 </ContextMenu>

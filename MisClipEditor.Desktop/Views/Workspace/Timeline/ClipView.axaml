@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.ClipView"
+             x:DataType="vm:ClipViewModel"
+             Width="{Binding Width}"
+             Height="{DynamicResource ClipHeight}">
+
+    <Border Classes="clip"
+            Classes.video="{Binding IsVideo}"
+            Classes.audio="{Binding IsAudio}"
+            Classes.selected="{Binding IsSelected}"
+            ToolTip.Tip="{Binding Name}">
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock Classes="clip-duration" Text="{Binding DurationText}" />
+        </StackPanel>
+    </Border>
+</UserControl>

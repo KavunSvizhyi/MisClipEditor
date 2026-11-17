@@ -57,5 +57,12 @@
     <SolidColorBrush x:Key="MediaTileSelectedBorderBrush" Color="{DynamicResource ColorAccent}" />
     <SolidColorBrush x:Key="MediaThumbnailBackgroundBrush" Color="{DynamicResource ColorGray900}" />
     <SolidColorBrush x:Key="BadgeBackgroundBrush"         Color="{DynamicResource ColorScrim}" />
+    
+    <!-- Індикатор незбережених змін -->
+    <SolidColorBrush x:Key="UnsavedIndicatorBrush" Color="{DynamicResource ColorWarning}" />
+
+    <!-- Лінійка -->
+    <SolidColorBrush x:Key="RulerTickBrush"  Color="{DynamicResource ColorGray500}" />
+    <SolidColorBrush x:Key="RulerLabelBrush" Color="{DynamicResource ColorGray300}" />
 
 </ResourceDictionary>

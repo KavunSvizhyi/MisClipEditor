@@ -29,7 +29,36 @@
             </Button>
 
             <!-- Зона перетягування вікна -->
-            <Border x:Name="DragZone" Grid.Column="1" Background="Transparent" />
+            <Border x:Name="DragZone" Grid.Column="1" Background="Transparent">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="{DynamicResource SpaceS}"
+                            IsHitTestVisible="False"
+                            IsVisible="{Binding HasProject}">
+
+                    <TextBlock Text="{Binding ProjectName}"
+                               Classes="secondary"
+                               MaxWidth="480"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="{DynamicResource SpaceXS}"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding IsDirty}">
+                        <Ellipse Width="{DynamicResource UnsavedIndicatorSize}"
+                                 Height="{DynamicResource UnsavedIndicatorSize}"
+                                 Fill="{DynamicResource UnsavedIndicatorBrush}"
+                                 VerticalAlignment="Center" />
+                        <TextBlock Text="Unsaved changes"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   Foreground="{DynamicResource UnsavedIndicatorBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
 
             <Button Grid.Column="2"
                     Classes="header-button"

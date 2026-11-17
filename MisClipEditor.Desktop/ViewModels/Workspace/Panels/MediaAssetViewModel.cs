@@ -8,7 +8,10 @@ using MisClipEditor.Domain.Media;
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
     public sealed partial class MediaAssetViewModel(
-    MediaAsset asset, IThumbnailCache thumbnails, Func<MediaAssetViewModel, Task> remove) : ViewModelBase
+        MediaAsset asset, 
+        IThumbnailCache thumbnails, 
+        Func<MediaAssetViewModel, Task> remove,
+        Func<MediaAssetViewModel, Task> addToTimeline) : ViewModelBase
     {
         public Guid Id => asset.Id;
         public string FileName => asset.FileName;
@@ -18,7 +21,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         public string Duration => TimeFormat.Short(asset.Duration);
         public string Details => IsVideo ? $"{asset.Width}×{asset.Height}" : "Аудіо";
 
-        /// <summary>Ключ іконки у Icons.axaml, поки немає мініатюри (і для аудіо).</summary>
         public string PlaceholderIconKey => IsVideo ? "Icon.Video" : "Icon.Audio";
 
         [ObservableProperty]
@@ -32,5 +34,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
         [RelayCommand]
         private Task Remove() => remove(this);
+
+        [RelayCommand]
+        private Task AddToTimeline() => addToTimeline(this);
     }
 }

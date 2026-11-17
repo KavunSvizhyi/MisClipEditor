@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.TrackHeaderView"
+             x:DataType="vm:TrackViewModel">
+
+    <Border Classes="track-header" Height="{DynamicResource TrackHeight}">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding KindText}"
+                           Classes="secondary"
+                           FontSize="{DynamicResource FontSizeCaption}" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Classes="icon-button icon-toggle"
+                    Classes.active="{Binding IsMuted}"
+                    Command="{Binding ToggleMuteCommand}"
+                    ToolTip.Tip="Mute">
+                <c:Icon Data="{DynamicResource Icon.Mute}" Size="{DynamicResource IconSizeS}" />
+            </Button>
+
+            <Button Grid.Column="2"
+                    Classes="icon-button icon-toggle"
+                    Classes.active="{Binding IsLocked}"
+                    Command="{Binding ToggleLockCommand}"
+                    ToolTip.Tip="Block">
+                <c:Icon Data="{DynamicResource Icon.Lock}" Size="{DynamicResource IconSizeS}" />
+            </Button>
+
+        </Grid>
+    </Border>
+</UserControl>

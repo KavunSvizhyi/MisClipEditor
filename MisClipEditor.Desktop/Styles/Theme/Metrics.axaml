@@ -61,4 +61,19 @@
     <Thickness x:Key="PaddingBadge">4,1</Thickness>
     <Thickness x:Key="MarginBadge">0,0,4,4</Thickness>
 
+    <!-- Таймлайн -->
+    <Thickness x:Key="PaddingXS">4</Thickness>
+    <x:Double x:Key="UnsavedIndicatorSize">8</x:Double>
+
+    <!-- Кліпи -->
+    <x:Double x:Key="ClipTop">4</x:Double>
+    <x:Double x:Key="ClipHeight">48</x:Double>
+    <Thickness x:Key="ClipBorderThickness">2</Thickness>
+
+    <!-- Лінійка та playhead -->
+    <x:Double x:Key="RulerMajorTickHeight">14</x:Double>
+    <x:Double x:Key="RulerMinorTickHeight">7</x:Double>
+    <x:Double x:Key="PlayheadMarkerSize">10</x:Double>
+    <x:Double x:Key="PlayheadThickness">1</x:Double>
+
 </ResourceDictionary>
