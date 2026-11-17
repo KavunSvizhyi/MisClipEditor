@@ -20,6 +20,9 @@
                 IsVisible="{Binding Rail.IsPanelOpen}">
             <ContentControl Content="{Binding CurrentPanel}">
                 <ContentControl.DataTemplates>
+                    <DataTemplate DataType="vmpanels:MediaPanelViewModel">
+                        <panels:MediaPanelView />
+                    </DataTemplate>
                     <DataTemplate DataType="vmpanels:SidePanelViewModel">
                         <panels:PanelPlaceholderView />
                     </DataTemplate>

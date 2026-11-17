@@ -54,4 +54,11 @@
     <x:Double x:Key="PlayerPreviewWidth">640</x:Double>
     <x:Double x:Key="PlayerPreviewHeight">360</x:Double>
 
+    <!-- Медіа -->
+    <x:Double x:Key="MediaTileWidth">140</x:Double>
+    <x:Double x:Key="MediaTileThumbnailHeight">80</x:Double>
+    <Thickness x:Key="PaddingTile">4</Thickness>
+    <Thickness x:Key="PaddingBadge">4,1</Thickness>
+    <Thickness x:Key="MarginBadge">0,0,4,4</Thickness>
+
 </ResourceDictionary>

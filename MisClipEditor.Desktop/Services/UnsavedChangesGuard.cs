@@ -9,10 +9,10 @@ using System.Text;
 namespace MisClipEditor.Desktop.Services
 {
     public sealed class UnsavedChangesGuard(
-    ProjectSession session,
-    ProjectService projects,
-    IDialogService dialogs,
-    IFilePickerService files) : IUnsavedChangesGuard
+        ProjectSession session,
+        ProjectService projects,
+        IDialogService dialogs,
+        IFilePickerService files) : IUnsavedChangesGuard
     {
         public async Task<bool> ConfirmAsync()
         {

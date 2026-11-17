@@ -33,6 +33,9 @@
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
             <Color x:Key="ColorClipAudio">#2E9E7A</Color>
 
+            <!-- До медіа -->
+            <Color x:Key="ColorScrim">#B3000000</Color>
+
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

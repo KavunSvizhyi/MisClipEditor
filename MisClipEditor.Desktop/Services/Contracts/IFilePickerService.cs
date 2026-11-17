@@ -7,5 +7,6 @@ namespace MisClipEditor.Desktop.Services.Contracts
     public interface IFilePickerService
     {
         Task<string?> PickSaveProjectPathAsync(string suggestedName);
+        Task<IReadOnlyList<string>> PickMediaFilesAsync();
     }
 }

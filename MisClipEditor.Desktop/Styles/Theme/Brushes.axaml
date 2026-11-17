@@ -52,4 +52,10 @@
     <SolidColorBrush x:Key="SuccessBrush"                Color="{DynamicResource ColorSuccess}" />
     <SolidColorBrush x:Key="WarningBrush"                Color="{DynamicResource ColorWarning}" />
 
+    <!-- Медіа-плитки -->
+    <SolidColorBrush x:Key="MediaTileHoverBrush"          Color="{DynamicResource ColorGray800}" />
+    <SolidColorBrush x:Key="MediaTileSelectedBorderBrush" Color="{DynamicResource ColorAccent}" />
+    <SolidColorBrush x:Key="MediaThumbnailBackgroundBrush" Color="{DynamicResource ColorGray900}" />
+    <SolidColorBrush x:Key="BadgeBackgroundBrush"         Color="{DynamicResource ColorScrim}" />
+
 </ResourceDictionary>

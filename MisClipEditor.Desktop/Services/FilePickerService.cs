@@ -27,5 +27,34 @@ namespace MisClipEditor.Desktop.Services
 
             return file?.TryGetLocalPath();
         }
+
+        public async Task<IReadOnlyList<string>> PickMediaFilesAsync()
+        {
+            var storage = AppWindow.Main?.StorageProvider;
+            if (storage is null) return [];
+
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Import Media",
+                AllowMultiple = true,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType("Video and Audio")
+                    {
+                        Patterns =
+                        [
+                            "*.mp4", "*.mov", "*.mkv", "*.avi", "*.webm", "*.m4v", "*.wmv",
+                            "*.mp3", "*.wav", "*.aac", "*.flac", "*.ogg", "*.m4a"
+                        ]
+                    },
+                    FilePickerFileTypes.All
+                ]
+            });
+
+            return files
+                .Select(f => f.TryGetLocalPath())
+                .OfType<string>()
+                .ToList();
+        }
     }
 }
