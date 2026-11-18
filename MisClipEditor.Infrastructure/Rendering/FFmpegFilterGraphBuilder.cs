@@ -27,7 +27,7 @@ namespace MisClipEditor.Infrastructure.Rendering
             var current = "vbase";
             var layer = 0;
 
-            foreach (var track in project.Timeline.Tracks)
+            foreach (var track in project.Timeline.Tracks.Reverse())
             {
                 foreach (var clip in track.Clips)
                 {

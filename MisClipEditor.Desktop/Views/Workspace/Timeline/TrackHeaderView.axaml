@@ -6,6 +6,13 @@
              x:DataType="vm:TrackViewModel">
 
     <Border Classes="track-header" Height="{DynamicResource TrackHeight}">
+
+        <Border.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Видалити доріжку" Command="{Binding RemoveCommand}" />
+            </ContextMenu>
+        </Border.ContextMenu>
+
         <Grid ColumnDefinitions="*,Auto,Auto">
 
             <StackPanel VerticalAlignment="Center">

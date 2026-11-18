@@ -14,13 +14,18 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
     {
         private readonly TrackService _tracks;
         private readonly Action<ClipViewModel> _selectClip;
+        private readonly Func<TrackViewModel, Task> _remove;
 
-        public TrackViewModel(Track track, TrackService tracks, Action<ClipViewModel> selectClip)
+        public TrackViewModel(
+            Track track, TrackService tracks, 
+            Action<ClipViewModel> selectClip,
+            Func<TrackViewModel, Task> remove)
         {
             Id = track.Id;
             Kind = track.Kind;
             _tracks = tracks;
             _selectClip = selectClip;
+            _remove = remove;
         }
 
         public Guid Id { get; }
@@ -43,6 +48,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         [RelayCommand]
         private void ToggleLock() => _tracks.Update(Id, isLocked: !IsLocked);
+
+        [RelayCommand]
+        private Task Remove() => _remove(this);
 
         public void Sync(Track track, VideoProject project, double pixelsPerSecond)
         {

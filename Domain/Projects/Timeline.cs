@@ -14,10 +14,23 @@ namespace MisClipEditor.Domain.Projects
 
         public Track AddTrack(TrackKind kind, string? name = null)
         {
-            var count = _tracks.Count(t => t.Kind == kind) + 1;
-            var track = new Track(kind, name ?? $"{kind} {count}");
-            _tracks.Add(track);
+            var track = new Track(kind, name ?? NextName(kind));
+
+            if (kind == TrackKind.Video)
+                _tracks.Insert(0, track);
+            else
+                _tracks.Add(track);
+
             return track;
+        }
+
+        private string NextName(TrackKind kind)
+        {
+            var number = _tracks.Count(t => t.Kind == kind) + 1;
+            while (_tracks.Any(t => t.Name == $"{kind} {number}"))
+                number++;
+
+            return $"{kind} {number}";
         }
 
         public void AttachTrack(Track track)

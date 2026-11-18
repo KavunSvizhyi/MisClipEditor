@@ -180,6 +180,34 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return new ClipPreview(Tracks.IndexOf(track), clip.Start, end - clip.Start, true);
         }
 
+        [RelayCommand]
+        private Task AddVideoTrackAsync() =>
+            TryAsync("Не вдалося додати доріжку", () => _trackService.Add(TrackKind.Video));
+
+        [RelayCommand]
+        private Task AddAudioTrackAsync() =>
+            TryAsync("Не вдалося додати доріжку", () => _trackService.Add(TrackKind.Audio));
+
+        private async Task RemoveTrackAsync(TrackViewModel track)
+        {
+            const string title = "Не вдалося видалити доріжку";
+
+            if (track.IsLocked)
+            {
+                await _dialogs.ShowErrorAsync(title, "Доріжка заблокована. Спершу розблокуйте її.");
+                return;
+            }
+
+            if (track.Clips.Count > 0)
+            {
+                await _dialogs.ShowErrorAsync(title,
+                    "На доріжці є кліпи. Видаліть їх або перенесіть на іншу доріжку.");
+                return;
+            }
+
+            await TryAsync(title, () => _trackService.Remove(track.Id));
+        }
+
         public ClipPreview PreviewDrop(MediaAssetViewModel asset, TimeSpan proposedStart, int trackIndex, bool snap)
         {
             var start = Later(proposedStart, TimeSpan.Zero);
@@ -317,7 +345,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 return;
             }
 
-            // Інший проєкт: починаємо з чистого аркуша
             if (_projectId != project.Id)
             {
                 Tracks.Clear();
@@ -335,13 +362,20 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                     Tracks.RemoveAt(i);
             }
 
-            foreach (var track in domainTracks)
+            for (var i = 0; i < domainTracks.Count; i++)
             {
+                var track = domainTracks[i];
                 var vm = Tracks.FirstOrDefault(t => t.Id == track.Id);
+
                 if (vm is null)
                 {
-                    vm = new TrackViewModel(track, _trackService, SelectClip);
-                    Tracks.Add(vm);
+                    vm = new TrackViewModel(track, _trackService, SelectClip, RemoveTrackAsync);
+                    Tracks.Insert(i, vm);
+                }
+                else
+                {
+                    var current = Tracks.IndexOf(vm);
+                    if (current != i) Tracks.Move(current, i);
                 }
 
                 vm.Sync(track, project, PixelsPerSecond);

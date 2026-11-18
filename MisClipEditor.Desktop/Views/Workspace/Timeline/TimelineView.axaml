@@ -21,9 +21,32 @@
                 BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="Auto,*,Auto" Margin="{DynamicResource PaddingS}">
 
-                <TextBlock Grid.Column="0"
-                           Text="{Binding PlayheadText}"
-                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="{DynamicResource SpaceL}">
+
+                    <Button Classes="icon-button"
+                            Command="{Binding AddVideoTrackCommand}"
+                            ToolTip.Tip="Додати відеодоріжку">
+                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                            <c:Icon Data="{DynamicResource Icon.Plus}" Size="{DynamicResource IconSizeS}" />
+                            <TextBlock Text="Відео" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="icon-button"
+                            Command="{Binding AddAudioTrackCommand}"
+                            ToolTip.Tip="Додати аудіодоріжку">
+                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                            <c:Icon Data="{DynamicResource Icon.Plus}" Size="{DynamicResource IconSizeS}" />
+                            <TextBlock Text="Аудіо" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="{Binding PlayheadText}"
+                               Classes="secondary"
+                               VerticalAlignment="Center" />
+                </StackPanel>
 
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
