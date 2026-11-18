@@ -7,107 +7,104 @@
 
     <DockPanel>
 
-        <TextBlock DockPanel.Dock="Top"
-                   Text="Інспектор"
-                   FontSize="{DynamicResource FontSizeTitle}"
-                   FontWeight="SemiBold"
-                   Margin="{DynamicResource PaddingL}" />
+        <!-- Заголовок і кнопка закриття -->
+        <Grid DockPanel.Dock="Top"
+              ColumnDefinitions="*,Auto"
+              Margin="{DynamicResource PaddingL}">
+            <TextBlock Text="Інспектор"
+                       FontSize="{DynamicResource FontSizeTitle}"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
 
-        <Panel>
+            <Button Grid.Column="1"
+                    Classes="icon-button"
+                    Command="{Binding CloseCommand}"
+                    ToolTip.Tip="Закрити інспектор">
+                <c:Icon Data="{DynamicResource Icon.Close}" Size="{DynamicResource IconSizeS}" />
+            </Button>
+        </Grid>
 
-            <!-- Кліп не вибрано -->
-            <TextBlock Text="Виберіть кліп на таймлайні"
-                       Classes="secondary"
-                       TextWrapping="Wrap"
-                       TextAlignment="Center"
-                       Margin="{DynamicResource PaddingL}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       IsVisible="{Binding !HasClip}" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="{DynamicResource PaddingL}"
+                        Spacing="{DynamicResource SpaceL}">
 
-            <ScrollViewer IsVisible="{Binding HasClip}"
-                          HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="{DynamicResource PaddingL}"
-                            Spacing="{DynamicResource SpaceL}">
-
-                    <!-- Кліп -->
-                    <StackPanel Spacing="{DynamicResource SpaceXS}">
-                        <TextBlock Text="{Binding ClipName}"
-                                   FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding ClipName}" />
-                        <TextBlock Text="{Binding ClipInfo}"
-                                   Classes="secondary"
-                                   FontSize="{DynamicResource FontSizeCaption}"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-
-                    <!-- Гучність -->
-                    <StackPanel Spacing="{DynamicResource SpaceXS}"
-                                IsVisible="{Binding ShowVolume}">
-                        <Grid ColumnDefinitions="*,Auto,Auto">
-                            <TextBlock Text="Гучність" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding VolumeText}"
-                                       Classes="secondary"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                            <Button Grid.Column="2"
-                                    Classes="icon-button"
-                                    Command="{Binding ResetVolumeCommand}"
-                                    IsEnabled="{Binding IsEditable}"
-                                    ToolTip.Tip="Скинути до 100%">
-                                <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
-                            </Button>
-                        </Grid>
-                        <Slider Minimum="0"
-                                Maximum="400"
-                                TickFrequency="1"
-                                IsSnapToTickEnabled="True"
-                                Value="{Binding VolumePercent, Mode=TwoWay}"
-                                IsEnabled="{Binding IsEditable}" />
-                    </StackPanel>
-
-                    <!-- Застосовані ефекти -->
-                    <StackPanel Spacing="{DynamicResource SpaceS}">
-                        <TextBlock Text="Ефекти" />
-
-                        <TextBlock Text="Ефектів немає. Додайте їх на вкладці «Ефекти»."
-                                   Classes="secondary"
-                                   FontSize="{DynamicResource FontSizeCaption}"
-                                   TextWrapping="Wrap"
-                                   IsVisible="{Binding !HasEffects}" />
-
-                        <ItemsControl ItemsSource="{Binding Effects}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:EffectItemViewModel">
-                                    <Border Classes="effect-row" Margin="0,0,0,4">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" />
-                                                <TextBlock Text="{Binding Details}"
-                                                           Classes="secondary"
-                                                           FontSize="{DynamicResource FontSizeCaption}"
-                                                           TextWrapping="Wrap" />
-                                            </StackPanel>
-                                            <Button Grid.Column="1"
-                                                    Classes="icon-button"
-                                                    Command="{Binding RemoveCommand}"
-                                                    IsEnabled="{Binding CanRemove}"
-                                                    ToolTip.Tip="Прибрати ефект">
-                                                <c:Icon Data="{DynamicResource Icon.Close}"
-                                                        Size="{DynamicResource IconSizeS}" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-
+                <!-- Кліп -->
+                <StackPanel Spacing="{DynamicResource SpaceXS}">
+                    <TextBlock Text="{Binding ClipName}"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding ClipName}" />
+                    <TextBlock Text="{Binding ClipInfo}"
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
                 </StackPanel>
-            </ScrollViewer>
 
-        </Panel>
+                <!-- Гучність -->
+                <StackPanel Spacing="{DynamicResource SpaceXS}"
+                            IsVisible="{Binding ShowVolume}">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="Гучність" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding VolumeText}"
+                                   Classes="secondary"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <Button Grid.Column="2"
+                                Classes="icon-button"
+                                Command="{Binding ResetVolumeCommand}"
+                                IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="Скинути до 100%">
+                            <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
+                        </Button>
+                    </Grid>
+                    <Slider Minimum="0"
+                            Maximum="400"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding VolumePercent, Mode=TwoWay}"
+                            IsEnabled="{Binding IsEditable}" />
+                </StackPanel>
+
+                <!-- Застосовані ефекти -->
+                <StackPanel Spacing="{DynamicResource SpaceS}">
+                    <TextBlock Text="Ефекти" />
+
+                    <TextBlock Text="Ефектів немає. Додайте їх на вкладці «Ефекти»."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding !HasEffects}" />
+
+                    <ItemsControl ItemsSource="{Binding Effects}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EffectItemViewModel">
+                                <Border Classes="effect-row" Margin="0,0,0,4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock Text="{Binding Details}"
+                                                       Classes="secondary"
+                                                       FontSize="{DynamicResource FontSizeCaption}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Classes="icon-button"
+                                                Command="{Binding RemoveCommand}"
+                                                IsEnabled="{Binding CanRemove}"
+                                                ToolTip.Tip="Прибрати ефект">
+                                            <c:Icon Data="{DynamicResource Icon.Close}"
+                                                    Size="{DynamicResource IconSizeS}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
     </DockPanel>
 </UserControl>

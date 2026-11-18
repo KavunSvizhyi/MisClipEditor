@@ -72,6 +72,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         [RelayCommand]
         private void ResetVolume() => VolumePercent = 100;
 
+        [RelayCommand]
+        private void Close() => _timeline.ClearSelectionCommand.Execute(null);
+
         private async Task SetVolumeAsync(ClipViewModel clip, double volume)
         {
             if (Math.Abs(clip.Volume - volume) < 1e-9) return;

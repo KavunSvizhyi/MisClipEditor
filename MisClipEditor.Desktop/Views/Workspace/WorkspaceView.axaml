@@ -51,7 +51,8 @@
                         Width="{DynamicResource InspectorWidth}"
                         Background="{DynamicResource PanelBackgroundBrush}"
                         BorderBrush="{DynamicResource DividerBrush}"
-                        BorderThickness="1,0,0,0">
+                        BorderThickness="1,0,0,0"
+                        IsVisible="{Binding Inspector.HasClip}">
                     <inspector:InspectorView DataContext="{Binding Inspector}" />
                 </Border>
 
