@@ -269,6 +269,19 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 SelectedClip = FindClip(added.Id);
         }
 
+        public bool ZoomBySteps(double steps)
+        {
+            var target = Math.Clamp(
+                PixelsPerSecond * Math.Pow(ZoomFactor, steps),
+                MinPixelsPerSecond,
+                MaxPixelsPerSecond);
+
+            if (Math.Abs(target - PixelsPerSecond) < 1e-9) return false;
+
+            PixelsPerSecond = target;
+            return true;
+        }
+
         private async Task<bool> TryAsync(string title, Action action)
         {
             try

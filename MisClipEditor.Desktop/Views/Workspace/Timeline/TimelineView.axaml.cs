@@ -30,6 +30,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             TracksScroll.ScrollChanged += (_, _) => SyncScroll();
             
             TracksScroll.AddHandler(PointerPressedEvent, OnTracksPointerPressed, RoutingStrategies.Tunnel);
+            TracksScroll.AddHandler(PointerWheelChangedEvent, OnTracksWheel, RoutingStrategies.Tunnel);
             TracksScroll.PointerMoved += OnTracksPointerMoved;
             TracksScroll.PointerReleased += OnTracksPointerReleased;
             TracksScroll.PointerCaptureLost += (_, _) =>
@@ -80,6 +81,35 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         {
             ScrollBy(-e.Delta.Y * WheelStep, 0);
             e.Handled = true;
+        }
+
+        private void OnTracksWheel(object? sender, PointerWheelEventArgs e)
+        {
+            if ((e.Source as Visual)?.FindAncestorOfType<ScrollBar>(includeSelf: true) is not null) return;
+            if (DataContext is not TimelineViewModel timeline) return;
+
+            e.Handled = true;
+
+            if (_mode != DragMode.None || AssetDragHub.Asset is not null) return;
+
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) || Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y))
+            {
+                var delta = e.Delta.X != 0 ? e.Delta.X : e.Delta.Y;
+                ScrollBy(-delta * WheelStep, 0);
+                return;
+            }
+
+            if (e.Delta.Y == 0) return;
+
+            var viewportX = e.GetPosition(TracksScroll).X;
+            var seconds = (TracksScroll.Offset.X + viewportX) / timeline.PixelsPerSecond;
+
+            if (!timeline.ZoomBySteps(Math.Clamp(e.Delta.Y, -3, 3))) return;
+
+            TracksScroll.UpdateLayout();
+
+            var offsetX = Math.Max(0, seconds * timeline.PixelsPerSecond - viewportX);
+            TracksScroll.Offset = new Vector(offsetX, TracksScroll.Offset.Y);
         }
 
         private void OnTracksPointerPressed(object? sender, PointerPressedEventArgs e)
