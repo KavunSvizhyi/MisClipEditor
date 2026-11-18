@@ -62,6 +62,19 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged();
         }
 
+        public void MoveToTrack(Guid sourceTrackId, Guid clipId, Guid targetTrackId, TimeSpan newStart)
+        {
+            session.Require().MoveClipToTrack(sourceTrackId, clipId, targetTrackId, newStart);
+            session.NotifyChanged();
+        }
+
+        public void Trim(
+            Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            session.Require().TrimClip(trackId, clipId, timelineStart, sourceIn, sourceOut);
+            session.NotifyChanged();
+        }
+
         private Track GetTrack(Guid trackId) => session.Require().Timeline.GetTrack(trackId);
     }
 }

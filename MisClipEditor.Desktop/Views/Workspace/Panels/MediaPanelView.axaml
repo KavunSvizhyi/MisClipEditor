@@ -36,7 +36,8 @@
 
         <Panel>
 
-            <ListBox Classes="media-grid"
+            <ListBox x:Name="AssetList"
+                     Classes="media-grid"
                      ItemsSource="{Binding Assets}"
                      SelectedItem="{Binding SelectedAsset}"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">

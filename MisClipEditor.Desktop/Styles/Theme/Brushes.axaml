@@ -65,4 +65,11 @@
     <SolidColorBrush x:Key="RulerTickBrush"  Color="{DynamicResource ColorGray500}" />
     <SolidColorBrush x:Key="RulerLabelBrush" Color="{DynamicResource ColorGray300}" />
 
+    <!-- Перетягування -->
+    <SolidColorBrush x:Key="DragGhostBackgroundBrush"        Color="{DynamicResource ColorGhost}" />
+    <SolidColorBrush x:Key="DragGhostBorderBrush"            Color="{DynamicResource ColorAccent}" />
+    <SolidColorBrush x:Key="DragGhostInvalidBackgroundBrush" Color="{DynamicResource ColorGhostInvalid}" />
+    <SolidColorBrush x:Key="DragGhostInvalidBorderBrush"     Color="{DynamicResource ColorDanger}" />
+    <SolidColorBrush x:Key="ClipGripHoverBrush"              Color="{DynamicResource ColorGripHover}" />
+
 </ResourceDictionary>

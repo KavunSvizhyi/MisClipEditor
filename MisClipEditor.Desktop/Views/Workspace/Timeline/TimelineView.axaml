@@ -4,7 +4,13 @@
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
              xmlns:local="using:MisClipEditor.Desktop.Views.Workspace.Timeline"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.TimelineView"
-             x:DataType="vm:TimelineViewModel">
+             x:DataType="vm:TimelineViewModel"
+             Focusable="True">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="S" Command="{Binding SplitCommand}" />
+        <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}" />
+    </UserControl.KeyBindings>
 
     <Grid RowDefinitions="Auto,*" Background="{DynamicResource TimelineBackgroundBrush}">
 
@@ -19,7 +25,21 @@
                            Text="{Binding PlayheadText}"
                            VerticalAlignment="Center" />
 
-                <!-- Сюди додадуться «Розрізати» та «Видалити» -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="{DynamicResource SpaceXS}">
+                    <Button Classes="icon-button"
+                            Command="{Binding SplitCommand}"
+                            ToolTip.Tip="Розрізати по курсору (S)">
+                        <c:Icon Data="{DynamicResource Icon.Scissors}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                    <Button Classes="icon-button"
+                            Command="{Binding DeleteCommand}"
+                            ToolTip.Tip="Видалити кліп (Delete)">
+                        <c:Icon Data="{DynamicResource Icon.Trash}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                </StackPanel>
 
                 <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
@@ -86,7 +106,7 @@
                           Background="Transparent"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto">
-                <Panel Width="{Binding ContentWidth}">
+                <Panel x:Name="TracksContent" Width="{Binding ContentWidth}">
 
                     <ItemsControl ItemsSource="{Binding Tracks}">
                         <ItemsControl.ItemTemplate>
@@ -110,6 +130,15 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <!-- «Привид» кліпа -->
+                    <Border x:Name="DragGhost"
+                            Classes="drag-ghost"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Height="{DynamicResource ClipHeight}" />
 
                     <c:PlayheadControl PixelsPerSecond="{Binding PixelsPerSecond}"
                                        Position="{Binding Playhead}" />

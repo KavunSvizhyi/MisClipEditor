@@ -17,7 +17,7 @@ namespace MisClipEditor.Domain.Projects
             : base(id)
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new DomainException("Назва проєкту не може бути порожньою.");
+                throw new DomainException("The name of the projects cannot be empty.");
 
             Name = name;
             Settings = settings;
@@ -51,25 +51,71 @@ namespace MisClipEditor.Domain.Projects
             ?? throw new DomainException("The media file was not found in the project.");
 
         public Clip AddClip(
-            Guid trackId, Guid assetId, TimeSpan timelineStart,
-            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+            Guid trackId, 
+            Guid assetId, 
+            TimeSpan timelineStart,
+            TimeSpan? sourceIn = null, 
+            TimeSpan? sourceOut = null)
         {
             var asset = GetAsset(assetId);
             var track = Timeline.GetTrack(trackId);
-
-            if (track.Kind == TrackKind.Video && asset.Kind != MediaKind.Video)
-                throw new DomainException("It is possible to add only video on the track.");
-            if (track.Kind == TrackKind.Audio && !asset.HasAudio)
-                throw new DomainException("It is possible to add only audio on the track.");
+            EnsureAssetFitsTrack(track, asset);
 
             var tIn = sourceIn ?? TimeSpan.Zero;
             var tOut = sourceOut ?? asset.Duration;
             if (tOut > asset.Duration)
-                throw new DomainException("Clip is larger than the media file.");
+                throw new DomainException("Clip is longer than the media file.");
 
             var clip = new Clip(assetId, timelineStart, tIn, tOut);
             track.AddClip(clip);
             return clip;
+        }
+
+        private static void EnsureAssetFitsTrack(Track track, MediaAsset asset)
+        {
+            if (track.Kind == TrackKind.Video && asset.Kind != MediaKind.Video)
+                throw new DomainException("Only videos can be added to a videotrack.");
+            if (track.Kind == TrackKind.Audio && !asset.HasAudio)
+                throw new DomainException("The file does not have an audio.");
+        }
+
+        public void MoveClipToTrack(Guid sourceTrackId, Guid clipId, Guid targetTrackId, TimeSpan newStart)
+        {
+            var source = Timeline.GetTrack(sourceTrackId);
+
+            if (sourceTrackId == targetTrackId)
+            {
+                source.MoveClip(clipId, newStart);
+                return;
+            }
+
+            var target = Timeline.GetTrack(targetTrackId);
+            var clip = source.GetClip(clipId);
+            EnsureAssetFitsTrack(target, GetAsset(clip.AssetId));
+
+            var originalStart = clip.TimelineStart;
+            source.Detach(clipId);
+            try
+            {
+                target.Attach(clip, newStart);
+            }
+            catch
+            {
+                source.Attach(clip, originalStart);
+                throw;
+            }
+        }
+
+        public void TrimClip(
+            Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var asset = GetAsset(track.GetClip(clipId).AssetId);
+
+            if (sourceOut > asset.Duration)
+                throw new DomainException("Clip duration is too large.");
+
+            track.TrimClip(clipId, timelineStart, sourceIn, sourceOut);
         }
 
         public void TrimClip(Guid trackId, Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)

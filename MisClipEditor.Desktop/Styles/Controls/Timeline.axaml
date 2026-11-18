@@ -46,7 +46,7 @@
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
         <Setter Property="BorderThickness" Value="{DynamicResource ClipBorderThickness}" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingXS}" />
+        <Setter Property="Padding" Value="0" />
         <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.clip.video">
@@ -65,6 +65,33 @@
     </Style>
     <Style Selector="Border.clip TextBlock.clip-duration">
         <Setter Property="Opacity" Value="0.75" />
+    </Style>
+
+    <!-- Кліп, який зараз перетягують -->
+    <Style Selector="Border.clip.dragging">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- Смужки обрізки на краях кліпа -->
+    <Style Selector="Border.trim-grip">
+        <Setter Property="Width" Value="{DynamicResource TrimGripWidth}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+    </Style>
+    <Style Selector="Border.trim-grip:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ClipGripHoverBrush}" />
+    </Style>
+
+    <!-- «Привид» кліпа під час перетягування -->
+    <Style Selector="Border.drag-ghost">
+        <Setter Property="Background" Value="{DynamicResource DragGhostBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DragGhostBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ClipBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+    </Style>
+    <Style Selector="Border.drag-ghost.invalid">
+        <Setter Property="Background" Value="{DynamicResource DragGhostInvalidBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
     </Style>
 
 </Styles>

@@ -99,6 +99,43 @@ namespace MisClipEditor.Domain.Projects
             _clips.FirstOrDefault(c => c.Id == clipId)
             ?? throw new DomainException("Clip was not found.");
 
+        public void TrimClip(Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+
+            if (timelineStart < TimeSpan.Zero)
+                throw new DomainException("The position on the timeline cannot be a negative value.");
+            if (sourceIn < TimeSpan.Zero || sourceOut <= sourceIn)
+                throw new DomainException("Invalid range for a clip.");
+
+            var newEnd = timelineStart + (sourceOut - sourceIn);
+            if (Overlaps(timelineStart, newEnd, ignore: clip))
+                throw new DomainException("The trim leads to overlap.");
+
+            clip.Resize(timelineStart, sourceIn, sourceOut);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
+
+        internal Clip Detach(Guid clipId)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+            _clips.Remove(clip);
+            return clip;
+        }
+
+        internal void Attach(Clip clip, TimeSpan start)
+        {
+            EnsureUnlocked();
+            if (Overlaps(start, start + clip.Duration, ignore: null))
+                throw new DomainException("New position overlap the other clip.");
+
+            clip.MoveTo(start);
+            _clips.Add(clip);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
+
         private bool Overlaps(TimeSpan start, TimeSpan end, Clip? ignore) =>
             _clips.Any(c => c != ignore && start < c.TimelineEnd && c.TimelineStart < end);
 

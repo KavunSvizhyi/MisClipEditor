@@ -19,6 +19,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         public bool IsVideo => asset.Kind == MediaKind.Video;
 
         public string Duration => TimeFormat.Short(asset.Duration);
+        public TimeSpan Length => asset.Duration;
         public string Details => IsVideo ? $"{asset.Width}×{asset.Height}" : "Аудіо";
 
         public string PlaceholderIconKey => IsVideo ? "Icon.Video" : "Icon.Audio";

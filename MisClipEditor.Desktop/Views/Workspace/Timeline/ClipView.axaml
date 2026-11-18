@@ -10,10 +10,21 @@
             Classes.video="{Binding IsVideo}"
             Classes.audio="{Binding IsAudio}"
             Classes.selected="{Binding IsSelected}"
+            Classes.dragging="{Binding IsDragging}"
             ToolTip.Tip="{Binding Name}">
-        <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="{Binding Name}" />
-            <TextBlock Classes="clip-duration" Text="{Binding DurationText}" />
-        </StackPanel>
+        <Grid>
+            <StackPanel VerticalAlignment="Center" Margin="{DynamicResource PaddingClipText}">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Classes="clip-duration" Text="{Binding DurationText}" />
+            </StackPanel>
+
+            <!-- Смужки обрізки -->
+            <Border Classes="trim-grip trim-left"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding ShowGrips}" />
+            <Border Classes="trim-grip trim-right"
+                    HorizontalAlignment="Right"
+                    IsVisible="{Binding ShowGrips}" />
+        </Grid>
     </Border>
 </UserControl>

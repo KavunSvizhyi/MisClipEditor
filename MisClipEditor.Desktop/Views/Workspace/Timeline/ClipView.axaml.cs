@@ -9,17 +9,5 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
     public partial class ClipView : UserControl
     {
         public ClipView() => InitializeComponent();
-
-        protected override void OnPointerPressed(PointerPressedEventArgs e)
-        {
-            base.OnPointerPressed(e);
-
-            if (DataContext is ClipViewModel clip &&
-                e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            {
-                clip.SelectCommand.Execute(null);
-                e.Handled = true;
-            }
-        }
     }
 }

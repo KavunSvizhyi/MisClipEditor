@@ -66,8 +66,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                     continue;
                 }
 
-                var name = project.GetAsset(clip.AssetId).FileName;
-                Clips.Add(new ClipViewModel(clip, Id, Kind, name, pixelsPerSecond, _selectClip));
+                var asset = project.GetAsset(clip.AssetId);
+                Clips.Add(new ClipViewModel(
+                    clip, Id, Kind, asset.FileName, asset.Duration, pixelsPerSecond, _selectClip));
             }
         }
 

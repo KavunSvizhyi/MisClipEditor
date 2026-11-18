@@ -76,4 +76,9 @@
     <x:Double x:Key="PlayheadMarkerSize">10</x:Double>
     <x:Double x:Key="PlayheadThickness">1</x:Double>
 
+    <!-- Перетягування та обрізка-->
+    <x:Double x:Key="TrimGripWidth">6</x:Double>
+    <x:Double x:Key="DragThreshold">4</x:Double>
+    <Thickness x:Key="PaddingClipText">8,0</Thickness>
+
 </ResourceDictionary>

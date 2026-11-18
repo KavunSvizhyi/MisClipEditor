@@ -36,6 +36,11 @@
             <!-- До медіа -->
             <Color x:Key="ColorScrim">#B3000000</Color>
 
+            <!-- Перетягування -->
+            <Color x:Key="ColorGhost">#554C8DFF</Color>
+            <Color x:Key="ColorGhostInvalid">#55E5484D</Color>
+            <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

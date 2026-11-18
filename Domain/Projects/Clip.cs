@@ -80,6 +80,14 @@ namespace MisClipEditor.Domain.Projects
             return right;
         }
 
+        internal void Resize(TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            ValidateRange(timelineStart, sourceIn, sourceOut);
+            TimelineStart = timelineStart;
+            SourceIn = sourceIn;
+            SourceOut = sourceOut;
+        }
+
         private static void ValidateRange(TimeSpan start, TimeSpan sourceIn, TimeSpan sourceOut)
         {
             if (start < TimeSpan.Zero)
