@@ -6,5 +6,6 @@
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/NavigationRail.axaml" />
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/MediaPanel.axaml" />
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Timeline.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Effects.axaml" />
 
 </Styles>

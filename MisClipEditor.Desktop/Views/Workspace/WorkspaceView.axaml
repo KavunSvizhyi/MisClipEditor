@@ -6,6 +6,7 @@
              xmlns:panels="using:MisClipEditor.Desktop.Views.Workspace.Panels"
              xmlns:player="using:MisClipEditor.Desktop.Views.Workspace.Player"
              xmlns:timeline="using:MisClipEditor.Desktop.Views.Workspace.Timeline"
+             xmlns:inspector="using:MisClipEditor.Desktop.Views.Workspace.Inspector"
              x:Class="MisClipEditor.Desktop.Views.Workspace.WorkspaceView"
              x:DataType="vm:WorkspaceViewModel">
 
@@ -23,6 +24,9 @@
                     <DataTemplate DataType="vmpanels:MediaPanelViewModel">
                         <panels:MediaPanelView />
                     </DataTemplate>
+                    <DataTemplate DataType="vmpanels:EffectsPanelViewModel">
+                        <panels:EffectsPanelView />
+                    </DataTemplate>
                     <DataTemplate DataType="vmpanels:SidePanelViewModel">
                         <panels:PanelPlaceholderView />
                     </DataTemplate>
@@ -39,7 +43,19 @@
         <!-- Плеєр зверху, таймлайн знизу -->
         <Grid x:Name="MainGrid" Grid.Column="3" RowDefinitions="*,Auto,300">
 
-            <player:PlayerPlaceholderView Grid.Row="0" DataContext="{Binding Player}" />
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+
+                <player:PlayerPlaceholderView DataContext="{Binding Player}" />
+
+                <Border Grid.Column="1"
+                        Width="{DynamicResource InspectorWidth}"
+                        Background="{DynamicResource PanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="1,0,0,0">
+                    <inspector:InspectorView DataContext="{Binding Inspector}" />
+                </Border>
+
+            </Grid>
 
             <GridSplitter Grid.Row="1"
                           Classes="horizontal"

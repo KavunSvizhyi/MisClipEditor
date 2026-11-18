@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
+using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
@@ -13,7 +14,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private readonly Action<ClipViewModel> _select;
 
         public ClipViewModel(
-            Clip clip, Guid trackId, TrackKind kind, string name, TimeSpan assetDuration,
+            Clip clip, Guid trackId, TrackKind kind, 
+            string name, TimeSpan assetDuration, bool hasAudio,
             double pixelsPerSecond, Action<ClipViewModel> select)
         {
             Id = clip.Id;
@@ -21,6 +23,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             IsVideo = kind == TrackKind.Video;
             Name = name;
             AssetDuration = assetDuration;
+            HasAudio = hasAudio;
             _pixelsPerSecond = pixelsPerSecond;
             _select = select;
 
@@ -34,6 +37,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         public string Name { get; }
 
         public TimeSpan AssetDuration { get; }
+
+        public bool HasAudio { get; }
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Left))]
@@ -54,6 +59,13 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private TimeSpan _sourceOut;
 
         [ObservableProperty]
+        private double _volume = 1;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasEffects))]
+        private IReadOnlyList<ClipEffect> _effects = [];
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Left))]
         [NotifyPropertyChangedFor(nameof(Width))]
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
@@ -68,6 +80,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         public TimeSpan End => Start + Duration;
         public double Left => Start.TotalSeconds * PixelsPerSecond;
         public double Width => Math.Max(Duration.TotalSeconds * PixelsPerSecond, MinWidth);
+        public bool HasEffects => Effects.Count > 0;
+
         public bool ShowGrips => Width >= MinWidthForGrips;
 
         public string DurationText => TimeFormat.Short(Duration);
@@ -78,6 +92,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             Duration = clip.Duration;
             SourceIn = clip.SourceIn;
             SourceOut = clip.SourceOut;
+            Volume = clip.Volume;
+
+            if (!Effects.SequenceEqual(clip.Effects))
+                Effects = clip.Effects.ToArray();
         }
 
         [RelayCommand]

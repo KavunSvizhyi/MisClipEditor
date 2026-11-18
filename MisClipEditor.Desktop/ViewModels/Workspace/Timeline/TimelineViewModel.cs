@@ -13,6 +13,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
     public sealed partial class TimelineViewModel : ViewModelBase
     {
+        public event Action? Synced;
+
         public const double MinPixelsPerSecond = 10;
         public const double MaxPixelsPerSecond = 300;
         public const double DefaultPixelsPerSecond = 50;
@@ -355,6 +357,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 Duration = TimeSpan.Zero;
                 _projectId = null;
                 RefreshCommands();
+                Synced?.Invoke();
                 return;
             }
 
@@ -400,6 +403,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 SelectedClip = FindClip(SelectedClip.Id);
 
             RefreshCommands();
+            Synced?.Invoke();
         }
 
         private void RefreshCommands()

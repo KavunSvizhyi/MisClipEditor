@@ -88,6 +88,27 @@ namespace MisClipEditor.Domain.Projects
             SourceOut = sourceOut;
         }
 
+        internal void ApplyEffect(ClipEffect effect)
+        {
+            var invalid = effect switch
+            {
+                FadeInEffect f => f.Duration <= TimeSpan.Zero,
+                FadeOutEffect f => f.Duration <= TimeSpan.Zero,
+                ColorAdjustEffect c => c.Brightness is < -1 or > 1
+                                       || c.Contrast is < 0 or > 2
+                                       || c.Saturation is < 0 or > 3,
+                _ => false
+            };
+            if (invalid)
+                throw new DomainException("Некоректні параметри ефекту.");
+
+            var index = _effects.FindIndex(e => e.GetType() == effect.GetType());
+            if (index >= 0)
+                _effects[index] = effect;
+            else
+                _effects.Add(effect);
+        }
+
         private static void ValidateRange(TimeSpan start, TimeSpan sourceIn, TimeSpan sourceOut)
         {
             if (start < TimeSpan.Zero)

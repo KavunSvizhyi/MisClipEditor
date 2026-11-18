@@ -117,6 +117,16 @@ namespace MisClipEditor.Domain.Projects
             _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
         }
 
+        public void ApplyEffect(Guid clipId, ClipEffect effect)
+        {
+            EnsureUnlocked();
+
+            if (Kind == TrackKind.Audio && effect is ColorAdjustEffect)
+                throw new DomainException("Корекція кольору застосовується лише до відео.");
+
+            GetClip(clipId).ApplyEffect(effect);
+        }
+
         internal Clip Detach(Guid clipId)
         {
             EnsureUnlocked();

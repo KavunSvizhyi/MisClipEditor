@@ -1,0 +1,34 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Плитка пресета ефекту -->
+    <Style Selector="Button.effect-preset">
+        <Setter Property="Width" Value="{DynamicResource EffectTileWidth}" />
+        <Setter Property="Height" Value="{DynamicResource EffectTileHeight}" />
+        <Setter Property="Margin" Value="{DynamicResource PaddingXS}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingXS}" />
+        <Setter Property="Background" Value="{DynamicResource PanelRaisedBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.effect-preset:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.effect-preset:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.effect-preset TextBlock">
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Рядок застосованого ефекту в інспекторі -->
+    <Style Selector="Border.effect-row">
+        <Setter Property="Background" Value="{DynamicResource PanelRaisedBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
+    </Style>
+
+</Styles>

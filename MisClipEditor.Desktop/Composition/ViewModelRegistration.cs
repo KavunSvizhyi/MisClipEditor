@@ -5,6 +5,7 @@ using MisClipEditor.Desktop.ViewModels;
 using MisClipEditor.Desktop.ViewModels.Shell;
 using MisClipEditor.Desktop.ViewModels.Start;
 using MisClipEditor.Desktop.ViewModels.Workspace;
+using MisClipEditor.Desktop.ViewModels.Workspace.Inspector;
 using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
 using MisClipEditor.Desktop.ViewModels.Workspace.Player;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
@@ -37,6 +38,7 @@ namespace MisClipEditor.Desktop.Composition
 
             //UI-елементи
             services.AddSingleton<IThumbnailCache, ThumbnailCache>();
+            services.AddSingleton<InspectorViewModel>();
 
             return services;
         }

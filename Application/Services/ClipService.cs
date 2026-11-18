@@ -75,6 +75,12 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged();
         }
 
+        public void ApplyEffect(Guid trackId, Guid clipId, ClipEffect effect)
+        {
+            GetTrack(trackId).ApplyEffect(clipId, effect);
+            session.NotifyChanged();
+        }
+
         private Track GetTrack(Guid trackId) => session.Require().Timeline.GetTrack(trackId);
     }
 }

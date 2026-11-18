@@ -80,4 +80,19 @@
         <Setter Property="Stroke" Value="{DynamicResource IconActiveBrush}" />
     </Style>
 
+    <!-- Повзунок -->
+    <Style Selector="Slider">
+        <Style.Resources>
+            <SolidColorBrush x:Key="SliderTrackFill"                    Color="{DynamicResource ColorGray600}" />
+            <SolidColorBrush x:Key="SliderTrackFillPointerOver"         Color="{DynamicResource ColorGray500}" />
+            <SolidColorBrush x:Key="SliderTrackFillPressed"             Color="{DynamicResource ColorGray500}" />
+            <SolidColorBrush x:Key="SliderTrackValueFill"               Color="{DynamicResource ColorAccent}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver"    Color="{DynamicResource ColorAccentHover}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed"        Color="{DynamicResource ColorAccentPressed}" />
+            <SolidColorBrush x:Key="SliderThumbBackground"              Color="{DynamicResource ColorAccent}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver"   Color="{DynamicResource ColorAccentHover}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed"       Color="{DynamicResource ColorAccentPressed}" />
+        </Style.Resources>
+    </Style>
+
 </Styles>
