@@ -20,17 +20,20 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         private readonly TimelineViewModel _timeline;
         private readonly ProjectSession _session;
         private readonly IPreviewService _preview;
+        private readonly IAudioPreviewService _audio;
         private readonly FrameBitmapBuffer _buffer = new();
 
         private CancellationTokenSource? _frameCts;  
         private CancellationTokenSource? _playCts;   
-        private bool _movingPlayhead;                
+        private bool _movingPlayhead;              
 
-        public PlayerViewModel(TimelineViewModel timeline, ProjectSession session, IPreviewService preview)
+        public PlayerViewModel(
+            TimelineViewModel timeline, ProjectSession session, IPreviewService preview, IAudioPreviewService audio)
         {
             _timeline = timeline;
             _session = session;
             _preview = preview;
+            _audio = audio;
 
             _timeline.PropertyChanged += (_, e) =>
             {
@@ -52,6 +55,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasMessage))]
         private string _message = string.Empty;
+
+        [ObservableProperty]
+        private bool _isSoundMuted;
 
         public bool HasMessage => Message.Length > 0;
         public bool HasContent => _timeline.Duration > TimeSpan.Zero;
@@ -82,6 +88,14 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
         [RelayCommand(CanExecute = nameof(CanControl))]
         private void GoToEnd() => Seek(_timeline.Duration);
+
+        [RelayCommand]
+        private void ToggleSound() => IsSoundMuted = !IsSoundMuted;
+
+        partial void OnIsSoundMutedChanged(bool value)
+        {
+            if (IsPlaying) _ = PlayAsync();
+        }
 
         private void Seek(TimeSpan position)
         {
@@ -172,17 +186,21 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             IsPlaying = true;
             SetPlayhead(from);
 
-            var clock = Stopwatch.StartNew();
+            var audioStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var clock = new Stopwatch();
+            var clockReady = StartClockAsync(audioStarted.Task, clock, cts.Token);
 
             try
             {
                 await Task.WhenAll(
-                    ShowFramesAsync(project, from, clock, cts),
-                    RunClockAsync(from, end, clock, cts));
+                    PlayAudioAsync(project, from, audioStarted, cts.Token),
+                    ShowFramesAsync(project, from, clock, clockReady, cts),
+                    RunClockAsync(from, end, clock, clockReady, cts));
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                Message = $"Не вдалося відтворити: {e.Message}";
+                if (!cts.IsCancellationRequested)
+                    Message = $"Не вдалося відтворити: {e.Message}";
             }
             finally
             {
@@ -197,13 +215,45 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             }
         }
 
+        private static async Task StartClockAsync(Task audioStarted, Stopwatch clock, CancellationToken ct)
+        {
+            await audioStarted.WaitAsync(ct);
+            clock.Start();
+        }
+
+        private async Task PlayAudioAsync(
+            VideoProject project, TimeSpan from, TaskCompletionSource started, CancellationToken ct)
+        {
+            try
+            {
+                if (IsSoundMuted) return;
+
+                await _audio.PlayAsync(project, from, () => started.TrySetResult(), ct);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception e)
+            {
+                // Збій звуку не зупиняє відео
+                if (!ct.IsCancellationRequested)
+                    Message = $"Не вдалося відтворити звук: {e.Message}";
+            }
+            finally
+            {
+                started.TrySetResult();  
+            }
+        }
+
         private async Task ShowFramesAsync(
-            VideoProject project, TimeSpan from, Stopwatch clock, CancellationTokenSource cts)
+            VideoProject project, TimeSpan from, Stopwatch clock, Task clockReady, CancellationTokenSource cts)
         {
             try
             {
                 await foreach (var frame in _preview.PlayAsync(project, from, PreviewWidth, cts.Token))
                 {
+                    await clockReady; 
+
                     var wait = frame.Time - from - clock.Elapsed;
                     if (wait > TimeSpan.Zero)
                         await Task.Delay(wait, cts.Token);
@@ -216,16 +266,20 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             }
             catch (Exception e)
             {
+                if (cts.IsCancellationRequested) return;
+
                 Message = $"Не вдалося відтворити: {e.Message}";
                 cts.Cancel();
             }
         }
 
         private async Task RunClockAsync(
-            TimeSpan from, TimeSpan end, Stopwatch clock, CancellationTokenSource cts)
+            TimeSpan from, TimeSpan end, Stopwatch clock, Task clockReady, CancellationTokenSource cts)
         {
             try
             {
+                await clockReady;
+
                 using var timer = new PeriodicTimer(ClockInterval);
 
                 while (await timer.WaitForNextTickAsync(cts.Token))
@@ -252,7 +306,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
             _playCts = null;
             IsPlaying = false;
-            cts.Cancel();
+            cts.Cancel(); 
             RequestFrame();
         }
 

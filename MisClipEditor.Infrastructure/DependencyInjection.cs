@@ -25,6 +25,7 @@ namespace MisClipEditor.Infrastructure
             services.AddSingleton<IVideoRenderer, FFMpegCoreVideoRenderer>();
             services.AddSingleton<IProjectRepository, JsonProjectRepository>();
             services.AddSingleton<IPreviewService, FFmpegPreviewService>();
+            services.AddSingleton<IAudioPreviewService, NAudioPreviewService>();
 
             return services;
         }
