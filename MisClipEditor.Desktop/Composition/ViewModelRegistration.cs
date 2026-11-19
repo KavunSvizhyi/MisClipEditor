@@ -2,6 +2,7 @@
 using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels;
+using MisClipEditor.Desktop.ViewModels.Export;
 using MisClipEditor.Desktop.ViewModels.Shell;
 using MisClipEditor.Desktop.ViewModels.Start;
 using MisClipEditor.Desktop.ViewModels.Workspace;
@@ -21,6 +22,8 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<IDialogService, DialogService>();
             services.AddSingleton<IFilePickerService, FilePickerService>();
             services.AddSingleton<IUnsavedChangesGuard, UnsavedChangesGuard>();
+            services.AddSingleton<IShellService, ShellService>();
+            services.AddSingleton<IExportDialogService, ExportDialogService>();
 
             // ViewModel
             services.AddSingleton<MainWindowViewModel>();
@@ -39,6 +42,9 @@ namespace MisClipEditor.Desktop.Composition
             //UI-елементи
             services.AddSingleton<IThumbnailCache, ThumbnailCache>();
             services.AddSingleton<InspectorViewModel>();
+
+            // Інші вікна
+            services.AddTransient<ExportViewModel>();
 
             return services;
         }

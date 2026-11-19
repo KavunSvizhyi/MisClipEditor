@@ -56,5 +56,30 @@ namespace MisClipEditor.Desktop.Services
                 .OfType<string>()
                 .ToList();
         }
+
+        public async Task<string?> PickExportPathAsync(string suggestedFileName, string extension, string formatTitle, string? initialDirectory)
+        {
+            var storage = AppWindow.Main?.StorageProvider;
+            if (storage is null) return null;
+
+            var start = initialDirectory is null
+                ? null
+                : await storage.TryGetFolderFromPathAsync(initialDirectory);
+
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Куди зберегти відео",
+                SuggestedFileName = suggestedFileName,
+                SuggestedStartLocation = start,
+                DefaultExtension = extension,
+                ShowOverwritePrompt = true,
+                FileTypeChoices =
+                [
+                    new FilePickerFileType(formatTitle) { Patterns = [$"*.{extension}"] }
+                ]
+            });
+
+            return file?.TryGetLocalPath();
+        }
     }
 }

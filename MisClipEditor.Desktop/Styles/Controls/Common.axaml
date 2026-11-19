@@ -95,4 +95,18 @@
         </Style.Resources>
     </Style>
 
+    <!-- Індикатор прогресу -->
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PanelRaisedBackgroundBrush}" />
+    </Style>
+
+    <!-- Текст зі станом -->
+    <Style Selector="TextBlock.success">
+        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.danger">
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
 </Styles>

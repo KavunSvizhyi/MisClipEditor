@@ -16,6 +16,10 @@
         WindowDecorations="None"
         ExtendClientAreaTitleBarHeightHint="-1">
 
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+E" Command="{Binding Header.ExportCommand}" />
+    </Window.KeyBindings>
+
     <DockPanel>
 
         <shell:HeaderView DockPanel.Dock="Top" DataContext="{Binding Header}" />

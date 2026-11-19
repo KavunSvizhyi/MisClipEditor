@@ -12,13 +12,13 @@
             BorderBrush="{DynamicResource DividerBrush}"
             BorderThickness="0,0,0,1">
 
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
 
-            <!-- Логотип і назва -->
+            <!-- Логотип і назва: повернення на початкову сторінку -->
             <Button Grid.Column="0"
                     Classes="header-logo"
                     Command="{Binding GoToStartCommand}"
-                    ToolTip.Tip="To the Home page">
+                    ToolTip.Tip="На початкову сторінку">
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
                     <c:Icon Data="{DynamicResource Icon.Logo}"
                             Stroke="{DynamicResource IconActiveBrush}" />
@@ -28,7 +28,8 @@
                 </StackPanel>
             </Button>
 
-            <!-- Зона перетягування вікна -->
+            <!-- Зона перетягування вікна. Вміст має IsHitTestVisible="False", тому натискання
+                 все одно потрапляють у Border і перетягування не ламається. -->
             <Border x:Name="DragZone" Grid.Column="1" Background="Transparent">
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
@@ -51,7 +52,7 @@
                                  Height="{DynamicResource UnsavedIndicatorSize}"
                                  Fill="{DynamicResource UnsavedIndicatorBrush}"
                                  VerticalAlignment="Center" />
-                        <TextBlock Text="Unsaved changes"
+                        <TextBlock Text="Не збережено"
                                    FontSize="{DynamicResource FontSizeCaption}"
                                    Foreground="{DynamicResource UnsavedIndicatorBrush}"
                                    VerticalAlignment="Center" />
@@ -60,14 +61,30 @@
                 </StackPanel>
             </Border>
 
+            <!-- Експорт -->
             <Button Grid.Column="2"
+                    Classes="primary"
+                    Margin="{DynamicResource MarginHeaderAction}"
+                    VerticalAlignment="Center"
+                    Command="{Binding ExportCommand}"
+                    IsVisible="{Binding HasProject}"
+                    ToolTip.Tip="{Binding ExportHint}">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                    <c:Icon Data="{DynamicResource Icon.Export}"
+                            Stroke="{DynamicResource TextOnAccentBrush}"
+                            Size="{DynamicResource IconSizeS}" />
+                    <TextBlock Text="Експорт" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Button Grid.Column="3"
                     Classes="header-button"
                     Command="{Binding OpenSettingsCommand}"
-                    ToolTip.Tip="Settings">
+                    ToolTip.Tip="Налаштування">
                 <c:Icon Data="{DynamicResource Icon.Settings}" />
             </Button>
 
-            <shell:WindowControlButtons Grid.Column="3" />
+            <shell:WindowControlButtons Grid.Column="4" />
 
         </Grid>
     </Border>

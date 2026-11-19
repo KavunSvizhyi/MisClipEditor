@@ -2,6 +2,7 @@
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services;
+using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Start;
 using System;
 using System.Collections.Generic;
@@ -15,17 +16,20 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         private readonly IUnsavedChangesGuard _guard;
         private readonly ProjectService _projects;
         private readonly ProjectSession _session;
+        private readonly IExportDialogService _export;
 
         public HeaderViewModel(
             INavigationService navigation,
             IUnsavedChangesGuard guard,
             ProjectService projects,
-            ProjectSession session)
+            ProjectSession session,
+            IExportDialogService export)
         {
             _navigation = navigation;
             _guard = guard;
             _projects = projects;
             _session = session;
+            _export = export;
 
             _navigation.Navigated += () => GoToStartCommand.NotifyCanExecuteChanged();
 
@@ -34,12 +38,17 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
                 OnPropertyChanged(nameof(ProjectName));
                 OnPropertyChanged(nameof(HasProject));
                 OnPropertyChanged(nameof(IsDirty));
+                OnPropertyChanged(nameof(ExportHint));
+                ExportCommand.NotifyCanExecuteChanged();
             };
         }
 
         public string ProjectName => _session.Current?.Name ?? string.Empty;
         public bool HasProject => _session.Current is not null;
         public bool IsDirty => _session.IsDirty;
+
+        public string ExportHint =>
+            CanExport() ? "Експортувати відео (Ctrl+E)" : "Додайте кліпи на таймлайн, щоб експортувати";
 
         private bool CanGoToStart() => _navigation.CurrentPage is not StartViewModel;
 
@@ -52,10 +61,15 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             _navigation.GoToStart();
         }
 
+        private bool CanExport() =>
+            _session.Current is { } project && project.Timeline.Duration > TimeSpan.Zero;
+
+        [RelayCommand(CanExecute = nameof(CanExport))]
+        private Task ExportAsync() => _export.ShowAsync();
+
         [RelayCommand]
         private void OpenSettings()
         {
-            // Заглушка: вікно налаштувань буде окремим кроком
         }
     }
 }
