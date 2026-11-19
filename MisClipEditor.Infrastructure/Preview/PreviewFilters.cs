@@ -31,6 +31,8 @@ namespace MisClipEditor.Infrastructure.Preview
                 f.Add($"fade=t=out:st={Sec(clip.Duration - d)}:d={Sec(d)}");
             }
 
+            f.Add("setpts=PTS-STARTPTS");
+
             return string.Join(",", f);
         }
 

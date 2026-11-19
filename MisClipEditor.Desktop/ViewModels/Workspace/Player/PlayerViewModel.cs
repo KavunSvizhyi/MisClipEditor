@@ -16,6 +16,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
         private static readonly TimeSpan FrameDebounce = TimeSpan.FromMilliseconds(40);
         private static readonly TimeSpan ClockInterval = TimeSpan.FromMilliseconds(33);
+        private static readonly TimeSpan LateThreshold = TimeSpan.FromMilliseconds(80);
+        private static readonly TimeSpan MaxFrameGap = TimeSpan.FromMilliseconds(100);
 
         private readonly TimelineViewModel _timeline;
         private readonly ProjectSession _session;
@@ -248,6 +250,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         private async Task ShowFramesAsync(
             VideoProject project, TimeSpan from, Stopwatch clock, Task clockReady, CancellationTokenSource cts)
         {
+            var lastShown = TimeSpan.FromSeconds(-1); 
+
             try
             {
                 await foreach (var frame in _preview.PlayAsync(project, from, PreviewWidth, cts.Token))
@@ -256,9 +260,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
                     var wait = frame.Time - from - clock.Elapsed;
                     if (wait > TimeSpan.Zero)
+                    {
                         await Task.Delay(wait, cts.Token);
+                    }
+                    else if (-wait > LateThreshold && clock.Elapsed - lastShown < MaxFrameGap)
+                    {
+                        continue;
+                    }
 
                     Frame = _buffer.Write(frame);
+                    lastShown = clock.Elapsed;
                 }
             }
             catch (OperationCanceledException)

@@ -9,6 +9,8 @@ namespace MisClipEditor.Infrastructure.Preview
     {
         private const double MaxPreviewFps = 30;
 
+        private static readonly TimeSpan WarmUpLead = TimeSpan.FromSeconds(1.5);
+
         public async Task<PreviewFrame> RenderFrameAsync(
             VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
         {
@@ -39,46 +41,65 @@ namespace MisClipEditor.Infrastructure.Preview
             var fps = Math.Min(project.Settings.FrameRate, MaxPreviewFps);
             var segments = PreviewPlanner.Plan(project, from, project.Timeline.Duration);
 
-            foreach (var segment in segments)
+            FFmpegRun? warm = null;
+
+            try
             {
-                ct.ThrowIfCancellationRequested();
-
-                if (segment.Clip is null)
+                for (var i = 0; i < segments.Count; i++)
                 {
-                    yield return PreviewFrame.Black(segment.Start, size.Width, size.Height);
-                    continue;
-                }
+                    ct.ThrowIfCancellationRequested();
+                    var segment = segments[i];
 
-                await foreach (var frame in StreamSegmentAsync(segment, size, fps, ct))
-                    yield return frame;
+                    if (segment.Clip is null)
+                    {
+                        yield return PreviewFrame.Black(segment.Start, size.Width, size.Height);
+                        continue;
+                    }
+
+                    var run = warm ?? StartSegment(segment, size, fps);
+                    warm = null;
+
+                    using (run)
+                    {
+                        var buffer = new byte[size.FrameBytes];
+                        var index = 0;
+
+                        while (await run.ReadFrameAsync(buffer, ct))
+                        {
+                            var time = segment.Start + TimeSpan.FromSeconds(index / fps);
+                            yield return new PreviewFrame(time, size.Width, size.Height, buffer);
+                            index++;
+
+                            if (warm is null
+                                && segment.End - time <= WarmUpLead
+                                && i + 1 < segments.Count
+                                && segments[i + 1].Clip is not null)
+                            {
+                                warm = StartSegment(segments[i + 1], size, fps);
+                            }
+                        }
+
+                        if (index == 0)
+                        {
+                            await run.WaitForExitAsync(ct);
+                            if (run.ExitCode != 0)
+                                throw new InvalidOperationException(run.Describe());
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                warm?.Dispose(); 
             }
         }
 
-        private static async IAsyncEnumerable<PreviewFrame> StreamSegmentAsync(
-            PreviewSegment segment, PreviewSize size, double fps,
-            [EnumeratorCancellation] CancellationToken ct)
+        private static FFmpegRun StartSegment(PreviewSegment segment, PreviewSize size, double fps)
         {
             var clip = segment.Clip!;
             var offset = segment.Start - clip.TimelineStart;
 
-            using var run = FFmpegRun.Start(Arguments(clip, offset, segment.End - segment.Start, size, fps));
-
-            var buffer = new byte[size.FrameBytes];
-            var index = 0;
-
-            while (await run.ReadFrameAsync(buffer, ct))
-            {
-                yield return new PreviewFrame(
-                    segment.Start + TimeSpan.FromSeconds(index / fps), size.Width, size.Height, buffer);
-                index++;
-            }
-
-            if (index == 0)
-            {
-                await run.WaitForExitAsync(ct);
-                if (run.ExitCode != 0)
-                    throw new InvalidOperationException(run.Describe());
-            }
+            return FFmpegRun.Start(Arguments(clip, offset, segment.End - segment.Start, size, fps));
         }
 
         private static List<string> Arguments(
