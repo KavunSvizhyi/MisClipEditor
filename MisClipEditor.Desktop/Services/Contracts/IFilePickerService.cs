@@ -9,5 +9,6 @@ namespace MisClipEditor.Desktop.Services.Contracts
         Task<string?> PickSaveProjectPathAsync(string suggestedName);
         Task<IReadOnlyList<string>> PickMediaFilesAsync();
         Task<string?> PickExportPathAsync(string suggestedFileName, string extension, string formatTitle, string? initialDirectory);
+        Task<string?> PickOpenProjectPathAsync();
     }
 }

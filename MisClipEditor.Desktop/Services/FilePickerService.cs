@@ -81,5 +81,23 @@ namespace MisClipEditor.Desktop.Services
 
             return file?.TryGetLocalPath();
         }
+
+        public async Task<string?> PickOpenProjectPathAsync()
+        {
+            var storage = AppWindow.Main?.StorageProvider;
+            if (storage is null) return null;
+
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Відкрити проєкт",
+                AllowMultiple = false,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType("Проєкт VideoEditor") { Patterns = ["*.vep"] }
+                ]
+            });
+
+            return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        }
     }
 }

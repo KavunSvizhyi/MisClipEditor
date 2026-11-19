@@ -17,20 +17,24 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         private readonly ProjectService _projects;
         private readonly ProjectSession _session;
         private readonly IExportDialogService _export;
+        private readonly IProjectFileService _files;
 
         public HeaderViewModel(
             INavigationService navigation,
             IUnsavedChangesGuard guard,
             ProjectService projects,
             ProjectSession session,
-            IExportDialogService export)
+            IExportDialogService export,
+            IProjectFileService files)
         {
             _navigation = navigation;
             _guard = guard;
             _projects = projects;
             _session = session;
             _export = export;
+            _files = files;
 
+            // Кнопка логотипу неактивна, поки відкрита початкова сторінка
             _navigation.Navigated += () => GoToStartCommand.NotifyCanExecuteChanged();
 
             _session.Changed += () =>
@@ -40,6 +44,8 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
                 OnPropertyChanged(nameof(IsDirty));
                 OnPropertyChanged(nameof(ExportHint));
                 ExportCommand.NotifyCanExecuteChanged();
+                SaveCommand.NotifyCanExecuteChanged();
+                SaveAsCommand.NotifyCanExecuteChanged();
             };
         }
 
@@ -60,6 +66,14 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             _projects.Close();
             _navigation.GoToStart();
         }
+
+        private bool CanSave() => _session.Current is not null;
+
+        [RelayCommand(CanExecute = nameof(CanSave))]
+        private Task SaveAsync() => _files.SaveAsync();
+
+        [RelayCommand(CanExecute = nameof(CanSave))]
+        private Task SaveAsAsync() => _files.SaveAsAsync();
 
         private bool CanExport() =>
             _session.Current is { } project && project.Timeline.Duration > TimeSpan.Zero;

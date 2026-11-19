@@ -28,8 +28,7 @@
                 </StackPanel>
             </Button>
 
-            <!-- Зона перетягування вікна. Вміст має IsHitTestVisible="False", тому натискання
-                 все одно потрапляють у Border і перетягування не ламається. -->
+            <!-- Зона перетягування вікна. -->
             <Border x:Name="DragZone" Grid.Column="1" Background="Transparent">
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
@@ -61,21 +60,40 @@
                 </StackPanel>
             </Border>
 
-            <!-- Експорт -->
-            <Button Grid.Column="2"
-                    Classes="primary"
-                    Margin="{DynamicResource MarginHeaderAction}"
-                    VerticalAlignment="Center"
-                    Command="{Binding ExportCommand}"
-                    IsVisible="{Binding HasProject}"
-                    ToolTip.Tip="{Binding ExportHint}">
-                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
-                    <c:Icon Data="{DynamicResource Icon.Export}"
-                            Stroke="{DynamicResource TextOnAccentBrush}"
-                            Size="{DynamicResource IconSizeS}" />
-                    <TextBlock Text="Експорт" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
+            <!-- Збереження та експорт -->
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Spacing="{DynamicResource SpaceXS}"
+                        IsVisible="{Binding HasProject}">
+
+                <Button Classes="icon-button"
+                        Command="{Binding SaveCommand}"
+                        ToolTip.Tip="Зберегти (Ctrl+S)">
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                        <c:Icon Data="{DynamicResource Icon.Save}" Size="{DynamicResource IconSizeS}" />
+                        <TextBlock Text="Зберегти" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding SaveAsCommand}"
+                        ToolTip.Tip="Зберегти як… (Ctrl+Shift+S)">
+                    <TextBlock Text="Зберегти як…" VerticalAlignment="Center" />
+                </Button>
+
+                <Button Classes="primary"
+                        Margin="{DynamicResource MarginHeaderAction}"
+                        Command="{Binding ExportCommand}"
+                        ToolTip.Tip="{Binding ExportHint}">
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                        <c:Icon Data="{DynamicResource Icon.Export}"
+                                Stroke="{DynamicResource TextOnAccentBrush}"
+                                Size="{DynamicResource IconSizeS}" />
+                        <TextBlock Text="Експорт" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
 
             <Button Grid.Column="3"
                     Classes="header-button"

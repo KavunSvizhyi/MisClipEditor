@@ -24,6 +24,8 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<IUnsavedChangesGuard, UnsavedChangesGuard>();
             services.AddSingleton<IShellService, ShellService>();
             services.AddSingleton<IExportDialogService, ExportDialogService>();
+            services.AddSingleton<IRecentProjectsService>(_ => new JsonRecentProjectsService());
+            services.AddSingleton<IProjectFileService, ProjectFileService>();
 
             // ViewModel
             services.AddSingleton<MainWindowViewModel>();

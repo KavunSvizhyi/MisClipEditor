@@ -90,4 +90,9 @@
     <x:Double x:Key="ExportDialogWidth">520</x:Double>
     <Thickness x:Key="MarginHeaderAction">0,4,8,4</Thickness>
 
+    <!-- Домашня сторінка -->
+    <x:Double x:Key="StartContentMaxWidth">960</x:Double>
+    <Thickness x:Key="PaddingStartPage">24,56,24,24</Thickness>
+    <Thickness x:Key="PaddingCard">20</Thickness>
+
 </ResourceDictionary>
