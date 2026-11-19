@@ -6,25 +6,50 @@ namespace MisClipEditor.Infrastructure.Media
 {
     public sealed class FFMpegCoreMediaAnalyzer : IMediaAnalyzer
     {
+        private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".mp3", ".wav", ".aac", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".wma", ".aif", ".aiff", ".mka"
+        };
+
+        private static readonly HashSet<string> ImageCodecs = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "mjpeg", "png", "bmp", "gif", "webp", "tiff", "jpeg2000"
+        };
+
         public async Task<MediaInfo> AnalyzeAsync(string filePath, CancellationToken ct = default)
         {
             if (!File.Exists(filePath))
-                throw new FileNotFoundException("File was not found.", filePath);
+                throw new FileNotFoundException("Медіафайл не знайдено.", filePath);
 
             var analysis = await FFProbe.AnalyseAsync(filePath).WaitAsync(ct);
             var video = analysis.PrimaryVideoStream;
             var audio = analysis.PrimaryAudioStream;
 
             if (video is null && audio is null)
-                throw new InvalidDataException("There no media files.");
+                throw new InvalidDataException("Файл не містить відео- чи аудіодоріжок.");
+
+            var isVideo = video is not null && !IsCoverArt(filePath, video, audio);
 
             return new MediaInfo(
-                Kind: video is not null ? MediaKind.Video : MediaKind.Audio,
+                Kind: isVideo ? MediaKind.Video : MediaKind.Audio,
                 Duration: analysis.Duration,
-                Width: video?.Width ?? 0,
-                Height: video?.Height ?? 0,
-                FrameRate: video?.AverageFrameRate ?? 0,
+                Width: isVideo ? (int)video!.Width! : 0,
+                Height: isVideo ? (int)video!.Height! : 0,
+                FrameRate: isVideo ? video!.AverageFrameRate : 0,
                 HasAudio: audio is not null);
+        }
+
+        private static bool IsCoverArt(string path, VideoStream video, AudioStream? audio)
+        {
+            if (audio is null) return false;
+
+            if (video.Disposition is { } disposition
+                && disposition.TryGetValue("attached_pic", out var attached)
+                && attached)
+                return true;
+
+            return AudioExtensions.Contains(Path.GetExtension(path))
+                   && ImageCodecs.Contains(video.CodecName);
         }
     }
 }

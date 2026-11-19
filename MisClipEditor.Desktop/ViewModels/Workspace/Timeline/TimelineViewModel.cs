@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
-using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
 using MisClipEditor.Domain.Common;
@@ -54,7 +53,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private double _pixelsPerSecond = DefaultPixelsPerSecond;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(PlayheadText))]
         [NotifyCanExecuteChangedFor(nameof(SplitCommand))]
         private TimeSpan _playhead;
 
@@ -71,7 +69,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             Math.Max(Duration.TotalSeconds + TrailingSeconds, MinContentSeconds) * PixelsPerSecond;
 
         public string ZoomText => $"{PixelsPerSecond:0} px/с";
-        public string PlayheadText => TimeFormat.Precise(Playhead);
 
         private bool CanZoomIn() => PixelsPerSecond < MaxPixelsPerSecond;
         private bool CanZoomOut() => PixelsPerSecond > MinPixelsPerSecond;

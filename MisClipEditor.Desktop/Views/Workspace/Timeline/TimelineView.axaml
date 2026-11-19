@@ -42,10 +42,6 @@
                             <TextBlock Text="Аудіо" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-
-                    <TextBlock Text="{Binding PlayheadText}"
-                               Classes="secondary"
-                               VerticalAlignment="Center" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1"
