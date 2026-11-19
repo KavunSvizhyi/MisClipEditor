@@ -80,23 +80,56 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:EffectItemViewModel">
                                 <Border Classes="effect-row" Margin="0,0,0,4">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" />
-                                            <TextBlock Text="{Binding Details}"
-                                                       Classes="secondary"
-                                                       FontSize="{DynamicResource FontSizeCaption}"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <Button Grid.Column="1"
-                                                Classes="icon-button"
-                                                Command="{Binding RemoveCommand}"
-                                                IsEnabled="{Binding CanRemove}"
-                                                ToolTip.Tip="Прибрати ефект">
-                                            <c:Icon Data="{DynamicResource Icon.Close}"
-                                                    Size="{DynamicResource IconSizeS}" />
-                                        </Button>
-                                    </Grid>
+                                    <StackPanel Spacing="{DynamicResource SpaceS}">
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" />
+                                            <Button Grid.Column="1"
+                                                    Classes="icon-button"
+                                                    Command="{Binding RemoveCommand}"
+                                                    IsEnabled="{Binding IsEditable}"
+                                                    ToolTip.Tip="Прибрати ефект">
+                                                <c:Icon Data="{DynamicResource Icon.Close}"
+                                                        Size="{DynamicResource IconSizeS}" />
+                                            </Button>
+                                        </Grid>
+
+                                        <ItemsControl ItemsSource="{Binding Parameters}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:EffectParameterViewModel">
+                                                    <StackPanel Spacing="{DynamicResource SpaceXS}" Margin="0,0,0,4">
+                                                        <Grid ColumnDefinitions="*,Auto,Auto">
+                                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1"
+                                                                       Text="{Binding ValueText}"
+                                                                       Classes="secondary"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,8,0" />
+                                                            <Button Grid.Column="2"
+                                                                    Classes="icon-button"
+                                                                    Command="{Binding ResetCommand}"
+                                                                    IsEnabled="{Binding IsEditable}"
+                                                                    ToolTip.Tip="Скинути значення">
+                                                                <TextBlock Text="{Binding DefaultText}"
+                                                                           FontSize="{DynamicResource FontSizeCaption}" />
+                                                            </Button>
+                                                        </Grid>
+
+                                                        <!-- Мінімум і максимум задаються ДО значення, інакше його зрізало б за межами 0–100 -->
+                                                        <Slider Minimum="{Binding Minimum}"
+                                                                Maximum="{Binding Maximum}"
+                                                                TickFrequency="{Binding Step}"
+                                                                IsSnapToTickEnabled="True"
+                                                                Value="{Binding Value, Mode=TwoWay}"
+                                                                IsEnabled="{Binding IsEditable}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

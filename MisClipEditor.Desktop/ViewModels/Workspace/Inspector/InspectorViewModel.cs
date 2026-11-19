@@ -19,9 +19,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         private readonly ClipService _clips;
         private readonly IDialogService _dialogs;
 
-        private bool _syncing;                              
-        private IReadOnlyList<ClipEffect> _shownEffects = [];
-        private bool _shownEditable;
+        private bool _syncing;  
 
         public InspectorViewModel(TimelineViewModel timeline, ClipService clips, IDialogService dialogs)
         {
@@ -90,6 +88,21 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             }
         }
 
+        private async Task ApplyEffectAsync(ClipEffect effect)
+        {
+            if (_timeline.SelectedClip is not { } clip) return;
+
+            try
+            {
+                _clips.ApplyEffect(clip.TrackId, clip.Id, effect);
+            }
+            catch (DomainException e)
+            {
+                await _dialogs.ShowErrorAsync("Не вдалося змінити ефект", e.Message);
+                Refresh();
+            }
+        }
+
         private async Task RemoveEffectAsync(EffectItemViewModel item)
         {
             if (_timeline.SelectedClip is not { } clip) return;
@@ -134,14 +147,21 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         private void RebuildEffects(ClipViewModel? clip)
         {
             IReadOnlyList<ClipEffect> effects = clip?.Effects ?? [];
-            if (_shownEditable == IsEditable && _shownEffects.SequenceEqual(effects)) return;
 
-            _shownEffects = effects;
-            _shownEditable = IsEditable;
+            var sameShape = Effects.Count == effects.Count
+                            && Effects.Zip(effects).All(p => p.First.Effect.GetType() == p.Second.GetType());
+
+            if (sameShape)
+            {
+                for (var i = 0; i < effects.Count; i++)
+                    Effects[i].Update(effects[i], IsEditable);
+
+                return;
+            }
 
             Effects.Clear();
             foreach (var effect in effects)
-                Effects.Add(new EffectItemViewModel(effect, IsEditable, RemoveEffectAsync));
+                Effects.Add(new EffectItemViewModel(effect, IsEditable, ApplyEffectAsync, RemoveEffectAsync));
         }
     }
 }

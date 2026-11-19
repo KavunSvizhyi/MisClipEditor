@@ -18,38 +18,27 @@
         </StackPanel>
 
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Groups}" Margin="{DynamicResource PaddingS}">
+            <ItemsControl ItemsSource="{Binding Items}" Margin="{DynamicResource PaddingS}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:EffectGroupViewModel">
-                        <StackPanel Margin="0,0,0,12" Spacing="{DynamicResource SpaceXS}">
-
-                            <TextBlock Text="{Binding Title}"
-                                       FontWeight="SemiBold"
-                                       Margin="{DynamicResource PaddingXS}" />
-                            <TextBlock Text="{Binding Hint}"
-                                       Classes="secondary"
-                                       FontSize="{DynamicResource FontSizeCaption}"
-                                       TextWrapping="Wrap"
-                                       Margin="{DynamicResource PaddingXS}" />
-
-                            <ItemsControl ItemsSource="{Binding Items}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:EffectPresetViewModel">
-                                        <Button Classes="effect-preset"
-                                                Command="{Binding ApplyCommand}"
-                                                ToolTip.Tip="{Binding Description}">
-                                            <TextBlock Text="{Binding Title}" />
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                        </StackPanel>
+                    <DataTemplate x:DataType="vm:EffectTileViewModel">
+                        <Button Classes="effect-card" Command="{Binding AddCommand}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Description}"
+                                               Classes="secondary"
+                                               FontSize="{DynamicResource FontSizeCaption}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="Додано"
+                                           Classes="secondary"
+                                           FontSize="{DynamicResource FontSizeCaption}"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding IsApplied}" />
+                            </Grid>
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

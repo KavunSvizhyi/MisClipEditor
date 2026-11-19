@@ -92,13 +92,14 @@ namespace MisClipEditor.Domain.Projects
         {
             var invalid = effect switch
             {
-                FadeInEffect f => f.Duration <= TimeSpan.Zero,
-                FadeOutEffect f => f.Duration <= TimeSpan.Zero,
-                ColorAdjustEffect c => c.Brightness is < -1 or > 1
-                                       || c.Contrast is < 0 or > 2
-                                       || c.Saturation is < 0 or > 3,
+                FadeInEffect f => f.Duration <= TimeSpan.Zero || f.Duration > EffectLimits.MaxFade,
+                FadeOutEffect f => f.Duration <= TimeSpan.Zero || f.Duration > EffectLimits.MaxFade,
+                ColorAdjustEffect c => c.Brightness < EffectLimits.MinBrightness || c.Brightness > EffectLimits.MaxBrightness
+                                       || c.Contrast < EffectLimits.MinContrast || c.Contrast > EffectLimits.MaxContrast
+                                       || c.Saturation < EffectLimits.MinSaturation || c.Saturation > EffectLimits.MaxSaturation,
                 _ => false
             };
+
             if (invalid)
                 throw new DomainException("Некоректні параметри ефекту.");
 

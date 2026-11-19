@@ -4,10 +4,6 @@ using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
-using System;
-using System.Collections.Generic;
-using System.Net.NetworkInformation;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
@@ -24,7 +20,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             _clips = clips;
             _dialogs = dialogs;
 
-            Groups = BuildGroups();
+            Items = BuildItems();
 
             _timeline.PropertyChanged += (_, e) =>
             {
@@ -34,61 +30,52 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             Refresh();
         }
 
-        public IReadOnlyList<EffectGroupViewModel> Groups { get; }
+        public IReadOnlyList<EffectTileViewModel> Items { get; }
 
         [ObservableProperty]
         private string _status = string.Empty;
 
-        private IReadOnlyList<EffectGroupViewModel> BuildGroups()
-        {
-            static TimeSpan S(double seconds) => TimeSpan.FromSeconds(seconds);
+        private IReadOnlyList<EffectTileViewModel> BuildItems() =>
+        [
+            new EffectTileViewModel(
+            "Поява",
+            "Плавна поява кліпа: зображення й звук. Тривалість (до 4 с) налаштовується в інспекторі.",
+            typeof(FadeInEffect), new FadeInEffect(TimeSpan.FromSeconds(1)),
+            videoOnly: false, AddAsync, CanAdd, IsApplied),
 
-            EffectPresetViewModel Preset(string title, string description, ClipEffect effect, bool videoOnly = false) =>
-                new(title, description, effect, videoOnly, ApplyAsync, CanApply);
+        new EffectTileViewModel(
+            "Зникнення",
+            "Плавне зникнення кліпа: зображення й звук. Тривалість (до 4 с) налаштовується в інспекторі.",
+            typeof(FadeOutEffect), new FadeOutEffect(TimeSpan.FromSeconds(1)),
+            videoOnly: false, AddAsync, CanAdd, IsApplied),
 
-            return
-            [
-                new EffectGroupViewModel("Fade in", "Smooth appearance: picture and sound.",
-            [
-                Preset("0,5 s", "Fade in in 0,5 seconds", new FadeInEffect(S(0.5))),
-                Preset("1 s", "Fade in in 1 second", new FadeInEffect(S(1))),
-                Preset("2 s", "Fade in in 2 seconds", new FadeInEffect(S(2)))
-            ]),
+        new EffectTileViewModel(
+            "Корекція кольору",
+            "Яскравість, контраст і насиченість. Лише для відео. Значення налаштовуються в інспекторі.",
+            typeof(ColorAdjustEffect), new ColorAdjustEffect(),
+            videoOnly: true, AddAsync, CanAdd, IsApplied)
+        ];
 
-            new EffectGroupViewModel("Fade out", "Smooth disappearance: picture and sound.",
-            [
-                Preset("0,5 s", "Fade out in 0,5 seconds", new FadeOutEffect(S(0.5))),
-                Preset("1 s", "Fade out in 1 second", new FadeOutEffect(S(1))),
-                Preset("2 s", "Fade out in 2 seconds", new FadeOutEffect(S(2)))
-            ]),
+        private bool IsApplied(EffectTileViewModel tile) =>
+            _timeline.SelectedClip?.Effects.Any(e => e.GetType() == tile.EffectType) ?? false;
 
-            new EffectGroupViewModel("Color", "Video only. The new preset fully replaces the previous one.",
-            [
-                Preset("Яскравіше", "Яскравість +0,15", new ColorAdjustEffect(Brightness: 0.15), videoOnly: true),
-                Preset("Темніше", "Яскравість −0,15", new ColorAdjustEffect(Brightness: -0.15), videoOnly: true),
-                Preset("Контрастніше", "Контраст ×1,3", new ColorAdjustEffect(Contrast: 1.3), videoOnly: true),
-                Preset("Насичено", "Насиченість ×1,5", new ColorAdjustEffect(Saturation: 1.5), videoOnly: true),
-                Preset("Чорно-біле", "Насиченість 0", new ColorAdjustEffect(Saturation: 0), videoOnly: true)
-            ])
-            ];
-        }
-
-        private bool CanApply(EffectPresetViewModel preset) =>
+        private bool CanAdd(EffectTileViewModel tile) =>
             _timeline.SelectedClip is { } clip
             && _timeline.CanEdit(clip)
-            && (!preset.VideoOnly || clip.IsVideo);
+            && !IsApplied(tile)
+            && (!tile.VideoOnly || clip.IsVideo);
 
-        private async Task ApplyAsync(EffectPresetViewModel preset)
+        private async Task AddAsync(EffectTileViewModel tile)
         {
             if (_timeline.SelectedClip is not { } clip) return;
 
             try
             {
-                _clips.ApplyEffect(clip.TrackId, clip.Id, preset.Effect); 
+                _clips.ApplyEffect(clip.TrackId, clip.Id, tile.DefaultEffect); 
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Не вдалося застосувати ефект", e.Message);
+                await _dialogs.ShowErrorAsync("Не вдалося додати ефект", e.Message);
             }
         }
 
@@ -97,13 +84,13 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             var clip = _timeline.SelectedClip;
 
             Status = clip is null
-                ? "Виберіть кліп на таймлайні, щоб застосувати ефект."
+                ? "Виберіть кліп на таймлайні, щоб додати ефект."
                 : _timeline.CanEdit(clip)
-                    ? $"Застосовується до: {clip.Name}"
+                    ? $"Ефект додасться до: {clip.Name}"
                     : $"Доріжка кліпа «{clip.Name}» заблокована.";
 
-            foreach (var preset in Groups.SelectMany(g => g.Items))
-                preset.RefreshAvailability();
+            foreach (var tile in Items)
+                tile.Refresh();
         }
     }
 }
