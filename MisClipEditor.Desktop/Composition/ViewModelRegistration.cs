@@ -38,7 +38,7 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<EffectsPanelViewModel>();
             services.AddSingleton<TransitionsPanelViewModel>();
             services.AddSingleton<ObjectsPanelViewModel>();
-            services.AddSingleton<PlayerPlaceholderViewModel>();
+            services.AddSingleton<PlayerViewModel>();
             services.AddSingleton<TimelineViewModel>();
 
             //UI-елементи

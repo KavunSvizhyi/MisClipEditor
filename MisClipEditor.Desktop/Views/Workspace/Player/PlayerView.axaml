@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Player"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Player.PlayerView"
+             x:DataType="vm:PlayerViewModel">
+
+    <Grid RowDefinitions="*,Auto" Background="{DynamicResource PlayerBackgroundBrush}">
+
+        <!-- Кадр -->
+        <Panel Grid.Row="0" Margin="{DynamicResource PaddingM}">
+
+            <Image Source="{Binding Frame}" Stretch="Uniform" />
+
+            <TextBlock Text="Додайте відео на таймлайн, щоб побачити перегляд"
+                       Classes="secondary"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding !HasContent}" />
+
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    MaxWidth="560"
+                    Background="{DynamicResource PanelRaisedBackgroundBrush}"
+                    CornerRadius="{DynamicResource RadiusM}"
+                    Padding="{DynamicResource PaddingM}"
+                    IsVisible="{Binding HasMessage}">
+                <TextBlock Text="{Binding Message}"
+                           Classes="danger"
+                           TextWrapping="Wrap" />
+            </Border>
+
+        </Panel>
+
+        <!-- Керування відтворенням -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,Auto,*"
+              Margin="{DynamicResource PaddingM}">
+
+            <TextBlock Grid.Column="0"
+                       Text="{Binding TimeText}"
+                       Classes="secondary"
+                       VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="{DynamicResource SpaceS}">
+
+                <Button Classes="icon-button"
+                        Command="{Binding GoToStartCommand}"
+                        ToolTip.Tip="На початок (Home)">
+                    <c:Icon Data="{DynamicResource Icon.SkipStart}" />
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding StepBackCommand}"
+                        ToolTip.Tip="Кадр назад (←)">
+                    <c:Icon Data="{DynamicResource Icon.StepBack}" />
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding TogglePlayCommand}"
+                        ToolTip.Tip="Відтворити / пауза (Пробіл)">
+                    <Panel>
+                        <c:Icon Data="{DynamicResource Icon.Play}"
+                                Size="{DynamicResource IconSizeL}"
+                                IsVisible="{Binding !IsPlaying}" />
+                        <c:Icon Data="{DynamicResource Icon.Pause}"
+                                Size="{DynamicResource IconSizeL}"
+                                IsVisible="{Binding IsPlaying}" />
+                    </Panel>
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding StepForwardCommand}"
+                        ToolTip.Tip="Кадр вперед (→)">
+                    <c:Icon Data="{DynamicResource Icon.StepForward}" />
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding GoToEndCommand}"
+                        ToolTip.Tip="В кінець (End)">
+                    <c:Icon Data="{DynamicResource Icon.SkipEnd}" />
+                </Button>
+
+            </StackPanel>
+        </Grid>
+
+    </Grid>
+</UserControl>

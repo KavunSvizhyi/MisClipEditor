@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Infrastructure.Media;
 using MisClipEditor.Infrastructure.Persistence;
+using MisClipEditor.Infrastructure.Preview;
 using MisClipEditor.Infrastructure.Rendering;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,7 @@ namespace MisClipEditor.Infrastructure
             services.AddSingleton<FFmpegFilterGraphBuilder>();
             services.AddSingleton<IVideoRenderer, FFMpegCoreVideoRenderer>();
             services.AddSingleton<IProjectRepository, JsonProjectRepository>();
+            services.AddSingleton<IPreviewService, FFmpegPreviewService>();
 
             return services;
         }

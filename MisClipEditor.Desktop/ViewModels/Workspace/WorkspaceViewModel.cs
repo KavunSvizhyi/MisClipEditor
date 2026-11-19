@@ -15,7 +15,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace
             EffectsPanelViewModel effects,
             TransitionsPanelViewModel transitions,
             ObjectsPanelViewModel objects,
-            PlayerPlaceholderViewModel player,
+            PlayerViewModel player,
             TimelineViewModel timeline,
             InspectorViewModel inspector)
         {
@@ -35,7 +35,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace
         }
 
         public NavigationRailViewModel Rail { get; }
-        public PlayerPlaceholderViewModel Player { get; }
+        public PlayerViewModel Player { get; }
         public TimelineViewModel Timeline { get; }
         public InspectorViewModel Inspector { get; }
 

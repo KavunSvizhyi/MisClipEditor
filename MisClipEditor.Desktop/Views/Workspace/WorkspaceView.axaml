@@ -10,6 +10,14 @@
              x:Class="MisClipEditor.Desktop.Views.Workspace.WorkspaceView"
              x:DataType="vm:WorkspaceViewModel">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Space" Command="{Binding Player.TogglePlayCommand}" />
+        <KeyBinding Gesture="Left" Command="{Binding Player.StepBackCommand}" />
+        <KeyBinding Gesture="Right" Command="{Binding Player.StepForwardCommand}" />
+        <KeyBinding Gesture="Home" Command="{Binding Player.GoToStartCommand}" />
+        <KeyBinding Gesture="End" Command="{Binding Player.GoToEndCommand}" />
+    </UserControl.KeyBindings>
+
     <Grid x:Name="WorkspaceGrid" ColumnDefinitions="Auto,320,Auto,*">
 
         <workspace:NavigationRailView Grid.Column="0" DataContext="{Binding Rail}" />
@@ -45,7 +53,7 @@
 
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
 
-                <player:PlayerPlaceholderView DataContext="{Binding Player}" />
+                <player:PlayerView DataContext="{Binding Player}" />
 
                 <Border Grid.Column="1"
                         Width="{DynamicResource InspectorWidth}"

@@ -1,0 +1,272 @@
+﻿using System.Diagnostics;
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MisClipEditor.Application.Abstractions;
+using MisClipEditor.Application.Projects;
+using MisClipEditor.Desktop.Formatting;
+using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
+using MisClipEditor.Domain.Projects;
+
+namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
+{
+    public sealed partial class PlayerViewModel : ViewModelBase
+    {
+        private const int PreviewWidth = 640;
+
+        private static readonly TimeSpan FrameDebounce = TimeSpan.FromMilliseconds(40);
+        private static readonly TimeSpan ClockInterval = TimeSpan.FromMilliseconds(33);
+
+        private readonly TimelineViewModel _timeline;
+        private readonly ProjectSession _session;
+        private readonly IPreviewService _preview;
+        private readonly FrameBitmapBuffer _buffer = new();
+
+        private CancellationTokenSource? _frameCts;  
+        private CancellationTokenSource? _playCts;   
+        private bool _movingPlayhead;                
+
+        public PlayerViewModel(TimelineViewModel timeline, ProjectSession session, IPreviewService preview)
+        {
+            _timeline = timeline;
+            _session = session;
+            _preview = preview;
+
+            _timeline.PropertyChanged += (_, e) =>
+            {
+                switch (e.PropertyName)
+                {
+                    case nameof(TimelineViewModel.Playhead): OnPlayheadChanged(); break;
+                    case nameof(TimelineViewModel.Duration): RefreshAvailability(); break;
+                }
+            };
+            _timeline.Synced += OnSynced;
+        }
+
+        [ObservableProperty]
+        private IImage? _frame;
+
+        [ObservableProperty]
+        private bool _isPlaying;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasMessage))]
+        private string _message = string.Empty;
+
+        public bool HasMessage => Message.Length > 0;
+        public bool HasContent => _timeline.Duration > TimeSpan.Zero;
+
+        public string TimeText =>
+            $"{TimeFormat.Precise(_timeline.Playhead)} / {TimeFormat.Precise(_timeline.Duration)}";
+
+        private TimeSpan FrameStep =>
+            TimeSpan.FromSeconds(1.0 / Math.Max(1, _session.Current?.Settings.FrameRate ?? 30));
+
+        private bool CanControl() => HasContent;
+
+        [RelayCommand(CanExecute = nameof(CanControl))]
+        private void TogglePlay()
+        {
+            if (IsPlaying) Stop();
+            else _ = PlayAsync();
+        }
+
+        [RelayCommand(CanExecute = nameof(CanControl))]
+        private void StepBack() => Seek(_timeline.Playhead - FrameStep);
+
+        [RelayCommand(CanExecute = nameof(CanControl))]
+        private void StepForward() => Seek(_timeline.Playhead + FrameStep);
+
+        [RelayCommand(CanExecute = nameof(CanControl))]
+        private void GoToStart() => Seek(TimeSpan.Zero);
+
+        [RelayCommand(CanExecute = nameof(CanControl))]
+        private void GoToEnd() => Seek(_timeline.Duration);
+
+        private void Seek(TimeSpan position)
+        {
+            Stop();
+
+            var limit = _timeline.Duration;
+            _timeline.Playhead = position < TimeSpan.Zero ? TimeSpan.Zero : position > limit ? limit : position;
+        }
+
+        private void OnPlayheadChanged()
+        {
+            OnPropertyChanged(nameof(TimeText));
+            if (_movingPlayhead) return;  
+
+            if (IsPlaying) _ = PlayAsync();
+            else RequestFrame();
+        }
+
+        private void OnSynced()
+        {
+            RefreshAvailability();
+
+            if (IsPlaying) Stop();
+            else RequestFrame();
+        }
+
+        private void RefreshAvailability()
+        {
+            OnPropertyChanged(nameof(HasContent));
+            OnPropertyChanged(nameof(TimeText));
+            TogglePlayCommand.NotifyCanExecuteChanged();
+            StepBackCommand.NotifyCanExecuteChanged();
+            StepForwardCommand.NotifyCanExecuteChanged();
+            GoToStartCommand.NotifyCanExecuteChanged();
+            GoToEndCommand.NotifyCanExecuteChanged();
+        }
+
+        private void RequestFrame() => _ = RefreshFrameAsync();
+
+        private async Task RefreshFrameAsync()
+        {
+            _frameCts?.Cancel();
+            var cts = _frameCts = new CancellationTokenSource();
+
+            if (IsPlaying) return;
+
+            if (_session.Current is not { } project)
+            {
+                Frame = null;
+                Message = string.Empty;
+                return;
+            }
+
+            try
+            {
+                await Task.Delay(FrameDebounce, cts.Token);
+
+                var frame = await _preview.RenderFrameAsync(project, _timeline.Playhead, PreviewWidth, cts.Token);
+                cts.Token.ThrowIfCancellationRequested();
+
+                Frame = _buffer.Write(frame);
+                Message = string.Empty;
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception e)
+            {
+                if (!cts.IsCancellationRequested)
+                    Message = $"Не вдалося показати кадр: {e.Message}";
+            }
+        }
+
+        private async Task PlayAsync()
+        {
+            if (_session.Current is not { } project || !HasContent) return;
+
+            _frameCts?.Cancel();
+
+            var previous = _playCts;
+            var cts = _playCts = new CancellationTokenSource();
+            previous?.Cancel();
+
+            var end = _timeline.Duration;
+            var from = _timeline.Playhead >= end ? TimeSpan.Zero : _timeline.Playhead;
+
+            Message = string.Empty;
+            IsPlaying = true;
+            SetPlayhead(from);
+
+            var clock = Stopwatch.StartNew();
+
+            try
+            {
+                await Task.WhenAll(
+                    ShowFramesAsync(project, from, clock, cts),
+                    RunClockAsync(from, end, clock, cts));
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                Message = $"Не вдалося відтворити: {e.Message}";
+            }
+            finally
+            {
+                if (ReferenceEquals(_playCts, cts))
+                {
+                    _playCts = null;
+                    IsPlaying = false;
+                    RequestFrame();
+                }
+
+                cts.Dispose();
+            }
+        }
+
+        private async Task ShowFramesAsync(
+            VideoProject project, TimeSpan from, Stopwatch clock, CancellationTokenSource cts)
+        {
+            try
+            {
+                await foreach (var frame in _preview.PlayAsync(project, from, PreviewWidth, cts.Token))
+                {
+                    var wait = frame.Time - from - clock.Elapsed;
+                    if (wait > TimeSpan.Zero)
+                        await Task.Delay(wait, cts.Token);
+
+                    Frame = _buffer.Write(frame);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception e)
+            {
+                Message = $"Не вдалося відтворити: {e.Message}";
+                cts.Cancel();
+            }
+        }
+
+        private async Task RunClockAsync(
+            TimeSpan from, TimeSpan end, Stopwatch clock, CancellationTokenSource cts)
+        {
+            try
+            {
+                using var timer = new PeriodicTimer(ClockInterval);
+
+                while (await timer.WaitForNextTickAsync(cts.Token))
+                {
+                    var position = from + clock.Elapsed;
+                    if (position >= end)
+                    {
+                        SetPlayhead(end);
+                        cts.Cancel();
+                        return;
+                    }
+
+                    SetPlayhead(position);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        private void Stop()
+        {
+            if (_playCts is not { } cts) return;
+
+            _playCts = null;
+            IsPlaying = false;
+            cts.Cancel();
+            RequestFrame();
+        }
+
+        private void SetPlayhead(TimeSpan position)
+        {
+            _movingPlayhead = true;
+            try
+            {
+                _timeline.Playhead = position;
+            }
+            finally
+            {
+                _movingPlayhead = false;
+            }
+        }
+    }
+}

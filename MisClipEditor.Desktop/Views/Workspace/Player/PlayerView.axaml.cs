@@ -4,8 +4,11 @@ using Avalonia.Markup.Xaml;
 
 namespace MisClipEditor.Desktop.Views.Workspace.Player
 {
-    public partial class PlayerPlaceholderView : UserControl 
+    public partial class PlayerView : UserControl
     {
-        public PlayerPlaceholderView() => InitializeComponent();
+        public PlayerView()
+        {
+            InitializeComponent();
+        }
     }
 }
