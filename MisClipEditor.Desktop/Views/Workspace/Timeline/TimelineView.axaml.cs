@@ -18,7 +18,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private ClipViewModel? _clip;
         private ClipPreview? _preview;
         private Point _pressPoint;
-        private double _grabSeconds;   
+        private double _grabSeconds;  
         private bool _dragging;
 
         private ClipPreview? _dropPreview;
@@ -28,9 +28,8 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             InitializeComponent();
 
             TracksScroll.ScrollChanged += (_, _) => SyncScroll();
-            
+
             TracksScroll.AddHandler(PointerPressedEvent, OnTracksPointerPressed, RoutingStrategies.Tunnel);
-            TracksScroll.AddHandler(PointerWheelChangedEvent, OnTracksWheel, RoutingStrategies.Tunnel);
             TracksScroll.PointerMoved += OnTracksPointerMoved;
             TracksScroll.PointerReleased += OnTracksPointerReleased;
             TracksScroll.PointerCaptureLost += (_, _) =>
@@ -38,6 +37,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
                 if (_mode != DragMode.None) EndDrag();
             };
 
+            TracksScroll.AddHandler(PointerWheelChangedEvent, OnTracksWheel, RoutingStrategies.Tunnel);
             HeadersScroll.AddHandler(PointerWheelChangedEvent, OnHeadersWheel, RoutingStrategies.Tunnel);
             RulerScroll.AddHandler(PointerWheelChangedEvent, OnRulerWheel, RoutingStrategies.Tunnel);
         }
@@ -89,7 +89,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (DataContext is not TimelineViewModel timeline) return;
 
             e.Handled = true;
-
+            
             if (_mode != DragMode.None || AssetDragHub.Asset is not null) return;
 
             if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) || Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y))
@@ -120,7 +120,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (!e.GetCurrentPoint(TracksContent).Properties.IsLeftButtonPressed) return;
             if (DataContext is not TimelineViewModel timeline) return;
 
-            Focus();
+            Focus(); 
 
             var clipView = source?.FindAncestorOfType<ClipView>(includeSelf: true);
             if (clipView?.DataContext is not ClipViewModel clip)
@@ -176,13 +176,23 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             var snap = !e.KeyModifiers.HasFlag(KeyModifiers.Alt);
             var pointerTime = Time(point.X / timeline.PixelsPerSecond);
 
-            _preview = _mode switch
+            if (_mode == DragMode.Move)
             {
-                DragMode.Move => timeline.PreviewMove(
-                    _clip, Time(point.X / timeline.PixelsPerSecond - _grabSeconds), TrackIndexAt(point.Y), snap),
-                DragMode.TrimStart => timeline.PreviewTrimStart(_clip, pointerTime, snap),
-                _ => timeline.PreviewTrimEnd(_clip, pointerTime, snap)
-            };
+                var movedVertically = Math.Abs(point.Y - _pressPoint.Y)
+                                      >= ThemeResources.Metric("NewTrackVerticalThreshold", 12);
+
+                var slot = SlotAt(point.Y, timeline.Tracks.Count, allowNewTrack: movedVertically);
+                _preview = timeline.PreviewMove(
+                    _clip, Time(point.X / timeline.PixelsPerSecond - _grabSeconds), slot, snap);
+            }
+            else if (_mode == DragMode.TrimStart)
+            {
+                _preview = timeline.PreviewTrimStart(_clip, pointerTime, snap);
+            }
+            else
+            {
+                _preview = timeline.PreviewTrimEnd(_clip, pointerTime, snap);
+            }
 
             ShowGhost(_preview, timeline.PixelsPerSecond);
         }
@@ -219,7 +229,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             _clip = null;
             _preview = null;
             _dragging = false;
-            DragGhost.IsVisible = false;
+            HideGhost();
         }
 
         private void OnAssetMoved(Point windowPoint, bool snap)
@@ -229,22 +239,24 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (!TryGetContentPoint(windowPoint, out var point))
             {
                 _dropPreview = null;
-                DragGhost.IsVisible = false;
+                HideGhost();
                 return;
             }
 
+            var slot = SlotAt(point.Y, timeline.Tracks.Count, allowNewTrack: true);
+
             _dropPreview = timeline.PreviewDrop(
-                asset, Time(point.X / timeline.PixelsPerSecond), TrackIndexAt(point.Y), snap);
+                asset, Time(point.X / timeline.PixelsPerSecond), slot, snap);
             ShowGhost(_dropPreview, timeline.PixelsPerSecond);
         }
 
         private async void OnAssetDropped()
         {
-            var asset = AssetDragHub.Asset;
+            var asset = AssetDragHub.Asset;  
             var preview = _dropPreview;
 
             _dropPreview = null;
-            DragGhost.IsVisible = false;
+            HideGhost();
 
             if (asset is null || preview is not { IsValid: true } || DataContext is not TimelineViewModel timeline)
                 return;
@@ -255,7 +267,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private void OnAssetCancelled()
         {
             _dropPreview = null;
-            DragGhost.IsVisible = false;
+            HideGhost();
         }
 
         private bool TryGetContentPoint(Point windowPoint, out Point contentPoint)
@@ -273,14 +285,32 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
         private void ShowGhost(ClipPreview preview, double pixelsPerSecond)
         {
-            if (preview.TrackIndex < 0)
+            var trackHeight = ThemeResources.Metric("TrackHeight", 56);
+            var clipTop = ThemeResources.Metric("ClipTop", 4);
+
+            double top;
+
+            if (preview.IsNewTrack)
             {
-                DragGhost.IsVisible = false;
+                var lineY = preview.NewTrackGap * trackHeight;
+                var thickness = ThemeResources.Metric("NewTrackLineThickness", 3);
+
+                NewTrackLine.Margin = new Thickness(0, Math.Max(0, lineY - thickness / 2), 0, 0);
+                NewTrackLine.Classes.Set("invalid", !preview.IsValid);
+                NewTrackLine.IsVisible = true;
+
+                top = lineY + clipTop;
+            }
+            else if (preview.TrackIndex < 0)
+            {
+                HideGhost();
                 return;
             }
-
-            var top = preview.TrackIndex * ThemeResources.Metric("TrackHeight", 56)
-                      + ThemeResources.Metric("ClipTop", 4);
+            else
+            {
+                NewTrackLine.IsVisible = false;
+                top = preview.TrackIndex * trackHeight + clipTop;
+            }
 
             DragGhost.Margin = new Thickness(preview.Start.TotalSeconds * pixelsPerSecond, top, 0, 0);
             DragGhost.Width = Math.Max(preview.Duration.TotalSeconds * pixelsPerSecond, 2);
@@ -288,8 +318,30 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             DragGhost.IsVisible = true;
         }
 
-        private static int TrackIndexAt(double y) =>
-            (int)Math.Floor(y / ThemeResources.Metric("TrackHeight", 56));
+        private void HideGhost()
+        {
+            DragGhost.IsVisible = false;
+            NewTrackLine.IsVisible = false;
+        }
+
+        private static TrackSlot SlotAt(double y, int trackCount, bool allowNewTrack)
+        {
+            var height = ThemeResources.Metric("TrackHeight", 56);
+            var edge = ThemeResources.Metric("NewTrackEdgeZone", 10);
+            var row = (int)Math.Floor(y / height);
+
+            if (!allowNewTrack)
+                return TrackSlot.OnTrack(Math.Clamp(row, 0, Math.Max(trackCount - 1, 0)));
+
+            if (row < 0) return TrackSlot.NewTrackAt(0);
+            if (row >= trackCount) return TrackSlot.NewTrackAt(trackCount);
+
+            var local = y - row * height;
+            if (local < edge) return TrackSlot.NewTrackAt(row);
+            if (local > height - edge) return TrackSlot.NewTrackAt(row + 1);
+
+            return TrackSlot.OnTrack(row);
+        }
 
         private static TimeSpan Time(double seconds) =>
             TimeSpan.FromMilliseconds(Math.Round(seconds * 1000));

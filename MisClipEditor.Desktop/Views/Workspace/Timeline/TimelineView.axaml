@@ -19,30 +19,7 @@
                 Height="{DynamicResource TimelineToolbarHeight}"
                 BorderBrush="{DynamicResource DividerBrush}"
                 BorderThickness="0,0,0,1">
-            <Grid ColumnDefinitions="Auto,*,Auto" Margin="{DynamicResource PaddingS}">
-
-                <StackPanel Grid.Column="0"
-                            Orientation="Horizontal"
-                            Spacing="{DynamicResource SpaceL}">
-
-                    <Button Classes="icon-button"
-                            Command="{Binding AddVideoTrackCommand}"
-                            ToolTip.Tip="Додати відеодоріжку">
-                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
-                            <c:Icon Data="{DynamicResource Icon.Plus}" Size="{DynamicResource IconSizeS}" />
-                            <TextBlock Text="Відео" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-
-                    <Button Classes="icon-button"
-                            Command="{Binding AddAudioTrackCommand}"
-                            ToolTip.Tip="Додати аудіодоріжку">
-                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
-                            <c:Icon Data="{DynamicResource Icon.Plus}" Size="{DynamicResource IconSizeS}" />
-                            <TextBlock Text="Аудіо" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+            <Grid ColumnDefinitions="*,Auto,*" Margin="{DynamicResource PaddingS}">
 
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
@@ -104,22 +81,25 @@
                                  Playhead="{Binding Playhead, Mode=TwoWay}" />
             </ScrollViewer>
 
-            <!-- Заголовки доріжок: прокручуються лише по вертикалі, синхронно з доріжками -->
+            <!-- Заголовки доріжок -->
             <ScrollViewer x:Name="HeadersScroll"
                           Grid.Row="1" Grid.Column="0"
                           Width="{DynamicResource TrackHeaderWidth}"
                           HorizontalScrollBarVisibility="Disabled"
                           VerticalScrollBarVisibility="Hidden">
-                <ItemsControl ItemsSource="{Binding Tracks}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:TrackViewModel">
-                            <local:TrackHeaderView />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Tracks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TrackViewModel">
+                                <local:TrackHeaderView />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Height="{DynamicResource TrackHeight}" />
+                </StackPanel>
             </ScrollViewer>
 
-            <!-- Доріжки з кліпами: головна область прокрутки -->
+            <!-- Доріжки з кліпами -->
             <ScrollViewer x:Name="TracksScroll"
                           Grid.Row="1" Grid.Column="1"
                           Background="Transparent"
@@ -127,28 +107,41 @@
                           VerticalScrollBarVisibility="Auto">
                 <Panel x:Name="TracksContent" Width="{Binding ContentWidth}">
 
-                    <ItemsControl ItemsSource="{Binding Tracks}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:TrackViewModel">
-                                <Border Classes="track-lane"
-                                        Classes.locked="{Binding IsLocked}"
-                                        Height="{DynamicResource TrackHeight}">
-                                    <ItemsControl Classes="clip-lane" ItemsSource="{Binding Clips}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <Canvas />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:ClipViewModel">
-                                                <local:ClipView />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Tracks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TrackViewModel">
+                                    <Border Classes="track-lane"
+                                            Classes.locked="{Binding IsLocked}"
+                                            Height="{DynamicResource TrackHeight}">
+                                        <ItemsControl Classes="clip-lane" ItemsSource="{Binding Clips}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <Canvas />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ClipViewModel">
+                                                    <local:ClipView />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Порожній рядок -->
+                        <Border Height="{DynamicResource TrackHeight}">
+                            <TextBlock Text="Перетягніть файл на край доріжки чи між доріжками, щоб створити нову"
+                                       Classes="secondary"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       Margin="{DynamicResource PaddingM}"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False" />
+                        </Border>
+                    </StackPanel>
 
                     <!-- «Привид» кліпа -->
                     <Border x:Name="DragGhost"
@@ -158,6 +151,14 @@
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             Height="{DynamicResource ClipHeight}" />
+
+                    <!-- Лінія вставки нової доріжки -->
+                    <Border x:Name="NewTrackLine"
+                            Classes="new-track-line"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Top" />
 
                     <c:PlayheadControl PixelsPerSecond="{Binding PixelsPerSecond}"
                                        Position="{Binding Playhead}" />

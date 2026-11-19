@@ -94,4 +94,13 @@
         <Setter Property="BorderBrush" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
     </Style>
 
+    <!-- Лінія вставки нової доріжки -->
+    <Style Selector="Border.new-track-line">
+        <Setter Property="Height" Value="{DynamicResource NewTrackLineThickness}" />
+        <Setter Property="Background" Value="{DynamicResource DragGhostBorderBrush}" />
+    </Style>
+    <Style Selector="Border.new-track-line.invalid">
+        <Setter Property="Background" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
+    </Style>
+
 </Styles>

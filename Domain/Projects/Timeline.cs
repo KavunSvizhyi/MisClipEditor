@@ -12,15 +12,16 @@ namespace MisClipEditor.Domain.Projects
         public IReadOnlyList<Track> Tracks => _tracks;
         public TimeSpan Duration => _tracks.Count == 0 ? TimeSpan.Zero : _tracks.Max(t => t.Duration);
 
-        public Track AddTrack(TrackKind kind, string? name = null)
+        public Track AddTrack(TrackKind kind, string? name = null) =>
+            InsertTrack(kind, kind == TrackKind.Video ? 0 : _tracks.Count, name);
+
+        public Track InsertTrack(TrackKind kind, int index, string? name = null)
         {
+            var boundary = _tracks.FindLastIndex(t => t.Kind == TrackKind.Video) + 1;
+            var (min, max) = kind == TrackKind.Video ? (0, boundary) : (boundary, _tracks.Count);
+
             var track = new Track(kind, name ?? NextName(kind));
-
-            if (kind == TrackKind.Video)
-                _tracks.Insert(0, track);
-            else
-                _tracks.Add(track);
-
+            _tracks.Insert(Math.Clamp(index, min, max), track);
             return track;
         }
 

@@ -106,6 +106,42 @@ namespace MisClipEditor.Domain.Projects
             }
         }
 
+        public Clip AddClipOnNewTrack(
+            Guid assetId, int trackGap, TimeSpan timelineStart,
+            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+        {
+            var asset = GetAsset(assetId);
+            var kind = asset.Kind == MediaKind.Video ? TrackKind.Video : TrackKind.Audio;
+
+            var track = Timeline.InsertTrack(kind, trackGap);
+            try
+            {
+                return AddClip(track.Id, assetId, timelineStart, sourceIn, sourceOut);
+            }
+            catch
+            {
+                Timeline.RemoveTrack(track.Id);
+                throw;
+            }
+        }
+
+        public void MoveClipToNewTrack(Guid sourceTrackId, Guid clipId, int trackGap, TimeSpan newStart)
+        {
+            var source = Timeline.GetTrack(sourceTrackId);
+            source.GetClip(clipId); 
+
+            var track = Timeline.InsertTrack(source.Kind, trackGap);
+            try
+            {
+                MoveClipToTrack(sourceTrackId, clipId, track.Id, newStart);
+            }
+            catch
+            {
+                Timeline.RemoveTrack(track.Id);
+                throw;
+            }
+        }
+
         public void TrimClip(
             Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
         {

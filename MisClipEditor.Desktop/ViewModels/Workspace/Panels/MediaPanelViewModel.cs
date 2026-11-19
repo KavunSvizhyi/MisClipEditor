@@ -74,18 +74,26 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         {
             var project = _session.Require();
             var kind = tile.IsVideo ? TrackKind.Video : TrackKind.Audio;
-
-            var track = project.Timeline.Tracks.FirstOrDefault(t => t.Kind == kind && !t.IsLocked);
-            if (track is null)
-            {
-                await _dialogs.ShowErrorAsync(
-                    "Не вдалося додати кліп",
-                    tile.IsVideo ? "Немає вільної відеодоріжки." : "Немає вільної аудіодоріжки.");
-                return;
-            }
+            var ofKind = project.Timeline.Tracks.Where(t => t.Kind == kind).ToList();
 
             try
             {
+                if (ofKind.Count == 0)
+                {
+                    _clips.AddOnNewTrack(
+                        tile.Id, kind == TrackKind.Video ? 0 : project.Timeline.Tracks.Count, TimeSpan.Zero);
+                    return;
+                }
+
+                var track = ofKind.FirstOrDefault(t => !t.IsLocked);
+                if (track is null)
+                {
+                    await _dialogs.ShowErrorAsync(
+                        "Не вдалося додати кліп",
+                        tile.IsVideo ? "Усі відеодоріжки заблоковані." : "Усі аудіодоріжки заблоковані.");
+                    return;
+                }
+
                 _clips.Add(track.Id, tile.Id, track.Duration);
             }
             catch (DomainException e)
