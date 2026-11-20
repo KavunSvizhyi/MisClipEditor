@@ -11,10 +11,28 @@ namespace MisClipEditor.Desktop.Views.Workspace.Player
         {
             InitializeComponent();
 
-            TransformBox.TransformRequested += (x, y, scale) =>
+            TransformBox.TransformRequested += (x, y, scale, rotation) =>
             {
                 if (DataContext is PlayerViewModel player)
-                    player.Transform.Apply(x, y, scale);
+                    player.Transform.Apply(x, y, scale, rotation);
+            };
+
+            TransformBox.PickRequested += (fx, fy) =>
+            {
+                if (DataContext is PlayerViewModel player)
+                    player.Transform.PickAt(fx, fy);
+            };
+
+            TransformBox.InteractionStarted += () =>
+            {
+                if (DataContext is PlayerViewModel player)
+                    _ = player.BeginLiveAsync();
+            };
+
+            TransformBox.InteractionEnded += () =>
+            {
+                if (DataContext is PlayerViewModel player)
+                    player.EndLive();
             };
         }
     }

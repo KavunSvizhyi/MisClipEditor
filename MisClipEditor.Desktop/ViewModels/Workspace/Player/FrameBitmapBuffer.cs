@@ -22,11 +22,27 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             var bitmap = _bitmaps[_index];
             if (bitmap is null || bitmap.PixelSize != size)
             {
-                bitmap?.Dispose(); 
-                bitmap = _bitmaps[_index] = new WriteableBitmap(
-                    size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
+                bitmap?.Dispose();
+                bitmap = _bitmaps[_index] = NewBitmap(size, hasAlpha: false);
             }
 
+            Copy(frame, bitmap);
+            return bitmap;
+        }
+
+        public static WriteableBitmap Create(PreviewFrame frame, bool hasAlpha)
+        {
+            var bitmap = NewBitmap(new PixelSize(frame.Width, frame.Height), hasAlpha);
+            Copy(frame, bitmap);
+            return bitmap;
+        }
+
+        private static WriteableBitmap NewBitmap(PixelSize size, bool hasAlpha) =>
+            new(size, new Vector(96, 96), PixelFormat.Bgra8888,
+                hasAlpha ? AlphaFormat.Unpremul : AlphaFormat.Opaque);
+
+        private static void Copy(PreviewFrame frame, WriteableBitmap bitmap)
+        {
             using var locked = bitmap.Lock();
 
             var rowBytes = frame.Width * 4;
@@ -39,8 +55,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 for (var y = 0; y < frame.Height; y++)
                     Marshal.Copy(frame.Pixels, y * rowBytes, locked.Address + y * locked.RowBytes, rowBytes);
             }
-
-            return bitmap;
         }
     }
 }

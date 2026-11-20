@@ -41,6 +41,13 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 "Масштаб", TransformLimits.MinScale * 100, TransformLimits.MaxScale * 100, 0.1, 100, 100,
                 false, PlainPercent, v => transform.SetScale(v / 100));
 
+            TransformRotation = new EffectParameterViewModel(
+                "Поворот", -TransformLimits.MaxRotation, TransformLimits.MaxRotation, 0.1, 0, 0,
+                false, Degrees, v => transform.SetRotation(v));
+            TransformOpacity = new EffectParameterViewModel(
+                "Непрозорість", TransformLimits.MinOpacity * 100, TransformLimits.MaxOpacity * 100, 1, 100, 100,
+                false, PlainPercent, v => transform.SetOpacity(v / 100));
+
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
             _timeline.PropertyChanged += (_, e) =>
@@ -55,6 +62,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public EffectParameterViewModel TransformX { get; }
         public EffectParameterViewModel TransformY { get; }
         public EffectParameterViewModel TransformScale { get; }
+        public EffectParameterViewModel TransformRotation { get; }
+        public EffectParameterViewModel TransformOpacity { get; }
 
         public ObservableCollection<EffectItemViewModel> Effects { get; } = [];
         public bool HasEffects => Effects.Count > 0;
@@ -167,8 +176,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                     TransformX.SetFromModel(Math.Round(t.X * 100, 1));
                     TransformY.SetFromModel(Math.Round(t.Y * 100, 1));
                     TransformScale.SetFromModel(Math.Round(t.Scale * 100, 1));
+                    TransformRotation.SetFromModel(Math.Round(t.Rotation, 1));
+                    TransformOpacity.SetFromModel(Math.Round(t.Opacity * 100));
 
-                    foreach (var parameter in new[] { TransformX, TransformY, TransformScale })
+                    foreach (var parameter in new[] { TransformX, TransformY, TransformScale, TransformRotation, TransformOpacity })
                         parameter.IsEditable = IsEditable;
                 }
             }
@@ -200,5 +211,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         private static string SignedPercent(double value) => $"{value:+0.#;-0.#;0}%";
         private static string PlainPercent(double value) => $"{value:0.#}%";
+        private static string Degrees(double value) => $"{value:+0.#;-0.#;0}°";
     }
 }

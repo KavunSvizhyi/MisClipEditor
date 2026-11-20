@@ -29,6 +29,23 @@ namespace MisClipEditor.Infrastructure
             foreach (var c in effects.OfType<ColorAdjustEffect>())
                 f.Add($"eq=brightness={Num(c.Brightness)}:contrast={Num(c.Contrast)}:saturation={Num(c.Saturation)}");
 
+            var rotated = Math.Abs(transform.Rotation) > 1e-9;
+            var translucent = transform.Opacity < 1 - 1e-9;
+
+            if (rotated || translucent)
+            {
+                f.Add("format=rgba");
+
+                if (rotated)
+                {
+                    var angle = Num(transform.Rotation * Math.PI / 180);
+                    f.Add($"rotate=a={angle}:ow='2*trunc(rotw({angle})/2)':oh='2*trunc(roth({angle})/2)':c=black@0");
+                }
+
+                if (translucent)
+                    f.Add($"colorchannelmixer=aa={Num(transform.Opacity)}");
+            }
+
             if (offset > TimeSpan.Zero)
                 f.Add($"setpts=PTS+{Sec(offset)}/TB");
 

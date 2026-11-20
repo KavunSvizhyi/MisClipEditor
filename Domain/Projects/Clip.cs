@@ -49,13 +49,17 @@ namespace MisClipEditor.Domain.Projects
 
         public void SetTransform(ClipTransform transform)
         {
-            var valid = double.IsFinite(transform.X) && double.IsFinite(transform.Y) && double.IsFinite(transform.Scale)
+            var valid = double.IsFinite(transform.X) && double.IsFinite(transform.Y)
+                        && double.IsFinite(transform.Scale) && double.IsFinite(transform.Rotation)
+                        && double.IsFinite(transform.Opacity)
                         && Math.Abs(transform.X) <= TransformLimits.MaxOffset
                         && Math.Abs(transform.Y) <= TransformLimits.MaxOffset
-                        && transform.Scale is >= TransformLimits.MinScale and <= TransformLimits.MaxScale;
+                        && transform.Scale is >= TransformLimits.MinScale and <= TransformLimits.MaxScale
+                        && Math.Abs(transform.Rotation) <= TransformLimits.MaxRotation
+                        && transform.Opacity is >= TransformLimits.MinOpacity and <= TransformLimits.MaxOpacity;
 
             if (!valid)
-                throw new DomainException("Некоректне положення чи масштаб кліпа.");
+                throw new DomainException("Некоректні положення, масштаб, поворот чи непрозорість кліпа.");
 
             Transform = transform;
         }

@@ -7,6 +7,7 @@ using System.Text;
 namespace MisClipEditor.Infrastructure.Preview
 {
     internal sealed record PreviewClip(
+        Guid Id,
         string Path,
         TimeSpan TimelineStart,
         TimeSpan TimelineEnd,
@@ -75,7 +76,7 @@ namespace MisClipEditor.Infrastructure.Preview
                 {
                     var asset = project.GetAsset(clip.AssetId);
                     result.Add(new Layered(i, new PreviewClip(
-                        asset.FilePath, clip.TimelineStart, clip.TimelineEnd, clip.SourceIn,
+                        clip.Id, asset.FilePath, clip.TimelineStart, clip.TimelineEnd, clip.SourceIn,
                         clip.Effects.ToArray(), clip.Transform)));
                 }
             }

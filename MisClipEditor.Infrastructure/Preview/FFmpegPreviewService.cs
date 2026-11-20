@@ -11,12 +11,16 @@ namespace MisClipEditor.Infrastructure.Preview
 
         private static readonly TimeSpan WarmUpLead = TimeSpan.FromSeconds(1.5);
 
-        public async Task<PreviewFrame> RenderFrameAsync(
+        public Task<PreviewFrame> RenderFrameAsync(
             VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
-            var clips = PreviewPlanner.ClipsAt(project, time);
+            return RenderCompositeAsync(PreviewPlanner.ClipsAt(project, time), time, size, ct);
+        }
 
+        private static async Task<PreviewFrame> RenderCompositeAsync(
+            IReadOnlyList<PreviewClip> clips, TimeSpan time, PreviewSize size, CancellationToken ct)
+        {
             if (clips.Count == 0)
                 return PreviewFrame.Black(time, size.Width, size.Height);
 
@@ -119,6 +123,51 @@ namespace MisClipEditor.Infrastructure.Preview
 
             args.AddRange(["-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"]);
             return args;
+        }
+
+        public async Task<PreviewLayers> RenderLayersAsync(
+    VideoProject project, TimeSpan time, Guid clipId, int width, CancellationToken ct = default)
+        {
+            // Знімок береться синхронно, до першого await
+            var size = PreviewSize.For(project.Settings, width);
+            var visible = PreviewPlanner.ClipsAt(project, time);
+            var selected = visible.FirstOrDefault(c => c.Id == clipId);
+            var others = visible.Where(c => c.Id != clipId).ToList();
+
+            var background = RenderCompositeAsync(others, time, size, ct);
+            var layer = selected is null
+                ? Task.FromResult<PreviewFrame?>(null)
+                : RenderLayerAsync(selected, time, size, ct);
+
+            await Task.WhenAll(background, layer);
+            return new PreviewLayers(background.Result, layer.Result);
+        }
+
+        private static async Task<PreviewFrame?> RenderLayerAsync(
+            PreviewClip clip, TimeSpan time, PreviewSize size, CancellationToken ct)
+        {
+            var offset = time - clip.TimelineStart;
+            var args = new List<string>
+            {
+                "-hide_banner", "-loglevel", "error", "-nostdin",
+                "-ss", Sec(clip.SourceIn + offset),
+                "-i", clip.Path,
+                "-filter_complex", PreviewFilters.Layer(clip, offset, size),
+                "-map", "[vout]", "-frames:v", "1",
+                "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"
+            };
+
+            var pixels = new byte[size.FrameBytes];
+            using var run = FFmpegRun.Start(args);
+
+            if (await run.ReadFrameAsync(pixels, ct))
+                return new PreviewFrame(time, size.Width, size.Height, pixels);
+
+            await run.WaitForExitAsync(ct);
+            if (run.ExitCode != 0)
+                throw new InvalidOperationException(run.Describe());
+
+            return null;
         }
     }
 }

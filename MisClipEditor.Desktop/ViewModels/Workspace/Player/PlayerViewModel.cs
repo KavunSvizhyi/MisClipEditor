@@ -14,9 +14,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
     {
         private const int PreviewWidth = 640;
 
-        private static readonly TimeSpan FrameDebounce = TimeSpan.FromMilliseconds(40);
         private static readonly TimeSpan ClockInterval = TimeSpan.FromMilliseconds(33);
+
         private static readonly TimeSpan LateThreshold = TimeSpan.FromMilliseconds(80);
+
         private static readonly TimeSpan MaxFrameGap = TimeSpan.FromMilliseconds(100);
 
         private readonly TimelineViewModel _timeline;
@@ -25,27 +26,22 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         private readonly IAudioPreviewService _audio;
         private readonly FrameBitmapBuffer _buffer = new();
 
-        private CancellationTokenSource? _frameCts;  
-        private CancellationTokenSource? _playCts;   
-        private bool _movingPlayhead;
-
-        public ClipTransformViewModel Transform { get; }
-        public bool ShowOverlay => Transform.IsVisible && !IsPlaying;
+        private CancellationTokenSource? _playCts;    
+        private CancellationTokenSource? _liveCts;   
+        private bool _movingPlayhead;              
+        private bool _frameBusy;                     
+        private bool _framePending;                
+        private bool _interacting;              
 
         public PlayerViewModel(
-            TimelineViewModel timeline, ProjectSession session, IPreviewService preview, IAudioPreviewService audio, ClipTransformViewModel transform)
+            TimelineViewModel timeline, ProjectSession session, IPreviewService preview,
+            IAudioPreviewService audio, ClipTransformViewModel transform)
         {
             _timeline = timeline;
             _session = session;
             _preview = preview;
             _audio = audio;
             Transform = transform;
-
-            Transform.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(ClipTransformViewModel.IsVisible))
-                    OnPropertyChanged(nameof(ShowOverlay));
-            };
 
             _timeline.PropertyChanged += (_, e) =>
             {
@@ -57,6 +53,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             };
             _timeline.Synced += OnSynced;
         }
+
+        public ClipTransformViewModel Transform { get; }
 
         [ObservableProperty]
         private IImage? _frame;
@@ -71,14 +69,24 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         [ObservableProperty]
         private bool _isSoundMuted;
 
+        [ObservableProperty]
+        private IImage? _liveBackground;
+
+        [ObservableProperty]
+        private IImage? _liveClip;
+
         public bool HasMessage => Message.Length > 0;
         public bool HasContent => _timeline.Duration > TimeSpan.Zero;
+
+        public bool ShowOverlay => HasContent && !IsPlaying;
 
         public string TimeText =>
             $"{TimeFormat.Precise(_timeline.Playhead)} / {TimeFormat.Precise(_timeline.Duration)}";
 
         private TimeSpan FrameStep =>
             TimeSpan.FromSeconds(1.0 / Math.Max(1, _session.Current?.Settings.FrameRate ?? 30));
+
+        partial void OnIsPlayingChanged(bool value) => OnPropertyChanged(nameof(ShowOverlay));
 
         private bool CanControl() => HasContent;
 
@@ -130,13 +138,21 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         {
             RefreshAvailability();
 
-            if (IsPlaying) Stop();
-            else RequestFrame();
+            if (IsPlaying)
+            {
+                Stop();
+                return;
+            }
+
+            if (_interacting && LiveBackground is not null) return;
+
+            RequestFrame();
         }
 
         private void RefreshAvailability()
         {
             OnPropertyChanged(nameof(HasContent));
+            OnPropertyChanged(nameof(ShowOverlay));
             OnPropertyChanged(nameof(TimeText));
             TogglePlayCommand.NotifyCanExecuteChanged();
             StepBackCommand.NotifyCanExecuteChanged();
@@ -145,47 +161,109 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             GoToEndCommand.NotifyCanExecuteChanged();
         }
 
-        private void RequestFrame() => _ = RefreshFrameAsync();
-
-        private async Task RefreshFrameAsync()
+        private void RequestFrame()
         {
-            _frameCts?.Cancel();
-            var cts = _frameCts = new CancellationTokenSource();
-
             if (IsPlaying) return;
 
-            if (_session.Current is not { } project)
+            _framePending = true;
+            if (!_frameBusy) _ = FrameLoopAsync();
+        }
+
+        private async Task FrameLoopAsync()
+        {
+            _frameBusy = true;
+            try
             {
-                Frame = null;
-                Message = string.Empty;
-                return;
+                while (_framePending)
+                {
+                    _framePending = false;
+                    if (IsPlaying) return;
+
+                    if (_session.Current is not { } project)
+                    {
+                        Frame = null;
+                        Message = string.Empty;
+                        ClearLive();
+                        return;
+                    }
+
+                    try
+                    {
+                        var frame = await _preview.RenderFrameAsync(project, _timeline.Playhead, PreviewWidth);
+
+                        if (IsPlaying || !ReferenceEquals(_session.Current, project)) continue;
+
+                        Frame = _buffer.Write(frame);
+                        Message = string.Empty;
+
+                        if (!_interacting) ClearLive();
+                    }
+                    catch (Exception e)
+                    {
+                        Message = $"Не вдалося показати кадр: {e.Message}";
+                    }
+                }
             }
+            finally
+            {
+                _frameBusy = false;
+            }
+        }
+
+        public async Task BeginLiveAsync()
+        {
+            _interacting = true;
+
+            if (IsPlaying
+                || _session.Current is not { } project
+                || _timeline.SelectedClip is not { IsVideo: true } clip)
+                return;
+
+            _liveCts?.Cancel();
+            var cts = _liveCts = new CancellationTokenSource();
 
             try
             {
-                await Task.Delay(FrameDebounce, cts.Token);
+                var layers = await _preview.RenderLayersAsync(
+                    project, _timeline.Playhead, clip.Id, PreviewWidth, cts.Token);
 
-                var frame = await _preview.RenderFrameAsync(project, _timeline.Playhead, PreviewWidth, cts.Token);
-                cts.Token.ThrowIfCancellationRequested();
+                if (cts.IsCancellationRequested || !_interacting) return;
 
-                Frame = _buffer.Write(frame);
-                Message = string.Empty;
+                LiveClip = layers.Clip is null ? null : FrameBitmapBuffer.Create(layers.Clip, hasAlpha: true);
+                LiveBackground = FrameBitmapBuffer.Create(layers.Background, hasAlpha: false);
             }
             catch (OperationCanceledException)
             {
             }
             catch (Exception e)
             {
-                if (!cts.IsCancellationRequested)
-                    Message = $"Не вдалося показати кадр: {e.Message}";
+                Trace.WriteLine($"Не вдалося підготувати шари перегляду: {e.Message}");
             }
+        }
+
+        public void EndLive()
+        {
+            _interacting = false;
+
+            _liveCts?.Cancel();
+            _liveCts = null;
+
+            RequestFrame();
+        }
+
+        private void ClearLive()
+        {
+            LiveClip = null;
+            LiveBackground = null;
         }
 
         private async Task PlayAsync()
         {
             if (_session.Current is not { } project || !HasContent) return;
 
-            _frameCts?.Cancel();
+            _interacting = false;
+            _liveCts?.Cancel();
+            ClearLive();
 
             var previous = _playCts;
             var cts = _playCts = new CancellationTokenSource();
@@ -247,20 +325,19 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             }
             catch (Exception e)
             {
-                // Збій звуку не зупиняє відео
                 if (!ct.IsCancellationRequested)
                     Message = $"Не вдалося відтворити звук: {e.Message}";
             }
             finally
             {
-                started.TrySetResult();  
+                started.TrySetResult(); 
             }
         }
 
         private async Task ShowFramesAsync(
             VideoProject project, TimeSpan from, Stopwatch clock, Task clockReady, CancellationTokenSource cts)
         {
-            var lastShown = TimeSpan.FromSeconds(-1); 
+            var lastShown = TimeSpan.FromSeconds(-1);   
 
             try
             {
@@ -327,7 +404,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
             _playCts = null;
             IsPlaying = false;
-            cts.Cancel(); 
+            cts.Cancel();   
             RequestFrame();
         }
 
@@ -343,7 +420,5 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 _movingPlayhead = false;
             }
         }
-
-        partial void OnIsPlayingChanged(bool value) => OnPropertyChanged(nameof(ShowOverlay));
     }
 }

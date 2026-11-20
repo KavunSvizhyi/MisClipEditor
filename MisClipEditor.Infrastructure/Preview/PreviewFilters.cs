@@ -1,4 +1,5 @@
 ﻿using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Projects;
 using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure.Preview
@@ -29,5 +30,9 @@ namespace MisClipEditor.Infrastructure.Preview
             chains.Add($"[{current}]format=yuv420p[vout]");
             return string.Join(";", chains);
         }
+
+        public static string Layer(PreviewClip clip, TimeSpan offset, PreviewSize size) =>
+            $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, ClipTransform.Identity, size.Width, size.Height, null, offset, TimeSpan.Zero)}," +
+            $"format=rgba,pad={size.Width}:{size.Height}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=bgra[vout]";
     }
 }

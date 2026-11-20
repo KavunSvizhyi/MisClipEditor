@@ -24,7 +24,8 @@ namespace MisClipEditor.Infrastructure.Persistence
             t.Clips.Select(c => new ClipDto(
                 c.Id, c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Volume,
                 c.Effects.Select(ToDto).ToList(),
-                c.Transform.IsIdentity ? null : new TransformDto(c.Transform.X, c.Transform.Y, c.Transform.Scale))).ToList());
+                c.Transform.IsIdentity ? null 
+                : new TransformDto(c.Transform.X, c.Transform.Y, c.Transform.Scale, c.Transform.Rotation, c.Transform.Opacity))).ToList());
 
         private static EffectDto ToDto(ClipEffect e) => e switch
         {
@@ -58,7 +59,10 @@ namespace MisClipEditor.Infrastructure.Persistence
                 clip.SetVolume(c.Volume);
 
                 if (c.Transform is { } transform)
-                    clip.SetTransform(new ClipTransform(transform.X, transform.Y, transform.Scale));
+                {
+                    clip.SetTransform(new ClipTransform(
+                        transform.X, transform.Y, transform.Scale, transform.Rotation, transform.Opacity));
+                }
 
                 foreach (var e in c.Effects)
                     clip.AddEffect(ToEffect(e));

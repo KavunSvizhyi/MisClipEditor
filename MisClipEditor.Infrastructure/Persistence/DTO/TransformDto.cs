@@ -4,5 +4,5 @@ using System.Text;
 
 namespace MisClipEditor.Infrastructure.Persistence.DTO
 {
-    internal sealed record TransformDto(double X, double Y, double Scale);
+    internal sealed record TransformDto(double X, double Y, double Scale, double Rotation = 0, double Opacity = 1);
 }

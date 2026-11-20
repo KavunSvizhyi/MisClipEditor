@@ -71,7 +71,7 @@
                 <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding ShowTransform}">
 
                     <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Положення й масштаб" VerticalAlignment="Center" />
+                        <TextBlock Text="Положення й вигляд" VerticalAlignment="Center" />
                         <Button Grid.Column="1"
                                 Classes="icon-button"
                                 Command="{Binding Transform.FillFrameCommand}"
@@ -91,8 +91,10 @@
                     <local:ParameterSliderView DataContext="{Binding TransformX}" />
                     <local:ParameterSliderView DataContext="{Binding TransformY}" />
                     <local:ParameterSliderView DataContext="{Binding TransformScale}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformRotation}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformOpacity}" />
 
-                    <TextBlock Text="Рамка в плеєрі з'являється, коли курсор (playhead) стоїть над виділеним кліпом."
+                    <TextBlock Text="Об'єкт можна також клікнути й потягнути прямо в плеєрі. Рамка з'являється, коли курсор (playhead) стоїть над виділеним кліпом."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
