@@ -20,6 +20,9 @@
         <KeyBinding Gesture="Ctrl+E" Command="{Binding Header.ExportCommand}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding Header.SaveCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Header.SaveAsCommand}" />
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding Header.UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding Header.RedoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding Header.RedoCommand}" />
     </Window.KeyBindings>
 
     <DockPanel>

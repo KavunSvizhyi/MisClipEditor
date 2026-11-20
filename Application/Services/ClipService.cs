@@ -47,7 +47,7 @@ namespace MisClipEditor.Application.Services
         public void SetVolume(Guid trackId, Guid clipId, double volume)
         {
             GetTrack(trackId).SetClipVolume(clipId, volume);
-            session.NotifyChanged();
+            session.NotifyChanged($"volume:{clipId}");  
         }
 
         public void AddEffect(Guid trackId, Guid clipId, ClipEffect effect)
@@ -78,7 +78,7 @@ namespace MisClipEditor.Application.Services
         public void ApplyEffect(Guid trackId, Guid clipId, ClipEffect effect)
         {
             GetTrack(trackId).ApplyEffect(clipId, effect);
-            session.NotifyChanged();
+            session.NotifyChanged($"effect:{clipId}:{effect.GetType().Name}");
         }
 
         public Clip AddOnNewTrack(

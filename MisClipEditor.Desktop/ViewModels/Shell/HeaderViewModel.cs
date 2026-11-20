@@ -18,6 +18,7 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         private readonly ProjectSession _session;
         private readonly IExportDialogService _export;
         private readonly IProjectFileService _files;
+        private readonly ProjectHistory _history;
 
         public HeaderViewModel(
             INavigationService navigation,
@@ -25,7 +26,8 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             ProjectService projects,
             ProjectSession session,
             IExportDialogService export,
-            IProjectFileService files)
+            IProjectFileService files,
+            ProjectHistory history)
         {
             _navigation = navigation;
             _guard = guard;
@@ -33,8 +35,14 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             _session = session;
             _export = export;
             _files = files;
+            _history = history;
 
-            // Кнопка логотипу неактивна, поки відкрита початкова сторінка
+            _history.Changed += () =>
+            {
+                UndoCommand.NotifyCanExecuteChanged();
+                RedoCommand.NotifyCanExecuteChanged();
+            };
+
             _navigation.Navigated += () => GoToStartCommand.NotifyCanExecuteChanged();
 
             _session.Changed += () =>
@@ -66,6 +74,16 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             _projects.Close();
             _navigation.GoToStart();
         }
+
+        private bool CanUndo() => _history.CanUndo;
+
+        [RelayCommand(CanExecute = nameof(CanUndo))]
+        private void Undo() => _history.Undo();
+
+        private bool CanRedo() => _history.CanRedo;
+
+        [RelayCommand(CanExecute = nameof(CanRedo))]
+        private void Redo() => _history.Redo();
 
         private bool CanSave() => _session.Current is not null;
 

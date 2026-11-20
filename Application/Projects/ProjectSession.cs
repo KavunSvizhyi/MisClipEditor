@@ -13,6 +13,10 @@ namespace MisClipEditor.Application.Projects
 
         public event Action? Changed;
 
+        public event Action<string?>? Edited;
+
+        public event Action? Saved;
+
         public void Open(VideoProject project, string? filePath = null)
         {
             Current = project;
@@ -29,12 +33,20 @@ namespace MisClipEditor.Application.Projects
             Changed?.Invoke();
         }
 
-        public VideoProject Require() =>
-            Current ?? throw new InvalidOperationException("A project is not opened.");
+        public void Replace(VideoProject project, bool isDirty)
+        {
+            Current = project;
+            IsDirty = isDirty;
+            Changed?.Invoke();
+        }
 
-        public void NotifyChanged()
+        public VideoProject Require() =>
+            Current ?? throw new InvalidOperationException("Проєкт не відкрито.");
+
+        public void NotifyChanged(string? coalesceKey = null)
         {
             IsDirty = true;
+            Edited?.Invoke(coalesceKey); 
             Changed?.Invoke();
         }
 
@@ -42,6 +54,7 @@ namespace MisClipEditor.Application.Projects
         {
             FilePath = filePath;
             IsDirty = false;
+            Saved?.Invoke();
             Changed?.Invoke();
         }
     }
