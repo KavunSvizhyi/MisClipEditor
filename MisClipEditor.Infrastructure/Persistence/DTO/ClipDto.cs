@@ -11,5 +11,6 @@ namespace MisClipEditor.Infrastructure.Persistence.DTO
         TimeSpan SourceIn, 
         TimeSpan SourceOut,
         double Volume, 
-        List<EffectDto> Effects);
+        List<EffectDto> Effects, 
+        TransformDto? Transform = null);
 }

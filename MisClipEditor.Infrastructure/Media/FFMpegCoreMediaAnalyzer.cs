@@ -30,11 +30,13 @@ namespace MisClipEditor.Infrastructure.Media
 
             var isVideo = video is not null && !IsCoverArt(filePath, video, audio);
 
+            var rotated = isVideo && Math.Abs(video!.Rotation) % 180 == 90;
+
             return new MediaInfo(
                 Kind: isVideo ? MediaKind.Video : MediaKind.Audio,
                 Duration: analysis.Duration,
-                Width: isVideo ? (int)video!.Width! : 0,
-                Height: isVideo ? (int)video!.Height! : 0,
+                Width: isVideo ? (rotated ? (int)video!.Height! : (int)video!.Width!) : 0,
+                Height: isVideo ? (rotated ? (int)video!.Width! : (int)video!.Height!) : 0,
                 FrameRate: isVideo ? video!.AverageFrameRate : 0,
                 HasAudio: audio is not null);
         }

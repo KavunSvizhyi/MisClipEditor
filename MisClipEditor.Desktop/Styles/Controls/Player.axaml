@@ -1,0 +1,13 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:MisClipEditor.Desktop.Controls">
+
+    <Style Selector="c|TransformOverlay">
+        <Setter Property="Stroke" Value="{DynamicResource ClipSelectedBorderBrush}" />
+        <Setter Property="HandleFill" Value="{DynamicResource TransformHandleBrush}" />
+        <Setter Property="GuideBrush" Value="{DynamicResource TransformGuideBrush}" />
+        <Setter Property="HandleSize" Value="{DynamicResource TransformHandleSize}" />
+        <Setter Property="SnapDistance" Value="{DynamicResource TransformSnapDistance}" />
+    </Style>
+
+</Styles>

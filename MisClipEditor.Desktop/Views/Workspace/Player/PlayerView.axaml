@@ -12,6 +12,17 @@
 
             <Image Source="{Binding Frame}" Stretch="Uniform" />
 
+            <!-- Рамка перетворення кліпа -->
+            <c:TransformOverlay x:Name="TransformBox"
+                                FrameAspect="{Binding Transform.FrameAspect}"
+                                PositionX="{Binding Transform.X}"
+                                PositionY="{Binding Transform.Y}"
+                                ScaleFactor="{Binding Transform.Scale}"
+                                BoxWidth="{Binding Transform.BoxWidth}"
+                                BoxHeight="{Binding Transform.BoxHeight}"
+                                IsEditable="{Binding Transform.IsEditable}"
+                                IsVisible="{Binding ShowOverlay}" />
+
             <TextBlock Text="Додайте відео на таймлайн, щоб побачити перегляд"
                        Classes="secondary"
                        TextWrapping="Wrap"

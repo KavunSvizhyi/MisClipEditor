@@ -45,6 +45,7 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<ObjectsPanelViewModel>();
             services.AddSingleton<PlayerViewModel>();
             services.AddSingleton<TimelineViewModel>();
+            services.AddSingleton<ClipTransformViewModel>();
 
             //UI-елементи
             services.AddSingleton<IThumbnailCache, ThumbnailCache>();

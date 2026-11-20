@@ -38,11 +38,26 @@ namespace MisClipEditor.Domain.Projects
 
         public IReadOnlyList<ClipEffect> Effects => _effects;
 
+        public ClipTransform Transform { get; private set; } = ClipTransform.Identity;
+
         public void SetVolume(double volume)
         {
             if (volume is < 0 or > 4)
                 throw new DomainException("The volume should be in between of 0 and 4.");
             Volume = volume;
+        }
+
+        public void SetTransform(ClipTransform transform)
+        {
+            var valid = double.IsFinite(transform.X) && double.IsFinite(transform.Y) && double.IsFinite(transform.Scale)
+                        && Math.Abs(transform.X) <= TransformLimits.MaxOffset
+                        && Math.Abs(transform.Y) <= TransformLimits.MaxOffset
+                        && transform.Scale is >= TransformLimits.MinScale and <= TransformLimits.MaxScale;
+
+            if (!valid)
+                throw new DomainException("Некоректне положення чи масштаб кліпа.");
+
+            Transform = transform;
         }
 
         public void AddEffect(ClipEffect effect) => _effects.Add(effect);
@@ -71,6 +86,7 @@ namespace MisClipEditor.Domain.Projects
 
             var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut);
             right.SetVolume(Volume);
+            right.Transform = Transform;
 
             foreach (var e in _effects.Where(e => e is not FadeInEffect))
                 right.AddEffect(e);

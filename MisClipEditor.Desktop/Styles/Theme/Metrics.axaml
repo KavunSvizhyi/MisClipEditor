@@ -112,4 +112,8 @@
     <x:Double x:Key="SettingsDialogWidth">580</x:Double>
     <x:Double x:Key="AccentSwatchSize">28</x:Double>
 
+    <!-- Об'єкт -->
+    <x:Double x:Key="TransformHandleSize">10</x:Double>
+    <x:Double x:Key="TransformSnapDistance">6</x:Double>
+
 </ResourceDictionary>

@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Inspector"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Inspector.ParameterSliderView"
+             x:DataType="vm:EffectParameterViewModel">
+
+    <StackPanel Spacing="{DynamicResource SpaceXS}" Margin="0,0,0,4">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding ValueText}"
+                       Classes="secondary"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <Button Grid.Column="2"
+                    Classes="icon-button"
+                    Command="{Binding ResetCommand}"
+                    IsEnabled="{Binding IsEditable}"
+                    ToolTip.Tip="Скинути значення">
+                <TextBlock Text="{Binding DefaultText}"
+                           FontSize="{DynamicResource FontSizeCaption}" />
+            </Button>
+        </Grid>
+
+        <Slider Minimum="{Binding Minimum}"
+                Maximum="{Binding Maximum}"
+                TickFrequency="{Binding Step}"
+                IsSnapToTickEnabled="True"
+                Value="{Binding Value, Mode=TwoWay}"
+                IsEnabled="{Binding IsEditable}" />
+    </StackPanel>
+</UserControl>

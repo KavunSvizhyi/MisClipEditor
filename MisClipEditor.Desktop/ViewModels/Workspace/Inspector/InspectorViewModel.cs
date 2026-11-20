@@ -1,11 +1,14 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services.Contracts;
+using MisClipEditor.Desktop.ViewModels.Workspace.Player;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Projects;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -21,11 +24,22 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         private bool _syncing;  
 
-        public InspectorViewModel(TimelineViewModel timeline, ClipService clips, IDialogService dialogs)
+        public InspectorViewModel(TimelineViewModel timeline, ClipService clips, IDialogService dialogs, ClipTransformViewModel transform)
         {
             _timeline = timeline;
             _clips = clips;
             _dialogs = dialogs;
+
+            Transform = transform;
+            TransformX = new EffectParameterViewModel(
+                "Позиція X", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
+                false, SignedPercent, v => transform.SetX(v / 100));
+            TransformY = new EffectParameterViewModel(
+                "Позиція Y", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
+                false, SignedPercent, v => transform.SetY(v / 100));
+            TransformScale = new EffectParameterViewModel(
+                "Масштаб", TransformLimits.MinScale * 100, TransformLimits.MaxScale * 100, 0.1, 100, 100,
+                false, PlainPercent, v => transform.SetScale(v / 100));
 
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
@@ -37,8 +51,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             Refresh();
         }
 
+        public ClipTransformViewModel Transform { get; }
+        public EffectParameterViewModel TransformX { get; }
+        public EffectParameterViewModel TransformY { get; }
+        public EffectParameterViewModel TransformScale { get; }
+
         public ObservableCollection<EffectItemViewModel> Effects { get; } = [];
         public bool HasEffects => Effects.Count > 0;
+
+        [ObservableProperty]
+        private bool _showTransform;
 
         [ObservableProperty]
         private bool _hasClip;
@@ -137,6 +159,18 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                     VolumePercent = percent;
 
                 RebuildEffects(clip);
+
+                ShowTransform = clip is { IsVideo: true };
+                if (clip is { IsVideo: true })
+                {
+                    var t = clip.Transform;
+                    TransformX.SetFromModel(Math.Round(t.X * 100, 1));
+                    TransformY.SetFromModel(Math.Round(t.Y * 100, 1));
+                    TransformScale.SetFromModel(Math.Round(t.Scale * 100, 1));
+
+                    foreach (var parameter in new[] { TransformX, TransformY, TransformScale })
+                        parameter.IsEditable = IsEditable;
+                }
             }
             finally
             {
@@ -163,5 +197,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             foreach (var effect in effects)
                 Effects.Add(new EffectItemViewModel(effect, IsEditable, ApplyEffectAsync, RemoveEffectAsync));
         }
+
+        private static string SignedPercent(double value) => $"{value:+0.#;-0.#;0}%";
+        private static string PlainPercent(double value) => $"{value:0.#}%";
     }
 }

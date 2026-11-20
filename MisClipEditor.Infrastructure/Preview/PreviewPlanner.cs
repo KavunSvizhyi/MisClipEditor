@@ -1,15 +1,29 @@
-﻿using MisClipEditor.Domain.Projects;
+﻿using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Projects;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace MisClipEditor.Infrastructure.Preview
 {
+    internal sealed record PreviewClip(
+        string Path,
+        TimeSpan TimelineStart,
+        TimeSpan TimelineEnd,
+        TimeSpan SourceIn,
+        IReadOnlyList<ClipEffect> Effects,
+        ClipTransform Transform)
+    {
+        public TimeSpan Duration => TimelineEnd - TimelineStart;
+    }
+
+    internal sealed record PreviewSegment(TimeSpan Start, TimeSpan End, IReadOnlyList<PreviewClip> Clips);
+
     internal static class PreviewPlanner
     {
         private sealed record Layered(int Layer, PreviewClip Clip);
 
-        public static PreviewClip? ClipAt(VideoProject project, TimeSpan time) =>
+        public static IReadOnlyList<PreviewClip> ClipsAt(VideoProject project, TimeSpan time) =>
             Visible(Snapshot(project), time);
 
         public static IReadOnlyList<PreviewSegment> Plan(VideoProject project, TimeSpan from, TimeSpan to)
@@ -33,12 +47,13 @@ namespace MisClipEditor.Infrastructure.Preview
             {
                 if (previous is { } start)
                 {
-                    var clip = Visible(clips, start);
+                    var visible = Visible(clips, start);
 
-                    if (segments.Count > 0 && ReferenceEquals(segments[^1].Clip, clip))
+                    if (segments.Count > 0 &&
+                        segments[^1].Clips.SequenceEqual(visible, ReferenceEqualityComparer.Instance))
                         segments[^1] = segments[^1] with { End = point };
                     else
-                        segments.Add(new PreviewSegment(start, point, clip));
+                        segments.Add(new PreviewSegment(start, point, visible));
                 }
 
                 previous = point;
@@ -61,18 +76,18 @@ namespace MisClipEditor.Infrastructure.Preview
                     var asset = project.GetAsset(clip.AssetId);
                     result.Add(new Layered(i, new PreviewClip(
                         asset.FilePath, clip.TimelineStart, clip.TimelineEnd, clip.SourceIn,
-                        clip.Effects.ToArray())));
+                        clip.Effects.ToArray(), clip.Transform)));
                 }
             }
 
             return result;
         }
 
-        private static PreviewClip? Visible(List<Layered> clips, TimeSpan time) =>
+        private static IReadOnlyList<PreviewClip> Visible(List<Layered> clips, TimeSpan time) =>
             clips
                 .Where(l => l.Clip.TimelineStart <= time && time < l.Clip.TimelineEnd)
-                .OrderBy(l => l.Layer)
+                .OrderByDescending(l => l.Layer) 
                 .Select(l => l.Clip)
-                .FirstOrDefault();
+                .ToList();
     }
 }

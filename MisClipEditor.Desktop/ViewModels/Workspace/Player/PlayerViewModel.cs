@@ -27,15 +27,25 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
         private CancellationTokenSource? _frameCts;  
         private CancellationTokenSource? _playCts;   
-        private bool _movingPlayhead;              
+        private bool _movingPlayhead;
+
+        public ClipTransformViewModel Transform { get; }
+        public bool ShowOverlay => Transform.IsVisible && !IsPlaying;
 
         public PlayerViewModel(
-            TimelineViewModel timeline, ProjectSession session, IPreviewService preview, IAudioPreviewService audio)
+            TimelineViewModel timeline, ProjectSession session, IPreviewService preview, IAudioPreviewService audio, ClipTransformViewModel transform)
         {
             _timeline = timeline;
             _session = session;
             _preview = preview;
             _audio = audio;
+            Transform = transform;
+
+            Transform.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ClipTransformViewModel.IsVisible))
+                    OnPropertyChanged(nameof(ShowOverlay));
+            };
 
             _timeline.PropertyChanged += (_, e) =>
             {
@@ -333,5 +343,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 _movingPlayhead = false;
             }
         }
+
+        partial void OnIsPlayingChanged(bool value) => OnPropertyChanged(nameof(ShowOverlay));
     }
 }

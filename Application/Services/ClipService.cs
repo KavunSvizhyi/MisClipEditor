@@ -50,6 +50,12 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged($"volume:{clipId}");  
         }
 
+        public void SetTransform(Guid trackId, Guid clipId, ClipTransform transform)
+        {
+            GetTrack(trackId).SetClipTransform(clipId, transform);
+            session.NotifyChanged($"transform:{clipId}");
+        }
+
         public void AddEffect(Guid trackId, Guid clipId, ClipEffect effect)
         {
             GetTrack(trackId).AddEffect(clipId, effect);

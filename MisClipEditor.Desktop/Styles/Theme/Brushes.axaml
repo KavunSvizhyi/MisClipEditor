@@ -72,4 +72,8 @@
     <SolidColorBrush x:Key="DragGhostInvalidBorderBrush"     Color="{DynamicResource ColorDanger}" />
     <SolidColorBrush x:Key="ClipGripHoverBrush"              Color="{DynamicResource ColorGripHover}" />
 
+    <!-- Рамка перетворення в плеєрі -->
+    <SolidColorBrush x:Key="TransformHandleBrush" Color="{DynamicResource ColorWhite}" />
+    <SolidColorBrush x:Key="TransformGuideBrush"  Color="{DynamicResource ColorWarning}" />
+
 </ResourceDictionary>

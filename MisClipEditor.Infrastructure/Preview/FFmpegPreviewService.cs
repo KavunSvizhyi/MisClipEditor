@@ -15,13 +15,13 @@ namespace MisClipEditor.Infrastructure.Preview
             VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
-            var clip = PreviewPlanner.ClipAt(project, time);
+            var clips = PreviewPlanner.ClipsAt(project, time);
 
-            if (clip is null)
+            if (clips.Count == 0)
                 return PreviewFrame.Black(time, size.Width, size.Height);
 
             var pixels = new byte[size.FrameBytes];
-            using var run = FFmpegRun.Start(Arguments(clip, time - clip.TimelineStart, null, size, null));
+            using var run = FFmpegRun.Start(Arguments(clips, time, null, size, null));
 
             if (await run.ReadFrameAsync(pixels, ct))
                 return new PreviewFrame(time, size.Width, size.Height, pixels);
@@ -50,7 +50,7 @@ namespace MisClipEditor.Infrastructure.Preview
                     ct.ThrowIfCancellationRequested();
                     var segment = segments[i];
 
-                    if (segment.Clip is null)
+                    if (segment.Clips.Count == 0)
                     {
                         yield return PreviewFrame.Black(segment.Start, size.Width, size.Height);
                         continue;
@@ -73,7 +73,7 @@ namespace MisClipEditor.Infrastructure.Preview
                             if (warm is null
                                 && segment.End - time <= WarmUpLead
                                 && i + 1 < segments.Count
-                                && segments[i + 1].Clip is not null)
+                                && segments[i + 1].Clips.Count > 0)
                             {
                                 warm = StartSegment(segments[i + 1], size, fps);
                             }
@@ -90,34 +90,29 @@ namespace MisClipEditor.Infrastructure.Preview
             }
             finally
             {
-                warm?.Dispose(); 
+                warm?.Dispose();  
             }
         }
 
-        private static FFmpegRun StartSegment(PreviewSegment segment, PreviewSize size, double fps)
-        {
-            var clip = segment.Clip!;
-            var offset = segment.Start - clip.TimelineStart;
-
-            return FFmpegRun.Start(Arguments(clip, offset, segment.End - segment.Start, size, fps));
-        }
+        private static FFmpegRun StartSegment(PreviewSegment segment, PreviewSize size, double fps) =>
+            FFmpegRun.Start(Arguments(segment.Clips, segment.Start, segment.End - segment.Start, size, fps));
 
         private static List<string> Arguments(
-            PreviewClip clip, TimeSpan offset, TimeSpan? length, PreviewSize size, double? fps)
+            IReadOnlyList<PreviewClip> clips, TimeSpan start, TimeSpan? length, PreviewSize size, double? fps)
         {
-            var args = new List<string>
-        {
-            "-hide_banner", "-loglevel", "error", "-nostdin",
-            "-ss", Sec(clip.SourceIn + offset)
-        };
+            var args = new List<string> { "-hide_banner", "-loglevel", "error", "-nostdin" };
 
-            if (length is { } span)
+            foreach (var clip in clips)
             {
-                args.Add("-t");
-                args.Add(Sec(span));
+                args.AddRange(["-ss", Sec(clip.SourceIn + (start - clip.TimelineStart))]);
+
+                if (length is { } span)
+                    args.AddRange(["-t", Sec(span)]);
+
+                args.AddRange(["-i", clip.Path]);
             }
 
-            args.AddRange(["-i", clip.Path, "-an", "-sn", "-vf", PreviewFilters.VideoChain(clip, offset, size, fps)]);
+            args.AddRange(["-filter_complex", PreviewFilters.Graph(clips, start, size, fps, length), "-map", "[vout]"]);
 
             if (length is null)
                 args.AddRange(["-frames:v", "1"]);

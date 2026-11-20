@@ -5,38 +5,29 @@ namespace MisClipEditor.Infrastructure.Preview
 {
     internal static class PreviewFilters
     {
-        public static string VideoChain(PreviewClip clip, TimeSpan offset, PreviewSize size, double? fps)
+        public static string Graph(
+            IReadOnlyList<PreviewClip> clips, TimeSpan segmentStart, PreviewSize size, double? fps, TimeSpan? length)
         {
-            var f = new List<string> { "setpts=PTS-STARTPTS" };
+            var canvas = $"color=c=black:s={size.Width}x{size.Height}:r={Num(fps ?? 30)}";
+            if (length is { } span)
+                canvas += $":d={Sec(span)}";
 
-            if (fps is { } rate)
-                f.Add($"fps={Num(rate)}");
+            var chains = new List<string> { $"{canvas}[base]" };
+            var current = "base";
 
-            f.Add($"scale={size.Width}:{size.Height}:force_original_aspect_ratio=decrease");
-            f.Add($"pad={size.Width}:{size.Height}:(ow-iw)/2:(oh-ih)/2:black");
-            f.Add("setsar=1");
-            f.Add("format=yuv420p");
-
-            foreach (var c in clip.Effects.OfType<ColorAdjustEffect>())
-                f.Add($"eq=brightness={Num(c.Brightness)}:contrast={Num(c.Contrast)}:saturation={Num(c.Saturation)}");
-
-            f.Add($"setpts=PTS+{Sec(offset)}/TB");
-
-            foreach (var e in clip.Effects.OfType<FadeInEffect>())
-                f.Add($"fade=t=in:st=0:d={Sec(Clamp(e.Duration, clip))}");
-
-            foreach (var e in clip.Effects.OfType<FadeOutEffect>())
+            for (var i = 0; i < clips.Count; i++)
             {
-                var d = Clamp(e.Duration, clip);
-                f.Add($"fade=t=out:st={Sec(clip.Duration - d)}:d={Sec(d)}");
+                var clip = clips[i];
+                var offset = segmentStart - clip.TimelineStart;
+
+                chains.Add(
+                    $"[{i}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, size.Width, size.Height, fps, offset, TimeSpan.Zero)}[v{i}]");
+                chains.Add($"[{current}][v{i}]{ClipVideoFilters.Overlay(clip.Transform)}[m{i}]");
+                current = $"m{i}";
             }
 
-            f.Add("setpts=PTS-STARTPTS");
-
-            return string.Join(",", f);
+            chains.Add($"[{current}]format=yuv420p[vout]");
+            return string.Join(";", chains);
         }
-
-        private static TimeSpan Clamp(TimeSpan fade, PreviewClip clip) =>
-            fade > clip.Duration ? clip.Duration : fade;
     }
 }

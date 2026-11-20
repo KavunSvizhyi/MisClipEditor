@@ -77,6 +77,16 @@ namespace MisClipEditor.Domain.Projects
             clip.Trim(sourceIn, sourceOut);
         }
 
+        public void SetClipTransform(Guid clipId, ClipTransform transform)
+        {
+            EnsureUnlocked();
+
+            if (Kind != TrackKind.Video)
+                throw new DomainException("Положення й масштаб застосовуються лише до кліпів на відеодоріжках.");
+
+            GetClip(clipId).SetTransform(transform);
+        }
+
         public void SetClipVolume(Guid clipId, double volume)
         {
             EnsureUnlocked();

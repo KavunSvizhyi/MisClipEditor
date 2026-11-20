@@ -38,10 +38,11 @@ namespace MisClipEditor.Infrastructure.Rendering
 
                     if (track.Kind == TrackKind.Video)
                     {
-                        chains.Add($"[{index}:v]{VideoChain(clip, s)}[v{index}]");
+                        chains.Add(
+                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart)}[v{index}]");
 
                         var next = $"vmix{layer++}";
-                        chains.Add($"[{current}][v{index}]overlay=eof_action=pass:format=auto[{next}]");
+                        chains.Add($"[{current}][v{index}]{ClipVideoFilters.Overlay(clip.Transform)}[{next}]");
                         current = next;
                     }
 
@@ -68,39 +69,6 @@ namespace MisClipEditor.Infrastructure.Rendering
             }
 
             return new FFmpegRenderPlan(inputs, string.Join(";", chains), total);
-        }
-
-        private static string VideoChain(Clip clip, RenderSettings s)
-        {
-            var f = new List<string>
-        {
-            "setpts=PTS-STARTPTS",
-            $"scale={s.Width}:{s.Height}:force_original_aspect_ratio=decrease",
-            $"pad={s.Width}:{s.Height}:(ow-iw)/2:(oh-ih)/2:black",
-            "setsar=1",
-            $"fps={Num(s.FrameRate)}",
-            "format=yuv420p"
-        };
-
-            foreach (var c in clip.Effects.OfType<ColorAdjustEffect>())
-                f.Add($"eq=brightness={Num(c.Brightness)}:contrast={Num(c.Contrast)}:saturation={Num(c.Saturation)}");
-
-            var fadeIns = clip.Effects.OfType<FadeInEffect>().ToList();
-            var fadeOuts = clip.Effects.OfType<FadeOutEffect>().ToList();
-            if (fadeIns.Count + fadeOuts.Count > 0)
-            {
-                f.Add("format=yuva420p");
-                foreach (var e in fadeIns)
-                    f.Add($"fade=t=in:st=0:d={Sec(Clamp(e.Duration, clip))}:alpha=1");
-                foreach (var e in fadeOuts)
-                {
-                    var d = Clamp(e.Duration, clip);
-                    f.Add($"fade=t=out:st={Sec(clip.Duration - d)}:d={Sec(d)}:alpha=1");
-                }
-            }
-            
-            f.Add($"setpts=PTS+{Sec(clip.TimelineStart)}/TB");
-            return string.Join(",", f);
         }
 
         private static string AudioChain(Clip clip)

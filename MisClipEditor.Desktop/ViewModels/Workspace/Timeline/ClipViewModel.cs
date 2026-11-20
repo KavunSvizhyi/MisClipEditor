@@ -16,6 +16,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         public ClipViewModel(
             Clip clip, Guid trackId, TrackKind kind, 
             string name, TimeSpan assetDuration, bool hasAudio,
+            int sourceWidth, int sourceHeight,
             double pixelsPerSecond, Action<ClipViewModel> select)
         {
             Id = clip.Id;
@@ -26,6 +27,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             HasAudio = hasAudio;
             _pixelsPerSecond = pixelsPerSecond;
             _select = select;
+            SourceWidth = sourceWidth;
+            SourceHeight = sourceHeight;
 
             Refresh(clip);
         }
@@ -39,6 +42,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         public TimeSpan AssetDuration { get; }
 
         public bool HasAudio { get; }
+
+        public int SourceWidth { get; }
+        public int SourceHeight { get; }
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Left))]
@@ -77,6 +83,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [ObservableProperty]
         private bool _isDragging;
 
+        [ObservableProperty]
+        private ClipTransform _transform = ClipTransform.Identity;
+
         public TimeSpan End => Start + Duration;
         public double Left => Start.TotalSeconds * PixelsPerSecond;
         public double Width => Math.Max(Duration.TotalSeconds * PixelsPerSecond, MinWidth);
@@ -93,6 +102,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             SourceIn = clip.SourceIn;
             SourceOut = clip.SourceOut;
             Volume = clip.Volume;
+            Transform = clip.Transform;
 
             if (!Effects.SequenceEqual(clip.Effects))
                 Effects = clip.Effects.ToArray();

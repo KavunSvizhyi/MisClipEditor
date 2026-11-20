@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:MisClipEditor.Desktop.Controls"
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Inspector"
+             xmlns:local="using:MisClipEditor.Desktop.Views.Workspace.Inspector"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Inspector.InspectorView"
              x:DataType="vm:InspectorViewModel">
 
@@ -66,6 +67,37 @@
                             IsEnabled="{Binding IsEditable}" />
                 </StackPanel>
 
+                <!-- Положення й масштаб (лише для відеокліпів) -->
+                <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding ShowTransform}">
+
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="Положення й масштаб" VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Classes="icon-button"
+                                Command="{Binding Transform.FillFrameCommand}"
+                                IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="Збільшити кліп так, щоб він закрив весь кадр">
+                            <TextBlock Text="На весь кадр" FontSize="{DynamicResource FontSizeCaption}" />
+                        </Button>
+                        <Button Grid.Column="2"
+                                Classes="icon-button"
+                                Command="{Binding Transform.ResetCommand}"
+                                IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="Повернути кліп у початкове положення й масштаб">
+                            <TextBlock Text="Скинути" FontSize="{DynamicResource FontSizeCaption}" />
+                        </Button>
+                    </Grid>
+
+                    <local:ParameterSliderView DataContext="{Binding TransformX}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformY}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformScale}" />
+
+                    <TextBlock Text="Рамка в плеєрі з'являється, коли курсор (playhead) стоїть над виділеним кліпом."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
                 <!-- Застосовані ефекти -->
                 <StackPanel Spacing="{DynamicResource SpaceS}">
                     <TextBlock Text="Ефекти" />
@@ -99,32 +131,7 @@
                                         <ItemsControl ItemsSource="{Binding Parameters}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:EffectParameterViewModel">
-                                                    <StackPanel Spacing="{DynamicResource SpaceXS}" Margin="0,0,0,4">
-                                                        <Grid ColumnDefinitions="*,Auto,Auto">
-                                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                                            <TextBlock Grid.Column="1"
-                                                                       Text="{Binding ValueText}"
-                                                                       Classes="secondary"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="0,0,8,0" />
-                                                            <Button Grid.Column="2"
-                                                                    Classes="icon-button"
-                                                                    Command="{Binding ResetCommand}"
-                                                                    IsEnabled="{Binding IsEditable}"
-                                                                    ToolTip.Tip="Скинути значення">
-                                                                <TextBlock Text="{Binding DefaultText}"
-                                                                           FontSize="{DynamicResource FontSizeCaption}" />
-                                                            </Button>
-                                                        </Grid>
-
-                                                        <!-- Мінімум і максимум задаються ДО значення, інакше його зрізало б за межами 0–100 -->
-                                                        <Slider Minimum="{Binding Minimum}"
-                                                                Maximum="{Binding Maximum}"
-                                                                TickFrequency="{Binding Step}"
-                                                                IsSnapToTickEnabled="True"
-                                                                Value="{Binding Value, Mode=TwoWay}"
-                                                                IsEnabled="{Binding IsEditable}" />
-                                                    </StackPanel>
+                                                    <local:ParameterSliderView />
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

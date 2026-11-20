@@ -76,7 +76,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
                 var asset = project.GetAsset(clip.AssetId);
                 Clips.Add(new ClipViewModel(
-                    clip, Id, Kind, asset.FileName, asset.Duration, asset.HasAudio, pixelsPerSecond, _selectClip));
+                    clip, Id, Kind, asset.FileName, asset.Duration, asset.HasAudio, asset.Width, asset.Height,
+                    pixelsPerSecond, _selectClip));
             }
         }
 
