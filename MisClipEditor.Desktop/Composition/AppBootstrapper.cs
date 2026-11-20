@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MisClipEditor.Application;
+using MisClipEditor.Desktop.Services;
+using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Infrastructure;
 
 namespace MisClipEditor.Desktop.Composition
@@ -8,13 +10,18 @@ namespace MisClipEditor.Desktop.Composition
     {
         public static ServiceProvider Build()
         {
+            var settings = new JsonSettingsService();
+
+            var ffmpegFolder = settings.Current.FfmpegFolder is { Length: > 0 } custom && Directory.Exists(custom)
+                ? custom
+                : AppPaths.BundledFfmpegFolder;
+
             var services = new ServiceCollection();
 
-            var ffmpegDir = Path.Combine(AppContext.BaseDirectory, "ffmpeg");
-
             services
+                .AddSingleton<ISettingsService>(settings)
                 .AddApplication()
-                .AddInfrastructure(Directory.Exists(ffmpegDir) ? ffmpegDir : null)
+                .AddInfrastructure(ffmpegFolder)
                 .AddPresentation();
 
             return services.BuildServiceProvider(new ServiceProviderOptions

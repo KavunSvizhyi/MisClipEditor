@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
-using FFMpegCore;
 
 namespace MisClipEditor.Infrastructure.Preview
 {
@@ -19,7 +18,7 @@ namespace MisClipEditor.Infrastructure.Preview
 
         public static FFmpegRun Start(IEnumerable<string> arguments)
         {
-            var info = new ProcessStartInfo(Executable())
+            var info = new ProcessStartInfo(FFmpegLocation.Executable("ffmpeg"))
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -97,13 +96,6 @@ namespace MisClipEditor.Infrastructure.Preview
         {
             if (line is null) return;
             lock (_errors) _errors.AppendLine(line);
-        }
-
-        private static string Executable()
-        {
-            var folder = GlobalFFOptions.Current.BinaryFolder;
-            var name = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
-            return string.IsNullOrWhiteSpace(folder) ? name : Path.Combine(folder, name);
         }
     }
 }

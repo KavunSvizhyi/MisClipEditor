@@ -9,5 +9,6 @@
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Effects.axaml" />
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Start.axaml" />
     <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Help.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Settings.axaml" />
 
 </Styles>

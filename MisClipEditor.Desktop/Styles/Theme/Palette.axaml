@@ -43,5 +43,38 @@
 
         </ResourceDictionary>
 
+        <ResourceDictionary x:Key="Light">
+
+            <Color x:Key="ColorGray950">#F5F6F8</Color>
+            <Color x:Key="ColorGray900">#ECEEF2</Color>
+            <Color x:Key="ColorGray850">#E3E6EB</Color>
+            <Color x:Key="ColorGray800">#D9DDE4</Color>
+            <Color x:Key="ColorGray700">#C6CBD5</Color>
+            <Color x:Key="ColorGray600">#B0B7C4</Color>
+            <Color x:Key="ColorGray500">#8D96A7</Color>
+            <Color x:Key="ColorGray400">#6B7587</Color>
+            <Color x:Key="ColorGray300">#4D5668</Color>
+            <Color x:Key="ColorGray200">#333B4A</Color>
+            <Color x:Key="ColorGray100">#1A1F29</Color>
+            <Color x:Key="ColorWhite">#FFFFFF</Color>
+
+            <Color x:Key="ColorAccent">#2F6FE4</Color>
+            <Color x:Key="ColorAccentHover">#4C85F0</Color>
+            <Color x:Key="ColorAccentPressed">#2559BD</Color>
+
+            <Color x:Key="ColorDanger">#D93036</Color>
+            <Color x:Key="ColorSuccess">#1F8A5B</Color>
+            <Color x:Key="ColorWarning">#D98A00</Color>
+
+            <Color x:Key="ColorClipVideo">#3B6FD4</Color>
+            <Color x:Key="ColorClipAudio">#2E9E7A</Color>
+
+            <Color x:Key="ColorScrim">#B3000000</Color>
+            <Color x:Key="ColorGhost">#552F6FE4</Color>
+            <Color x:Key="ColorGhostInvalid">#55D93036</Color>
+            <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+
+        </ResourceDictionary>
+
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

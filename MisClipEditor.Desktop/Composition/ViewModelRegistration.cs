@@ -4,6 +4,7 @@ using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels;
 using MisClipEditor.Desktop.ViewModels.Export;
 using MisClipEditor.Desktop.ViewModels.Help;
+using MisClipEditor.Desktop.ViewModels.Settings;
 using MisClipEditor.Desktop.ViewModels.Shell;
 using MisClipEditor.Desktop.ViewModels.Start;
 using MisClipEditor.Desktop.ViewModels.Workspace;
@@ -28,6 +29,8 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<IRecentProjectsService>(_ => new JsonRecentProjectsService());
             services.AddSingleton<IProjectFileService, ProjectFileService>();
             services.AddSingleton<IHelpWindowService, HelpWindowService>();
+            services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<ISettingsWindowService, SettingsWindowService>();
 
             // ViewModel
             services.AddSingleton<MainWindowViewModel>();
@@ -50,6 +53,7 @@ namespace MisClipEditor.Desktop.Composition
             // Інші вікна
             services.AddTransient<ExportViewModel>();
             services.AddTransient<HelpViewModel>();
+            services.AddTransient<SettingsViewModel>();
 
             return services;
         }

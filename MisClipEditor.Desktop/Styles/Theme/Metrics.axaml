@@ -108,4 +108,8 @@
     <x:Double x:Key="HelpShortcutKeyColumn">240</x:Double>
     <Thickness x:Key="PaddingKeycap">8,2</Thickness>
 
+    <!-- Налаштування -->
+    <x:Double x:Key="SettingsDialogWidth">580</x:Double>
+    <x:Double x:Key="AccentSwatchSize">28</x:Double>
+
 </ResourceDictionary>

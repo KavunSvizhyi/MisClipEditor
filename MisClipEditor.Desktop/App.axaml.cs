@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using MisClipEditor.Desktop.Composition;
+using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels;
 using MisClipEditor.Desktop.Views;
 using AvaloniaApplication = Avalonia.Application;
@@ -18,6 +19,7 @@ public partial class App : AvaloniaApplication
     public override void OnFrameworkInitializationCompleted()
     {
         _provider = AppBootstrapper.Build();
+        _provider.GetRequiredService<IThemeService>().Apply();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

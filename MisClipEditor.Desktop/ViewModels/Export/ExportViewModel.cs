@@ -4,6 +4,7 @@ using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Rendering;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Formatting;
+using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Projects;
 using System;
@@ -21,15 +22,15 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         private static readonly FormatOption[] AllFormats =
         [
             new(OutputFormat.Mp4, "MP4 (H.264)", "mp4"),
-        new(OutputFormat.Mkv, "MKV (H.264)", "mkv"),
-        new(OutputFormat.WebM, "WebM (VP9, повільніше)", "webm")
+            new(OutputFormat.Mkv, "MKV (H.264)", "mkv"),
+            new(OutputFormat.WebM, "WebM (VP9, повільніше)", "webm")
         ];
 
         private static readonly QualityOption[] AllQualities =
         [
             new("Висока (CRF 18)", 18),
-        new("Стандартна (CRF 23)", 23),
-        new("Менший файл (CRF 28)", 28)
+            new("Стандартна (CRF 23)", 23),
+            new("Менший файл (CRF 28)", 28)
         ];
 
         private readonly ProjectService _projects;
@@ -39,13 +40,19 @@ namespace MisClipEditor.Desktop.ViewModels.Export
 
         private CancellationTokenSource? _cts;
         private string? _lastOutputPath;
+        private readonly ISettingsService _settings;
 
         public ExportViewModel(
-            ProjectService projects, ProjectSession session, IFilePickerService files, IShellService shell)
+            ProjectService projects, 
+            ProjectSession session, 
+            IFilePickerService files, 
+            IShellService shell,
+            ISettingsService settings)
         {
             _projects = projects;
             _files = files;
             _shell = shell;
+            _settings = settings;
 
             var project = session.Require();
             Summary = $"{project.Name} · {TimeFormat.Short(project.Timeline.Duration)}";
@@ -65,10 +72,9 @@ namespace MisClipEditor.Desktop.ViewModels.Export
             SelectedQuality = Qualities[1];
 
             var fileName = $"{SafeFileName(project.Name)}.{SelectedFormat.Extension}";
-            OutputPath = UniquePath(Path.Combine(DefaultFolder(session), fileName));
+            OutputPath = UniquePath(Path.Combine(DefaultFolder(session, settings.Current), fileName));
         }
 
-        /// <summary>Спрацьовує, коли експорт закінчився (успіхом, помилкою чи скасуванням).</summary>
         public event Action? Finished;
 
         public string Summary { get; }
@@ -80,7 +86,6 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         [ObservableProperty]
         private FormatOption _selectedFormat = AllFormats[0];
 
-        // Нижче значення задаються в конструкторі
         [ObservableProperty]
         private ResolutionOption _selectedResolution = null!;
 
@@ -93,8 +98,6 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(StartCommand))]
         private string _outputPath = string.Empty;
-
-        // ---------- Стан ----------
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsRendering))]
@@ -258,8 +261,11 @@ namespace MisClipEditor.Desktop.ViewModels.Export
             return [asProject, .. presets.Where(p => (p.Width, p.Height) != (asProject.Width, asProject.Height))];
         }
 
-        private static string DefaultFolder(ProjectSession session)
+        private static string DefaultFolder(ProjectSession session, AppSettings settings)
         {
+            if (settings.ExportFolder is { Length: > 0 } custom && Directory.Exists(custom))
+                return custom;
+
             if (session.FilePath is { } projectPath &&
                 Path.GetDirectoryName(Path.GetFullPath(projectPath)) is { Length: > 0 } folder &&
                 Directory.Exists(folder))
