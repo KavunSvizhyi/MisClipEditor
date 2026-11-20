@@ -1,0 +1,129 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Help"
+        x:Class="MisClipEditor.Desktop.Views.Help.HelpWindow"
+        x:DataType="vm:HelpViewModel"
+        Title="Довідка"
+        Width="{DynamicResource HelpWindowWidth}"
+        Height="{DynamicResource HelpWindowHeight}"
+        MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelBackgroundBrush}">
+
+    <DockPanel>
+
+        <!-- Вкладки -->
+        <Border DockPanel.Dock="Top"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="{DynamicResource PaddingS}">
+            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                <Button Classes="help-tab"
+                        Classes.active="{Binding IsGuide}"
+                        Command="{Binding ShowGuideCommand}">
+                    <TextBlock Text="Посібник" />
+                </Button>
+                <Button Classes="help-tab"
+                        Classes.active="{Binding IsShortcuts}"
+                        Command="{Binding ShowShortcutsCommand}">
+                    <TextBlock Text="Гарячі клавіші" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <Panel>
+
+            <!-- Сторінка 1: посібник -->
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding IsGuide}">
+
+                <Border Grid.Column="0"
+                        Width="{DynamicResource HelpTopicsWidth}"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="0,0,1,0">
+                    <ListBox Classes="help-topics"
+                             ItemsSource="{Binding Topics}"
+                             SelectedItem="{Binding SelectedTopic}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GuideTopicViewModel">
+                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:DataType="vm:GuideTopicViewModel"
+                                DataContext="{Binding SelectedTopic}"
+                                Margin="{DynamicResource PaddingL}"
+                                Spacing="{DynamicResource SpaceL}">
+
+                        <StackPanel Spacing="{DynamicResource SpaceXS}">
+                            <TextBlock Text="{Binding Title}" Classes="heading" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border Classes="help-image" IsVisible="{Binding HasImage}">
+                            <Image Source="{Binding Image}"
+                                   Stretch="Uniform"
+                                   StretchDirection="DownOnly"
+                                   MaxHeight="{DynamicResource HelpImageMaxHeight}" />
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HelpStep">
+                                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Label}"
+                                                   Classes="secondary"
+                                                   MinWidth="24" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Text}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Сторінка 2: гарячі клавіші -->
+            <ScrollViewer IsVisible="{Binding IsShortcuts}" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding ShortcutGroups}" Margin="{DynamicResource PaddingL}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ShortcutGroup">
+                            <StackPanel Margin="0,0,0,20" Spacing="{DynamicResource SpaceS}">
+
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="{DynamicResource FontSizeTitle}"
+                                           FontWeight="SemiBold" />
+
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ShortcutItem">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                                                <Border Classes="keycap"
+                                                        MinWidth="{DynamicResource HelpShortcutKeyColumn}">
+                                                    <TextBlock Text="{Binding Gesture}"
+                                                               FontSize="{DynamicResource FontSizeCaption}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Description}"
+                                                           Margin="16,0,0,0"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+        </Panel>
+    </DockPanel>
+</Window>

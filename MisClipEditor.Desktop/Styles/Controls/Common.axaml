@@ -109,4 +109,29 @@
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
 
+    <!-- Меню й контекстні меню -->
+    <Style Selector="MenuFlyoutPresenter">
+        <Style.Resources>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground"  Color="{DynamicResource ColorGray800}" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="{DynamicResource ColorGray700}" />
+        </Style.Resources>
+    </Style>
+    <Style Selector="ContextMenu">
+        <Style.Resources>
+            <SolidColorBrush x:Key="ContextMenuBackground"  Color="{DynamicResource ColorGray800}" />
+            <SolidColorBrush x:Key="ContextMenuBorderBrush" Color="{DynamicResource ColorGray700}" />
+        </Style.Resources>
+    </Style>
+    <Style Selector="MenuItem">
+        <Style.Resources>
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="{DynamicResource ColorGray700}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed"     Color="{DynamicResource ColorGray600}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForeground"            Color="{DynamicResource ColorGray100}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="{DynamicResource ColorGray100}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed"     Color="{DynamicResource ColorGray100}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled"    Color="{DynamicResource ColorGray500}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" Color="{DynamicResource ColorGray400}" />
+        </Style.Resources>
+    </Style>
+
 </Styles>

@@ -1,0 +1,64 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Вкладки «Посібник» / «Гарячі клавіші» -->
+    <Style Selector="Button.help-tab">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingM}" />
+    </Style>
+    <Style Selector="Button.help-tab TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.help-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+    </Style>
+    <!-- Активна вкладка: оголошено після :pointerover, щоб мати пріоритет -->
+    <Style Selector="Button.help-tab.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NavItemActiveBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.help-tab.active TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Список тем -->
+    <Style Selector="ListBox.help-topics">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
+    </Style>
+    <Style Selector="ListBox.help-topics ListBoxItem">
+        <Setter Property="Padding" Value="{DynamicResource PaddingM}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+    </Style>
+    <Style Selector="ListBox.help-topics ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.help-topics ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.help-topics ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NavItemActiveBackgroundBrush}" />
+    </Style>
+
+    <!-- Ілюстрація -->
+    <Style Selector="Border.help-image">
+        <Setter Property="Background" Value="{DynamicResource MediaThumbnailBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <!-- Клавіша -->
+    <Style Selector="Border.keycap">
+        <Setter Property="Background" Value="{DynamicResource PanelRaisedBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingKeycap}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+</Styles>

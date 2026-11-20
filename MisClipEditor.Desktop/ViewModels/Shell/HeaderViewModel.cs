@@ -19,6 +19,7 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         private readonly IExportDialogService _export;
         private readonly IProjectFileService _files;
         private readonly ProjectHistory _history;
+        private readonly IHelpWindowService _help;
 
         public HeaderViewModel(
             INavigationService navigation,
@@ -27,7 +28,8 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             ProjectSession session,
             IExportDialogService export,
             IProjectFileService files,
-            ProjectHistory history)
+            ProjectHistory history,
+            IHelpWindowService help)
         {
             _navigation = navigation;
             _guard = guard;
@@ -36,6 +38,7 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             _export = export;
             _files = files;
             _history = history;
+            _help = help;
 
             _history.Changed += () =>
             {
@@ -98,6 +101,9 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
 
         [RelayCommand(CanExecute = nameof(CanExport))]
         private Task ExportAsync() => _export.ShowAsync();
+
+        [RelayCommand]
+        private void OpenHelp() => _help.Show();
 
         [RelayCommand]
         private void OpenSettings()

@@ -12,7 +12,7 @@
             BorderBrush="{DynamicResource DividerBrush}"
             BorderThickness="0,0,0,1">
 
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
 
             <!-- Логотип і назва: повернення на початкову сторінку -->
             <Button Grid.Column="0"
@@ -28,7 +28,8 @@
                 </StackPanel>
             </Button>
 
-            <!-- Зона перетягування вікна. -->
+            <!-- Зона перетягування вікна. Вміст має IsHitTestVisible="False", тому натискання
+                 все одно потрапляють у Border і перетягування не ламається. -->
             <Border x:Name="DragZone" Grid.Column="1" Background="Transparent">
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
@@ -60,49 +61,70 @@
                 </StackPanel>
             </Border>
 
-            <!-- Збереження та експорт -->
-            <StackPanel Grid.Column="2"
-                        Orientation="Horizontal"
-                        VerticalAlignment="Center"
-                        Spacing="{DynamicResource SpaceXS}"
-                        IsVisible="{Binding HasProject}">
+            <!-- Експорт -->
+            <Button Grid.Column="2"
+                    Classes="primary"
+                    Margin="{DynamicResource MarginHeaderAction}"
+                    VerticalAlignment="Center"
+                    Command="{Binding ExportCommand}"
+                    IsVisible="{Binding HasProject}"
+                    ToolTip.Tip="{Binding ExportHint}">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                    <c:Icon Data="{DynamicResource Icon.Export}"
+                            Stroke="{DynamicResource TextOnAccentBrush}"
+                            Size="{DynamicResource IconSizeS}" />
+                    <TextBlock Text="Експорт" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
 
-                <Button Classes="icon-button"
-                        Command="{Binding SaveCommand}"
-                        ToolTip.Tip="Зберегти (Ctrl+S)">
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
-                        <c:Icon Data="{DynamicResource Icon.Save}" Size="{DynamicResource IconSizeS}" />
-                        <TextBlock Text="Зберегти" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <Button Classes="icon-button"
-                        Command="{Binding SaveAsCommand}"
-                        ToolTip.Tip="Зберегти як… (Ctrl+Shift+S)">
-                    <TextBlock Text="Зберегти як…" VerticalAlignment="Center" />
-                </Button>
-
-                <Button Classes="primary"
-                        Margin="{DynamicResource MarginHeaderAction}"
-                        Command="{Binding ExportCommand}"
-                        ToolTip.Tip="{Binding ExportHint}">
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
-                        <c:Icon Data="{DynamicResource Icon.Export}"
-                                Stroke="{DynamicResource TextOnAccentBrush}"
-                                Size="{DynamicResource IconSizeS}" />
-                        <TextBlock Text="Експорт" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-
+            <!-- Меню дій над проєктом -->
             <Button Grid.Column="3"
+                    Classes="header-button"
+                    IsVisible="{Binding HasProject}"
+                    ToolTip.Tip="Меню">
+                <c:Icon Data="{DynamicResource Icon.Menu}" />
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="Скасувати"
+                                  InputGesture="Ctrl+Z"
+                                  Command="{Binding UndoCommand}" />
+                        <MenuItem Header="Повторити"
+                                  InputGesture="Ctrl+Shift+Z"
+                                  Command="{Binding RedoCommand}" />
+                        <Separator />
+                        <MenuItem Header="Зберегти"
+                                  InputGesture="Ctrl+S"
+                                  Command="{Binding SaveCommand}" />
+                        <MenuItem Header="Зберегти як…"
+                                  InputGesture="Ctrl+Shift+S"
+                                  Command="{Binding SaveAsCommand}" />
+                        <Separator />
+                        <MenuItem Header="Експортувати…"
+                                  InputGesture="Ctrl+E"
+                                  Command="{Binding ExportCommand}" />
+                        <Separator />
+                        <MenuItem Header="На початкову сторінку"
+                                  Command="{Binding GoToStartCommand}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+
+            <!-- Довідка -->
+            <Button Grid.Column="4"
+                    Classes="header-button"
+                    Command="{Binding OpenHelpCommand}"
+                    ToolTip.Tip="Довідка (F1)">
+                <c:Icon Data="{DynamicResource Icon.Help}" />
+            </Button>
+
+            <Button Grid.Column="5"
                     Classes="header-button"
                     Command="{Binding OpenSettingsCommand}"
                     ToolTip.Tip="Налаштування">
                 <c:Icon Data="{DynamicResource Icon.Settings}" />
             </Button>
 
-            <shell:WindowControlButtons Grid.Column="4" />
+            <shell:WindowControlButtons Grid.Column="6" />
 
         </Grid>
     </Border>

@@ -23,6 +23,7 @@
         <KeyBinding Gesture="Ctrl+Z" Command="{Binding Header.UndoCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding Header.RedoCommand}" />
         <KeyBinding Gesture="Ctrl+Y" Command="{Binding Header.RedoCommand}" />
+        <KeyBinding Gesture="F1" Command="{Binding Header.OpenHelpCommand}" />
     </Window.KeyBindings>
 
     <DockPanel>

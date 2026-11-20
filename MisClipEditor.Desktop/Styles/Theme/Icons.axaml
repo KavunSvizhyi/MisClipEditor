@@ -40,4 +40,10 @@
     <StreamGeometry x:Key="Icon.SkipEnd">M18,5 L18,19 M5,5 L15,12 L5,19 Z</StreamGeometry>
     <StreamGeometry x:Key="Icon.StepBack">M15,6 L9,12 L15,18</StreamGeometry>
     <StreamGeometry x:Key="Icon.StepForward">M9,6 L15,12 L9,18</StreamGeometry>
+
+    <!-- Меню -->
+    <StreamGeometry x:Key="Icon.Menu">M4,6 L20,6 M4,12 L20,12 M4,18 L20,18</StreamGeometry>
+
+    <!-- Довідник -->
+    <StreamGeometry x:Key="Icon.Help">M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 M9.5,9.5 A2.5,2.5 0 1 1 12,12 L12,14 M12,17 L12,17.01</StreamGeometry>
 </ResourceDictionary>
