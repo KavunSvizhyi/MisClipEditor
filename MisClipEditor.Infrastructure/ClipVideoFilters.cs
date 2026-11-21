@@ -17,6 +17,15 @@ namespace MisClipEditor.Infrastructure
 
             f.Add($"scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2");
 
+            if (transform.HasCrop)
+            {
+                var (l, t, r, b) = (Num(transform.CropLeft), Num(transform.CropTop),
+                                    Num(transform.CropRight), Num(transform.CropBottom));
+
+                f.Add($"crop=w='max(2,2*trunc(iw*(1-{l}-{r})/2))':h='max(2,2*trunc(ih*(1-{t}-{b})/2))'" +
+                      $":x='2*trunc(iw*{l}/2)':y='2*trunc(ih*{t}/2)'");
+            }
+
             if (Math.Abs(transform.Scale - 1) > 1e-9)
             {
                 var s = Num(transform.Scale);

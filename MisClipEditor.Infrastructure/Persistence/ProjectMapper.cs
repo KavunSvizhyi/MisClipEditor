@@ -24,8 +24,7 @@ namespace MisClipEditor.Infrastructure.Persistence
             t.Clips.Select(c => new ClipDto(
                 c.Id, c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Volume,
                 c.Effects.Select(ToDto).ToList(),
-                c.Transform.IsIdentity ? null 
-                : new TransformDto(c.Transform.X, c.Transform.Y, c.Transform.Scale, c.Transform.Rotation, c.Transform.Opacity))).ToList());
+                TransformToDto(c.Transform))).ToList());
 
         private static EffectDto ToDto(ClipEffect e) => e switch
         {
@@ -59,10 +58,7 @@ namespace MisClipEditor.Infrastructure.Persistence
                 clip.SetVolume(c.Volume);
 
                 if (c.Transform is { } transform)
-                {
-                    clip.SetTransform(new ClipTransform(
-                        transform.X, transform.Y, transform.Scale, transform.Rotation, transform.Opacity));
-                }
+                    clip.SetTransform(TransformFromDto(transform));
 
                 foreach (var e in c.Effects)
                     clip.AddEffect(ToEffect(e));
@@ -82,5 +78,15 @@ namespace MisClipEditor.Infrastructure.Persistence
             ColorAdjustDto c => new ColorAdjustEffect(c.Brightness, c.Contrast, c.Saturation),
             _ => throw new NotSupportedException($"Невідомий ефект {e.GetType().Name}.")
         };
+
+        private static TransformDto? TransformToDto(ClipTransform t) =>
+            t.IsIdentity
+            ? null
+            : new TransformDto(
+                t.X, t.Y, t.Scale, t.Rotation, t.Opacity,
+                t.CropLeft, t.CropTop, t.CropRight, t.CropBottom);
+
+        private static ClipTransform TransformFromDto(TransformDto d) =>
+            new(d.X, d.Y, d.Scale, d.Rotation, d.Opacity, d.CropLeft, d.CropTop, d.CropRight, d.CropBottom);
     }
 }

@@ -8,12 +8,13 @@ namespace MisClipEditor.Desktop.Controls
 {
     public class TransformOverlay : Control
     {
-        private enum Mode { None, Move, Scale, Rotate }
+        private enum Mode { None, Move, Scale, Crop, Rotate }
 
         private const double ScaleSnapTolerance = 0.03;
         private const double RotateSnapStep = 15;
         private const double RotateSnapTolerance = 4;
         private const double RotateHandleDistance = 28;
+        private const int CornerCount = 4;
 
         private static readonly (int X, int Y)[] Handles =
             [(-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (1, 0), (0, 1), (-1, 0)];
@@ -36,11 +37,23 @@ namespace MisClipEditor.Desktop.Controls
         public static readonly StyledProperty<double> ClipOpacityProperty =
             AvaloniaProperty.Register<TransformOverlay, double>(nameof(ClipOpacity), 1);
 
-        public static readonly StyledProperty<double> BoxWidthProperty =
-            AvaloniaProperty.Register<TransformOverlay, double>(nameof(BoxWidth));
+        public static readonly StyledProperty<double> FullWidthProperty =
+            AvaloniaProperty.Register<TransformOverlay, double>(nameof(FullWidth));
 
-        public static readonly StyledProperty<double> BoxHeightProperty =
-            AvaloniaProperty.Register<TransformOverlay, double>(nameof(BoxHeight));
+        public static readonly StyledProperty<double> FullHeightProperty =
+            AvaloniaProperty.Register<TransformOverlay, double>(nameof(FullHeight));
+
+        public static readonly StyledProperty<double> CropLeftProperty =
+            AvaloniaProperty.Register<TransformOverlay, double>(nameof(CropLeft));
+
+        public static readonly StyledProperty<double> CropTopProperty =
+            AvaloniaProperty.Register<TransformOverlay, double>(nameof(CropTop));
+
+        public static readonly StyledProperty<double> CropRightProperty =
+            AvaloniaProperty.Register<TransformOverlay, double>(nameof(CropRight));
+
+        public static readonly StyledProperty<double> CropBottomProperty =
+            AvaloniaProperty.Register<TransformOverlay, double>(nameof(CropBottom));
 
         public static readonly StyledProperty<bool> BoxVisibleProperty =
             AvaloniaProperty.Register<TransformOverlay, bool>(nameof(BoxVisible));
@@ -73,9 +86,10 @@ namespace MisClipEditor.Desktop.Controls
         {
             AffectsRender<TransformOverlay>(
                 FrameAspectProperty, PositionXProperty, PositionYProperty, ScaleFactorProperty, RotationProperty,
-                ClipOpacityProperty, BoxWidthProperty, BoxHeightProperty, BoxVisibleProperty, IsEditableProperty,
-                LiveBackgroundProperty, LiveClipProperty, StrokeProperty, HandleFillProperty,
-                GuideBrushProperty, HandleSizeProperty);
+                ClipOpacityProperty, FullWidthProperty, FullHeightProperty,
+                CropLeftProperty, CropTopProperty, CropRightProperty, CropBottomProperty,
+                BoxVisibleProperty, IsEditableProperty, LiveBackgroundProperty, LiveClipProperty,
+                StrokeProperty, HandleFillProperty, GuideBrushProperty, HandleSizeProperty);
         }
 
         public double FrameAspect { get => GetValue(FrameAspectProperty); set => SetValue(FrameAspectProperty, value); }
@@ -84,8 +98,12 @@ namespace MisClipEditor.Desktop.Controls
         public double ScaleFactor { get => GetValue(ScaleFactorProperty); set => SetValue(ScaleFactorProperty, value); }
         public double Rotation { get => GetValue(RotationProperty); set => SetValue(RotationProperty, value); }
         public double ClipOpacity { get => GetValue(ClipOpacityProperty); set => SetValue(ClipOpacityProperty, value); }
-        public double BoxWidth { get => GetValue(BoxWidthProperty); set => SetValue(BoxWidthProperty, value); }
-        public double BoxHeight { get => GetValue(BoxHeightProperty); set => SetValue(BoxHeightProperty, value); }
+        public double FullWidth { get => GetValue(FullWidthProperty); set => SetValue(FullWidthProperty, value); }
+        public double FullHeight { get => GetValue(FullHeightProperty); set => SetValue(FullHeightProperty, value); }
+        public double CropLeft { get => GetValue(CropLeftProperty); set => SetValue(CropLeftProperty, value); }
+        public double CropTop { get => GetValue(CropTopProperty); set => SetValue(CropTopProperty, value); }
+        public double CropRight { get => GetValue(CropRightProperty); set => SetValue(CropRightProperty, value); }
+        public double CropBottom { get => GetValue(CropBottomProperty); set => SetValue(CropBottomProperty, value); }
         public bool BoxVisible { get => GetValue(BoxVisibleProperty); set => SetValue(BoxVisibleProperty, value); }
         public bool IsEditable { get => GetValue(IsEditableProperty); set => SetValue(IsEditableProperty, value); }
         public IImage? LiveBackground { get => GetValue(LiveBackgroundProperty); set => SetValue(LiveBackgroundProperty, value); }
@@ -96,7 +114,7 @@ namespace MisClipEditor.Desktop.Controls
         public double HandleSize { get => GetValue(HandleSizeProperty); set => SetValue(HandleSizeProperty, value); }
         public double SnapDistance { get => GetValue(SnapDistanceProperty); set => SetValue(SnapDistanceProperty, value); }
 
-        public event Action<double, double, double, double>? TransformRequested;
+        public event Action<double, double, double, double, double, double, double, double>? TransformRequested;
 
         public event Action<double, double>? PickRequested;
 
@@ -108,9 +126,13 @@ namespace MisClipEditor.Desktop.Controls
         private Box _startBox;
         private Point _startPoint;
         private double _startX, _startY, _startScale, _startRotation, _startPointerAngle;
+        private double _startCropLeft, _startCropTop, _startCropRight, _startCropBottom;
         private int _handle;
-        private double? _guideX, _guideY;                 
+        private double? _guideX, _guideY;                  
         private StandardCursorType? _cursorType;
+
+        private double StripLength => HandleSize * 2;
+        private double StripThickness => HandleSize * 0.6;
 
         private readonly record struct Box(Point Center, double Width, double Height, double Angle)
         {
@@ -152,17 +174,17 @@ namespace MisClipEditor.Desktop.Controls
 
         private Box CurrentBox(Rect frame) => new(
             new Point(frame.X + (0.5 + PositionX) * frame.Width, frame.Y + (0.5 + PositionY) * frame.Height),
-            BoxWidth * frame.Width,
-            BoxHeight * frame.Height,
+            FullWidth * frame.Width * ScaleFactor * (1 - CropLeft - CropRight),
+            FullHeight * frame.Height * ScaleFactor * (1 - CropTop - CropBottom),
             Rotation * Math.PI / 180);
 
         private bool HandleAvailable(Box box, int index)
         {
             var (hx, hy) = Handles[index];
-            var min = HandleSize * 3;
+            var min = HandleSize * 4;
 
-            if (hx == 0 && box.Width < min) return false;
-            if (hy == 0 && box.Height < min) return false;
+            if (hx == 0 && box.Width < min) return false;    
+            if (hy == 0 && box.Height < min) return false;  
             return true;
         }
 
@@ -178,7 +200,20 @@ namespace MisClipEditor.Desktop.Controls
                 if (!HandleAvailable(box, i)) continue;
 
                 var handle = HandleLocal(box, i);
-                if (Math.Abs(local.X - handle.X) <= reach && Math.Abs(local.Y - handle.Y) <= reach)
+
+                if (i < CornerCount)
+                {
+                    if (Math.Abs(local.X - handle.X) <= reach && Math.Abs(local.Y - handle.Y) <= reach)
+                        return i;
+
+                    continue;
+                }
+
+                var halfAlong = StripLength / 2 + 2;
+                var halfAcross = StripThickness / 2 + 4;
+                var (rx, ry) = Handles[i].X == 0 ? (halfAlong, halfAcross) : (halfAcross, halfAlong);
+
+                if (Math.Abs(local.X - handle.X) <= rx && Math.Abs(local.Y - handle.Y) <= ry)
                     return i;
             }
 
@@ -217,15 +252,26 @@ namespace MisClipEditor.Desktop.Controls
 
             if (LiveClip is not { } clip) return;
 
-            var center = frame.Center;
+            var fullWidth = FullWidth * frame.Width;
+            var fullHeight = FullHeight * frame.Height;
+            var visibleWidth = fullWidth * (1 - CropLeft - CropRight);
+            var visibleHeight = fullHeight * (1 - CropTop - CropBottom);
+
+            var center = new Point(
+                frame.Center.X + (CropLeft - CropRight) * fullWidth / 2,
+                frame.Center.Y + (CropTop - CropBottom) * fullHeight / 2);
+            var visible = new Rect(
+                center.X - visibleWidth / 2, center.Y - visibleHeight / 2, visibleWidth, visibleHeight);
+
             var matrix = Matrix.CreateTranslation(-center.X, -center.Y)
                          * Matrix.CreateScale(ScaleFactor, ScaleFactor)
                          * Matrix.CreateRotation(Rotation * Math.PI / 180)
                          * Matrix.CreateTranslation(
-                             center.X + PositionX * frame.Width, center.Y + PositionY * frame.Height);
+                             frame.Center.X + PositionX * frame.Width, frame.Center.Y + PositionY * frame.Height);
 
             using (context.PushClip(frame))
             using (context.PushTransform(matrix))
+            using (context.PushGeometryClip(new RectangleGeometry(visible)))
             using (context.PushOpacity(Math.Clamp(ClipOpacity, 0, 1)))
             {
                 context.DrawImage(clip, new Rect(clip.Size), frame);
@@ -263,8 +309,30 @@ namespace MisClipEditor.Desktop.Controls
                 if (!HandleAvailable(box, i)) continue;
 
                 var handle = HandleLocal(box, i);
-                var position = box.ToScreen(handle.X, handle.Y);
-                context.DrawRectangle(fill, handlePen, new Rect(position.X - half, position.Y - half, HandleSize, HandleSize));
+
+                if (i < CornerCount)
+                {
+                    var position = box.ToScreen(handle.X, handle.Y);
+                    context.DrawRectangle(
+                        fill, handlePen, new Rect(position.X - half, position.Y - half, HandleSize, HandleSize));
+                    continue;
+                }
+
+                var (ax, ay) = Handles[i].X == 0
+                    ? (StripLength / 2, StripThickness / 2)
+                    : (StripThickness / 2, StripLength / 2);
+
+                var strip = new StreamGeometry();
+                using (var g = strip.Open())
+                {
+                    g.BeginFigure(box.ToScreen(handle.X - ax, handle.Y - ay), true);
+                    g.LineTo(box.ToScreen(handle.X + ax, handle.Y - ay));
+                    g.LineTo(box.ToScreen(handle.X + ax, handle.Y + ay));
+                    g.LineTo(box.ToScreen(handle.X - ax, handle.Y + ay));
+                    g.EndFigure(true);
+                }
+
+                context.DrawGeometry(fill, handlePen, strip);
             }
 
             var top = box.ToScreen(0, -hh);
@@ -333,7 +401,7 @@ namespace MisClipEditor.Desktop.Controls
             }
             else if ((handle = HitHandle(box, local)) >= 0)
             {
-                mode = Mode.Scale;
+                mode = handle < CornerCount ? Mode.Scale : Mode.Crop;
             }
             else if (box.Contains(point))
             {
@@ -353,6 +421,10 @@ namespace MisClipEditor.Desktop.Controls
             _startY = PositionY;
             _startScale = ScaleFactor;
             _startRotation = Rotation;
+            _startCropLeft = CropLeft;
+            _startCropTop = CropTop;
+            _startCropRight = CropRight;
+            _startCropBottom = CropBottom;
             _startPointerAngle = AngleOf(point, box.Center);
 
             e.Pointer.Capture(this);
@@ -378,11 +450,15 @@ namespace MisClipEditor.Desktop.Controls
             {
                 case Mode.Move: DoMove(point, snap); break;
                 case Mode.Scale: DoScale(point, snap); break;
+                case Mode.Crop: DoCrop(point); break;
                 case Mode.Rotate: DoRotate(point, snap); break;
             }
 
             InvalidateVisual();
         }
+
+        private void Request(double x, double y, double scale, double rotation, double left, double top, double right, double bottom) =>
+            TransformRequested?.Invoke(x, y, scale, rotation, left, top, right, bottom);
 
         private void DoMove(Point point, bool snap)
         {
@@ -401,7 +477,7 @@ namespace MisClipEditor.Desktop.Controls
                 (y, _guideY) = Snap(y, boundsHeight, SnapDistance / f.Height);
             }
 
-            TransformRequested?.Invoke(x, y, _startScale, _startRotation);
+            Request(x, y, _startScale, _startRotation, _startCropLeft, _startCropTop, _startCropRight, _startCropBottom);
         }
 
         private void DoScale(Point point, bool snap)
@@ -412,9 +488,9 @@ namespace MisClipEditor.Desktop.Controls
             var (hx, hy) = Handles[_handle];
             var local = box.ToLocal(point);
 
-            var anchorX = -hx * box.Width / 2;      
+            var anchorX = -hx * box.Width / 2;     
             var anchorY = -hy * box.Height / 2;
-            var dx = hx * box.Width;               
+            var dx = hx * box.Width;              
             var dy = hy * box.Height;
 
             var k = ((local.X - anchorX) * dx + (local.Y - anchorY) * dy) / (dx * dx + dy * dy);
@@ -429,11 +505,45 @@ namespace MisClipEditor.Desktop.Controls
             var center = box.ToScreen(anchorX * (1 - k), anchorY * (1 - k));
             var f = _startFrame;
 
-            TransformRequested?.Invoke(
+            Request(
                 (center.X - f.X) / f.Width - 0.5,
                 (center.Y - f.Y) / f.Height - 0.5,
                 scale,
-                _startRotation);
+                _startRotation,
+                _startCropLeft, _startCropTop, _startCropRight, _startCropBottom);
+        }
+
+        private void DoCrop(Point point)
+        {
+            var f = _startFrame;
+
+            var fullWidth = FullWidth * f.Width * _startScale;
+            var fullHeight = FullHeight * f.Height * _startScale;
+            if (fullWidth < 1 || fullHeight < 1) return;
+
+            var moved = _startBox.ToLocal(point);
+            var from = _startBox.ToLocal(_startPoint);
+            var deltaX = moved.X - from.X;
+            var deltaY = moved.Y - from.Y;
+
+            double left = _startCropLeft, top = _startCropTop, right = _startCropRight, bottom = _startCropBottom;
+            var (hx, hy) = Handles[_handle];
+
+            if (hx < 0) left = Math.Clamp(_startCropLeft + deltaX / fullWidth, 0, TransformLimits.MaxCrop - _startCropRight);
+            if (hx > 0) right = Math.Clamp(_startCropRight - deltaX / fullWidth, 0, TransformLimits.MaxCrop - _startCropLeft);
+            if (hy < 0) top = Math.Clamp(_startCropTop + deltaY / fullHeight, 0, TransformLimits.MaxCrop - _startCropBottom);
+            if (hy > 0) bottom = Math.Clamp(_startCropBottom - deltaY / fullHeight, 0, TransformLimits.MaxCrop - _startCropTop);
+
+            // Зміст лишається на місці: центр видимої частини іде за серединою нової видимої частини
+            var shiftX = ((left - _startCropLeft) - (right - _startCropRight)) * fullWidth / 2;
+            var shiftY = ((top - _startCropTop) - (bottom - _startCropBottom)) * fullHeight / 2;
+            var center = _startBox.ToScreen(shiftX, shiftY);
+
+            Request(
+                (center.X - f.X) / f.Width - 0.5,
+                (center.Y - f.Y) / f.Height - 0.5,
+                _startScale, _startRotation,
+                left, top, right, bottom);
         }
 
         private void DoRotate(Point point, bool snap)
@@ -441,7 +551,7 @@ namespace MisClipEditor.Desktop.Controls
             var delta = AngleOf(point, _startBox.Center) - _startPointerAngle;
             var degrees = _startRotation + delta * 180 / Math.PI;
 
-            degrees = ((degrees + 180) % 360 + 360) % 360 - 180; 
+            degrees = ((degrees + 180) % 360 + 360) % 360 - 180;  
 
             if (snap)
             {
@@ -450,7 +560,8 @@ namespace MisClipEditor.Desktop.Controls
                     degrees = nearest;
             }
 
-            TransformRequested?.Invoke(_startX, _startY, _startScale, degrees);
+            Request(_startX, _startY, _startScale, degrees,
+                _startCropLeft, _startCropTop, _startCropRight, _startCropBottom);
         }
 
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -458,7 +569,7 @@ namespace MisClipEditor.Desktop.Controls
             base.OnPointerReleased(e);
             if (_mode == Mode.None) return;
 
-            e.Pointer.Capture(null);  
+            e.Pointer.Capture(null);   
             EndInteraction();
         }
 
@@ -512,8 +623,8 @@ namespace MisClipEditor.Desktop.Controls
             {
                 0 or 4 => StandardCursorType.SizeWestEast,
                 2 or 6 => StandardCursorType.SizeNorthSouth,
-                1 or 5 => StandardCursorType.TopLeftCorner,     
-                _ => StandardCursorType.TopRightCorner        
+                1 or 5 => StandardCursorType.TopLeftCorner,      
+                _ => StandardCursorType.TopRightCorner           
             };
         }
 

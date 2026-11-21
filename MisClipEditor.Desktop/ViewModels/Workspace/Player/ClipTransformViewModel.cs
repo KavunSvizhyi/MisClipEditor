@@ -10,6 +10,8 @@ using MisClipEditor.Domain.Projects;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 {
+    public enum CropSide { Left, Top, Right, Bottom }
+
     public sealed partial class ClipTransformViewModel : ViewModelBase
     {
         private readonly TimelineViewModel _timeline;
@@ -33,6 +35,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             _timeline.Synced += Refresh;
             Refresh();
         }
+
+        public event Action? Corrected;
 
         [ObservableProperty]
         private bool _isAvailable;
@@ -62,17 +66,43 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         private double _opacity = 1;
 
         [ObservableProperty]
-        private double _boxWidth;
+        private double _fullWidth;
 
         [ObservableProperty]
-        private double _boxHeight;
+        private double _fullHeight;
+
+        [ObservableProperty]
+        private double _cropLeft;
+
+        [ObservableProperty]
+        private double _cropTop;
+
+        [ObservableProperty]
+        private double _cropRight;
+
+        [ObservableProperty]
+        private double _cropBottom;
 
         private ClipTransform? Current => _timeline.SelectedClip is { IsVideo: true } clip ? clip.Transform : null;
 
-        public void Apply(double x, double y, double scale, double rotation)
+        public void Apply(
+            double x, double y, double scale, double rotation,
+            double cropLeft, double cropTop, double cropRight, double cropBottom)
         {
             if (Current is { } t)
-                Commit(t with { X = x, Y = y, Scale = scale, Rotation = rotation });
+            {
+                Commit(t with
+                {
+                    X = x,
+                    Y = y,
+                    Scale = scale,
+                    Rotation = rotation,
+                    CropLeft = cropLeft,
+                    CropTop = cropTop,
+                    CropRight = cropRight,
+                    CropBottom = cropBottom
+                });
+            }
         }
 
         public void SetX(double value)
@@ -100,6 +130,30 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             if (Current is { } t) Commit(t with { Opacity = value });
         }
 
+        public void SetCrop(CropSide side, double value)
+        {
+            if (Current is not { } t) return;
+
+            value = Math.Clamp(value, 0, TransformLimits.MaxCrop);
+
+            var to = side switch
+            {
+                CropSide.Left => t with { CropLeft = Math.Min(value, TransformLimits.MaxCrop - t.CropRight) },
+                CropSide.Right => t with { CropRight = Math.Min(value, TransformLimits.MaxCrop - t.CropLeft) },
+                CropSide.Top => t with { CropTop = Math.Min(value, TransformLimits.MaxCrop - t.CropBottom) },
+                _ => t with { CropBottom = Math.Min(value, TransformLimits.MaxCrop - t.CropTop) }
+            };
+
+            CommitCrop(t, to);
+        }
+
+        [RelayCommand]
+        private void ResetCrop()
+        {
+            if (Current is { } t)
+                CommitCrop(t, t with { CropLeft = 0, CropTop = 0, CropRight = 0, CropBottom = 0 });
+        }
+
         [RelayCommand]
         private void Reset() => Commit(ClipTransform.Identity);
 
@@ -109,9 +163,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             if (_timeline.SelectedClip is not { IsVideo: true } clip || _session.Current is not { } project) return;
 
             var settings = project.Settings;
-            var cover = TransformGeometry.CoverScale(clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height);
+            var cover = TransformGeometry.CoverScale(
+                clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, clip.Transform);
 
-            Commit(new ClipTransform(0, 0, cover, 0, clip.Transform.Opacity));
+            Commit(clip.Transform with { X = 0, Y = 0, Scale = cover, Rotation = 0 });
         }
 
         public void PickAt(double fx, double fy)
@@ -121,7 +176,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             var settings = project.Settings;
             var playhead = _timeline.Playhead;
 
-            // Tracks[0] це верхня доріжка, тож перший збіг і є верхнім об'єктом
             foreach (var track in _timeline.Tracks)
             {
                 if (track.Kind != TrackKind.Video) continue;
@@ -131,8 +185,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                     if (playhead < clip.Start || playhead >= clip.End) continue;
 
                     var t = clip.Transform;
-                    var (width, height) = TransformGeometry.BoxSize(
-                        clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, t.Scale);
+                    var (width, height) = TransformGeometry.VisibleSize(
+                        clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, t);
 
                     if (!TransformGeometry.Contains(
                             fx, fy, t.X, t.Y, width, height, t.Rotation, settings.Width, settings.Height))
@@ -146,22 +200,47 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             _timeline.SelectClip(null);
         }
 
+        /// <summary>Змінює обрізку й зсуває центр так, щоб видимий зміст не рухався.</summary>
+        private void CommitCrop(ClipTransform from, ClipTransform to)
+        {
+            if (_timeline.SelectedClip is not { IsVideo: true } clip || _session.Current is not { } project) return;
+
+            var settings = project.Settings;
+            var (fullWidth, fullHeight) = TransformGeometry.BoxSize(
+                clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, 1);
+            var (dx, dy) = TransformGeometry.CropShift(
+                settings.Width, settings.Height, fullWidth, fullHeight, from, to);
+
+            Commit(to with { X = from.X + dx, Y = from.Y + dy });
+        }
+
+        /// <summary>Єдине місце, де перетворення змінюється: значення обмежуються межами Domain й округлюються.</summary>
         private void Commit(ClipTransform value)
         {
             if (_timeline.SelectedClip is not { IsVideo: true } clip) return;
 
+            var left = Math.Round(Math.Clamp(value.CropLeft, 0, TransformLimits.MaxCrop), 3);
+            var top = Math.Round(Math.Clamp(value.CropTop, 0, TransformLimits.MaxCrop), 3);
+            var right = Math.Round(Math.Min(Math.Clamp(value.CropRight, 0, TransformLimits.MaxCrop), TransformLimits.MaxCrop - left), 3);
+            var bottom = Math.Round(Math.Min(Math.Clamp(value.CropBottom, 0, TransformLimits.MaxCrop), TransformLimits.MaxCrop - top), 3);
+
             var next = new ClipTransform(
-                Math.Round(Math.Clamp(value.X, -TransformLimits.MaxOffset, TransformLimits.MaxOffset), 3),
-                Math.Round(Math.Clamp(value.Y, -TransformLimits.MaxOffset, TransformLimits.MaxOffset), 3),
+                Math.Round(Math.Clamp(value.X, -TransformLimits.MaxOffset, TransformLimits.MaxOffset), 4),
+                Math.Round(Math.Clamp(value.Y, -TransformLimits.MaxOffset, TransformLimits.MaxOffset), 4),
                 Math.Round(Math.Clamp(value.Scale, TransformLimits.MinScale, TransformLimits.MaxScale), 3),
                 Math.Round(Math.Clamp(value.Rotation, -TransformLimits.MaxRotation, TransformLimits.MaxRotation), 1),
-                Math.Round(Math.Clamp(value.Opacity, TransformLimits.MinOpacity, TransformLimits.MaxOpacity), 3));
+                Math.Round(Math.Clamp(value.Opacity, TransformLimits.MinOpacity, TransformLimits.MaxOpacity), 3),
+                left, top, right, bottom);
 
-            if (next == clip.Transform) return;
+            if (next == clip.Transform)
+            {
+                Corrected?.Invoke();
+                return;
+            }
 
             try
             {
-                _clips.SetTransform(clip.TrackId, clip.Id, next);  
+                _clips.SetTransform(clip.TrackId, clip.Id, next);   // Changed → усе оновиться з проєкту
             }
             catch (DomainException e)
             {
@@ -192,8 +271,12 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             Scale = t.Scale;
             Rotation = t.Rotation;
             Opacity = t.Opacity;
-            (BoxWidth, BoxHeight) = TransformGeometry.BoxSize(
-                clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, t.Scale);
+            CropLeft = t.CropLeft;
+            CropTop = t.CropTop;
+            CropRight = t.CropRight;
+            CropBottom = t.CropBottom;
+            (FullWidth, FullHeight) = TransformGeometry.BoxSize(
+                clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, 1);
 
             IsAvailable = true;
             IsEditable = _timeline.CanEdit(clip);

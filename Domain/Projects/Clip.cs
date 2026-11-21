@@ -49,6 +49,11 @@ namespace MisClipEditor.Domain.Projects
 
         public void SetTransform(ClipTransform transform)
         {
+            const double eps = 1e-9;
+
+            static bool IsCrop(double value) =>
+                double.IsFinite(value) && value >= 0 && value <= TransformLimits.MaxCrop + eps;
+
             var valid = double.IsFinite(transform.X) && double.IsFinite(transform.Y)
                         && double.IsFinite(transform.Scale) && double.IsFinite(transform.Rotation)
                         && double.IsFinite(transform.Opacity)
@@ -56,10 +61,14 @@ namespace MisClipEditor.Domain.Projects
                         && Math.Abs(transform.Y) <= TransformLimits.MaxOffset
                         && transform.Scale is >= TransformLimits.MinScale and <= TransformLimits.MaxScale
                         && Math.Abs(transform.Rotation) <= TransformLimits.MaxRotation
-                        && transform.Opacity is >= TransformLimits.MinOpacity and <= TransformLimits.MaxOpacity;
+                        && transform.Opacity is >= TransformLimits.MinOpacity and <= TransformLimits.MaxOpacity
+                        && IsCrop(transform.CropLeft) && IsCrop(transform.CropRight)
+                        && IsCrop(transform.CropTop) && IsCrop(transform.CropBottom)
+                        && transform.CropLeft + transform.CropRight <= TransformLimits.MaxCrop + eps
+                        && transform.CropTop + transform.CropBottom <= TransformLimits.MaxCrop + eps;
 
             if (!valid)
-                throw new DomainException("Некоректні положення, масштаб, поворот чи непрозорість кліпа.");
+                throw new DomainException("Некоректні положення, масштаб, поворот, непрозорість чи обрізка кліпа.");
 
             Transform = transform;
         }

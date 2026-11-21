@@ -48,13 +48,20 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 "Непрозорість", TransformLimits.MinOpacity * 100, TransformLimits.MaxOpacity * 100, 1, 100, 100,
                 false, PlainPercent, v => transform.SetOpacity(v / 100));
 
+            CropLeftParameter = CropParameter("Ліворуч", CropSide.Left, transform);
+            CropTopParameter = CropParameter("Угорі", CropSide.Top, transform);
+            CropRightParameter = CropParameter("Праворуч", CropSide.Right, transform);
+            CropBottomParameter = CropParameter("Внизу", CropSide.Bottom, transform);
+
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
             _timeline.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(TimelineViewModel.SelectedClip)) Refresh();
             };
+
             _timeline.Synced += Refresh;
+            transform.Corrected += Refresh;
             Refresh();
         }
 
@@ -64,6 +71,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public EffectParameterViewModel TransformScale { get; }
         public EffectParameterViewModel TransformRotation { get; }
         public EffectParameterViewModel TransformOpacity { get; }
+        public EffectParameterViewModel CropLeftParameter { get; }
+        public EffectParameterViewModel CropTopParameter { get; }
+        public EffectParameterViewModel CropRightParameter { get; }
+        public EffectParameterViewModel CropBottomParameter { get; }
 
         public ObservableCollection<EffectItemViewModel> Effects { get; } = [];
         public bool HasEffects => Effects.Count > 0;
@@ -178,8 +189,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                     TransformScale.SetFromModel(Math.Round(t.Scale * 100, 1));
                     TransformRotation.SetFromModel(Math.Round(t.Rotation, 1));
                     TransformOpacity.SetFromModel(Math.Round(t.Opacity * 100));
+                    CropLeftParameter.SetFromModel(Math.Round(t.CropLeft * 100, 1));
+                    CropTopParameter.SetFromModel(Math.Round(t.CropTop * 100, 1));
+                    CropRightParameter.SetFromModel(Math.Round(t.CropRight * 100, 1));
+                    CropBottomParameter.SetFromModel(Math.Round(t.CropBottom * 100, 1));
 
-                    foreach (var parameter in new[] { TransformX, TransformY, TransformScale, TransformRotation, TransformOpacity })
+                    foreach (var parameter in new[]
+                             {
+                                 TransformX, TransformY, TransformScale, TransformRotation, TransformOpacity,
+                                 CropLeftParameter, CropTopParameter, CropRightParameter, CropBottomParameter
+                             })
                         parameter.IsEditable = IsEditable;
                 }
             }
@@ -212,5 +231,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         private static string SignedPercent(double value) => $"{value:+0.#;-0.#;0}%";
         private static string PlainPercent(double value) => $"{value:0.#}%";
         private static string Degrees(double value) => $"{value:+0.#;-0.#;0}°";
+        private static EffectParameterViewModel CropParameter(
+            string label, CropSide side, ClipTransformViewModel transform) =>
+                new(label, 0, TransformLimits.MaxCrop * 100, 0.1, 0, 0,
+                    false, PlainPercent, v => transform.SetCrop(side, v / 100));
     }
 }

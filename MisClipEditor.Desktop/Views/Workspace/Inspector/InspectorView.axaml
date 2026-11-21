@@ -94,7 +94,23 @@
                     <local:ParameterSliderView DataContext="{Binding TransformRotation}" />
                     <local:ParameterSliderView DataContext="{Binding TransformOpacity}" />
 
-                    <TextBlock Text="Об'єкт можна також клікнути й потягнути прямо в плеєрі. Рамка з'являється, коли курсор (playhead) стоїть над виділеним кліпом."
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TextBlock Text="Обрізка" VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Classes="icon-button"
+                                Command="{Binding Transform.ResetCropCommand}"
+                                IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="Прибрати обрізку з усіх боків">
+                            <TextBlock Text="Скинути" FontSize="{DynamicResource FontSizeCaption}" />
+                        </Button>
+                    </Grid>
+
+                    <local:ParameterSliderView DataContext="{Binding CropLeftParameter}" />
+                    <local:ParameterSliderView DataContext="{Binding CropTopParameter}" />
+                    <local:ParameterSliderView DataContext="{Binding CropRightParameter}" />
+                    <local:ParameterSliderView DataContext="{Binding CropBottomParameter}" />
+
+                    <TextBlock Text="Об'єкт можна також клікнути й потягнути прямо в плеєрі: тіло рухає, кути масштабують, смужки по центрах сторін обрізають. Рамка з'являється, коли курсор (playhead) стоїть над виділеним кліпом."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />

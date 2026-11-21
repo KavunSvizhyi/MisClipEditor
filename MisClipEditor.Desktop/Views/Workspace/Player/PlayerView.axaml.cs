@@ -11,10 +11,10 @@ namespace MisClipEditor.Desktop.Views.Workspace.Player
         {
             InitializeComponent();
 
-            TransformBox.TransformRequested += (x, y, scale, rotation) =>
+            TransformBox.TransformRequested += (x, y, scale, rotation, left, top, right, bottom) =>
             {
                 if (DataContext is PlayerViewModel player)
-                    player.Transform.Apply(x, y, scale, rotation);
+                    player.Transform.Apply(x, y, scale, rotation, left, top, right, bottom);
             };
 
             TransformBox.PickRequested += (fx, fy) =>
