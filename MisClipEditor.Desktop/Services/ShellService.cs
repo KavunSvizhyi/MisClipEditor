@@ -24,7 +24,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося показати файл у папці: {e.Message}");
+                Trace.WriteLine($"Could not show file in folder: {e.Message}");
             }
         }
     }

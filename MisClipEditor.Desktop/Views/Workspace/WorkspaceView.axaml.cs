@@ -1,5 +1,8 @@
-using System.ComponentModel;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using MisClipEditor.Desktop.ViewModels.Workspace;
@@ -38,6 +41,44 @@ namespace MisClipEditor.Desktop.Views.Workspace
         {
             base.OnDataContextChanged(e);
             if (this.IsAttachedToVisualTree()) Subscribe();
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+
+            if (e.Handled || e.KeyModifiers != KeyModifiers.None || DataContext is not WorkspaceViewModel workspace)
+                return;
+
+            if (OwnsKey(e.Source, e.Key)) return;
+
+            IRelayCommand? command = e.Key switch
+            {
+                Key.Space => workspace.Player.TogglePlayCommand,
+                Key.Left => workspace.Player.StepBackCommand,
+                Key.Right => workspace.Player.StepForwardCommand,
+                Key.Home => workspace.Player.GoToStartCommand,
+                Key.End => workspace.Player.GoToEndCommand,
+                _ => null
+            };
+
+            if (command is null || !command.CanExecute(null)) return;
+
+            command.Execute(null);
+            e.Handled = true;
+        }
+
+        private static bool OwnsKey(object? source, Key key)
+        {
+            if (source is not Visual visual) return false;
+
+            if (visual.FindAncestorOfType<TextBox>(includeSelf: true) is not null) return true;
+            if (visual.FindAncestorOfType<ComboBox>(includeSelf: true) is not null) return true;
+            if (visual.FindAncestorOfType<Slider>(includeSelf: true) is not null) return true;
+
+            return key == Key.Space
+                   && (visual.FindAncestorOfType<Button>(includeSelf: true) is not null
+                       || visual.FindAncestorOfType<ToggleButton>(includeSelf: true) is not null);
         }
 
         private void Subscribe()

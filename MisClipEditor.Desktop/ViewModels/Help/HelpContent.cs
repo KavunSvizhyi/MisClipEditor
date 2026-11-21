@@ -14,184 +14,203 @@ namespace MisClipEditor.Desktop.ViewModels.Help
     {
         public static IReadOnlyList<HelpTopic> Topics { get; } =
         [
-            new("Створення й відкриття проєкту",
-            "Усе починається з початкової сторінки.",
+            new("Creating and Opening a Project",
+            "Get started from the start page.",
             [
-                "Введіть назву, виберіть роздільну здатність і частоту кадрів та натисніть «Створити проєкт».",
-                "Збережений проєкт відкривається кнопкою «Відкрити проєкт…» або кліком по рядку в «Недавніх проєктах».",
-                "Повернутися на початкову сторінку можна кліком по логотипу зліва вгорі. Якщо є незбережені зміни, застосунок запитає, що з ними робити."
+                "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
+                "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
+                "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
             ],
             "start-page.png"),
 
-            new("Імпорт файлів",
-                "Відео й аудіо спершу потрапляють у проєкт, а потім на таймлайн.",
+            new("Importing Files",
+                "Import video and audio into the project before adding them to the timeline.",
                 [
-                    "Відкрийте вкладку «Медіа» ліворуч і натисніть «Імпорт». Можна вибрати кілька файлів одразу.",
-                    "Для відео з'являється мініатюра, для аудіо іконка ноти. На плитці видно тривалість.",
-                    "Щоб видалити файл із проєкту, виділіть плитку й натисніть Delete або ПКМ → «Видалити з проєкту». Файл, який використовується на таймлайні, видалити не можна."
+                    "Open the Media tab on the left and select Import. You can choose multiple files at once.",
+                    "Video files display a thumbnail, while audio files display a music-note icon. The tile shows the duration.",
+                    "To remove a file from the project, select its tile and press Delete or right-click and select “Remove from Project.” Files used on the timeline cannot be removed."
                 ],
                 "media-import.png"),
 
-            new("Додавання на таймлайн",
-                "Відео лягає на відеодоріжки, аудіо на аудіодоріжки.",
+            new("Images",
+                "Photos and images are imported like other files and placed on video tracks.",
                 [
-                    "Потягніть плитку з вкладки «Медіа» на доріжку. Під вказівником видно «привид» майбутнього кліпа.",
-                    "Червоний привид означає, що кліп тут не поміститься: доріжка не того типу, зайнята чи заблокована.",
-                    "Простіший шлях: ПКМ по плитці → «Додати на таймлайн». Кліп стане в кінець першої вільної доріжки.",
-                    "Прилипання до сусідніх кліпів і playhead можна вимкнути, утримуючи Alt."
-                ],
-                "add-to-timeline.png"),
-
-            new("Нові доріжки",
-                "Додаткові доріжки створюються перетягуванням.",
-                [
-                    "Потягніть плитку чи кліп до верхнього чи нижнього краю доріжки або в проміжок між доріжками. З'явиться лінія вставки.",
-                    "Відео створює відеодоріжку (вона завжди над аудіо), аудіо створює аудіодоріжку. Червона лінія означає, що тут доріжку цього типу створити не можна.",
-                    "Простір під останньою доріжкою теж працює: так додається доріжка в кінець.",
-                    "Верхня відеодоріжка перекриває нижні. Порожню чи розблоковану доріжку можна видалити через ПКМ по її заголовку."
-                ],
-                "new-track.png"),
-
-            new("Переміщення й обрізка",
-                "Кліпи можна рухати й скорочувати мишею.",
-                [
-                    "Затисніть кліп і потягніть: він рухається по доріжці й між доріжками того самого типу.",
-                    "Наведіть вказівник на лівий чи правий край кліпа (з'явиться ↔) і потягніть, щоб обрізати його. Довше за вихідний файл кліп зробити не можна.",
-                    "Якщо кліп дуже вузький, краї для обрізки сховані: збільште масштаб таймлайна."
-                ],
-                "move-trim.png"),
-
-            new("Розрізання й видалення",
-                "Розріжте кліп у потрібному місці.",
-                [
-                    "Клацніть по лінійці, щоб поставити червоний курсор (playhead) у потрібне місце.",
-                    "Виділіть кліп і натисніть ✂ на панелі таймлайна або клавішу S. Виділеною стане права частина.",
-                    "Видалити виділений кліп: кнопка 🗑 або клавіша Delete."
-                ],
-                "split.png"),
-
-            new("Масштаб і прокручування",
-                "Таймлайн можна збільшувати до окремих кадрів.",
-                [
-                    "Колесо миші над доріжками змінює масштаб. Момент часу під вказівником лишається на місці.",
-                    "Shift + колесо прокручує таймлайн ліворуч і праворуч.",
-                    "Колесо над заголовками доріжок прокручує їх угору й униз. Кнопки «−» і «+» праворуч на панелі теж змінюють масштаб."
-                ],
-                "zoom.png"),
-
-            new("Ефекти",
-                "Ефекти додаються до виділеного кліпа.",
-                [
-                    "Виділіть кліп, відкрийте вкладку «Ефекти» і натисніть на картку: «Поява», «Зникнення» чи «Корекція кольору».",
-                    "Праворуч від плеєра відкриється інспектор. Повзунками налаштовується тривалість (до 4 с) або яскравість, контраст і насиченість.",
-                    "Кнопка зі значенням біля повзунка скидає його до стандартного. ✕ біля ефекту прибирає ефект.",
-                    "Корекція кольору доступна лише для відео, а кожен ефект можна додати до кліпа один раз."
-                ],
-                "effects.png"),
-
-            new("Положення, масштаб, поворот, прозорість і обрізка",
-                "Відеокліп це об'єкт у кадрі: його можна пересувати, масштабувати, повертати, обрізати й робити прозорим.",
-                [
-                    "Клацніть по відео в плеєрі, щоб зробити його активним: виділиться кліп на таймлайні, а справа відкриється інспектор. Клік по порожньому місцю кадру знімає виділення.",
-                    "У рамці навколо об'єкта потягніть за тіло, щоб пересунути його. Квадратики в кутах змінюють масштаб: протилежний кут лишається на місці. Ручка над верхньою стороною повертає об'єкт, а поворот прилипає до кроку 15°.",
-                    "Видовжені смужки по центрах сторін обрізають об'єкт. Потягніть смужку всередину, щоб відрізати цю частину, а назовні, щоб повернути обрізане. Видимий зміст при цьому не зсувається.",
-                    "Alt під час перетягування вимикає прилипання до центру, країв кадру, масштабу 100 % і кратних кутів.",
-                    "Точні значення задаються повзунками в інспекторі: «Позиція X», «Позиція Y», «Масштаб», «Поворот», «Непрозорість» і чотири повзунки обрізки. «Скинути» повертає початкові значення, «На весь кадр» збільшує видиму частину так, щоб закрити весь кадр.",
-                    "Менший чи прозорий кліп на верхній відеодоріжці показує нижні доріжки крізь вільне місце: так робиться «картинка в картинці» й накладення.",
-                    "Це доступно лише для кліпів на відеодоріжках. Під час відтворення рамка прихована."
+                    "In the Media tab, select Import and choose a PNG, JPG, BMP, WebP, or TIFF file. Its tile shows a thumbnail and the label “Photo.”",
+                    "Drag an image onto a video track. Images are 5 seconds long by default; adjust the duration by trimming either edge of the clip.",
+                    "You can move, scale, rotate, crop, and adjust the opacity of an image. You can also apply fade-in and fade-out effects, just like with video."
                 ],
                 null),
 
-            new("Гучність і доріжки",
-                "Звук налаштовується для кліпа й для доріжки.",
+            new("Text and Shapes",
+                "Use the Objects tab to add text, rectangles, and ellipses.",
                 [
-                    "Гучність кліпа змінюється повзунком в інспекторі (від 0 до 400 %). Кнопка «100%» повертає початкову.",
-                    "🔇 у заголовку доріжки вимикає її звук (також звук відео на цій доріжці).",
-                    "🔒 блокує доріжку: її кліпи не можна рухати, обрізати й змінювати."
+                    "Move the playhead to the desired position on the timeline and select an object card. The object is added there for 5 seconds and selected. Text is placed on a separate text track above video; shapes are placed on a video track.",
+                    "In the inspector’s Object section, configure text, font, size, bold and italic styles, alignment, and colors. For shapes, configure fill, stroke (clear its color field to disable it), stroke width, and corner radius.",
+                    "Canvas Width and Canvas Height set the object’s dimensions. You can then move, scale, rotate, and crop it in the player, just like video.",
+                    "Upper tracks are layered above lower tracks. To select a smaller object layered over a larger one, click it in the player."
+                ],
+                null),
+
+            new("Adding Clips to the Timeline",
+                "Video goes on video tracks; audio goes on audio tracks.",
+                [
+                    "Drag a tile from the Media tab onto a track. A preview of the clip appears under the pointer.",
+                    "A red preview means the clip cannot be placed there: the track type is wrong, or the track is occupied or locked.",
+                    "Alternatively, right-click a tile and select “Add to Timeline.” The clip is added to the end of the first available track.",
+                    "Hold Alt to disable snapping to nearby clips and the playhead."
+                ],
+                "add-to-timeline.png"),
+
+            new("Creating Tracks",
+                "Create additional tracks by dragging.",
+                [
+                    "Drag a tile or clip to the top or bottom edge of a track, or into the gap between tracks. An insertion line appears.",
+                    "Video creates a video track above audio tracks; audio creates an audio track. A red line means a track of that type cannot be created there.",
+                    "Video creates a video track below text tracks and above audio tracks; audio creates an audio track, and text creates a text track at the top. A red line means a track of that type cannot be created there.",
+                    "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header."
+                ],
+                "new-track.png"),
+
+            new("Moving and Trimming Clips",
+                "Move and shorten clips with the mouse.",
+                [
+                    "Drag a clip to move it along its track or between tracks of the same type.",
+                    "Point to either edge of a clip (↔ appears) and drag to trim it. A clip cannot be longer than its source file.",
+                    "If a clip is very narrow, its trim handles are hidden. Zoom in on the timeline."
+                ],
+                "move-trim.png"),
+
+            new("Splitting and Deleting Clips",
+                "Split a clip at the desired position.",
+                [
+                    "Click the ruler to position the red playhead.",
+                    "Select a clip and choose ✂ on the timeline toolbar or press S. The right part becomes selected.",
+                    "Delete the selected clip with 🗑 or the Delete key."
+                ],
+                "split.png"),
+
+            new("Zooming and Scrolling",
+                "Zoom in on the timeline down to individual frames.",
+                [
+                    "Scroll over the tracks to zoom. The time under the pointer stays in place.",
+                    "Shift + scroll moves the timeline horizontally.",
+                    "Scroll over the track headers to move them vertically. The “−” and “+” buttons on the right side of the toolbar also change the zoom."
+                ],
+                "zoom.png"),
+
+            new("Effects",
+                "Apply effects to the selected clip.",
+                [
+                    "Select a clip, open the Effects tab, and select a card: Fade In, Fade Out, or Color Adjustment.",
+                    "The inspector opens to the right of the player. Use its sliders to set the duration (up to 4 s), brightness, contrast, and saturation.",
+                    "The button beside a slider resets it to its default value. Select ✕ next to an effect to remove it.",
+                    "Color Adjustment is available for video only, and each effect can be added to a clip once."
+                ],
+                "effects.png"),
+
+            new("Position, Scale, Rotation, Opacity, and Cropping",
+                "A video clip is an object in the frame that you can move, scale, rotate, crop, and make transparent.",
+                [
+                    "Click a video in the player to select it. The clip is selected on the timeline, and the inspector opens on the right. Click an empty area of the frame to clear the selection.",
+                    "Drag the object inside its frame to move it. Drag a corner handle to scale it; the opposite corner stays in place. Drag the handle above the top edge to rotate the object in 15° increments.",
+                    "The handles in the middle of each side crop the object. Drag a handle inward to crop that side or outward to restore the cropped area. The visible content stays in place.",
+                    "Hold Alt while dragging to disable snapping to the center, frame edges, 100% scale, and angle increments.",
+                    "Set exact values with the inspector sliders: Position X, Position Y, Scale, Rotation, Opacity, and the four crop controls. Reset restores the default values; Fill Frame scales the visible area to cover the frame.",
+                    "A smaller or transparent clip on an upper video track reveals lower tracks through empty areas, allowing picture-in-picture and overlays.",
+                    "These controls are available only for clips on video tracks. The frame is hidden during playback."
+                ],
+                null),
+
+            new("Volume and Tracks",
+                "Adjust audio for an individual clip or an entire track.",
+                [
+                    "Adjust a clip’s volume with the inspector slider (0–400%). The “100%” button restores the default.",
+                    "🔇 in a track header mutes its audio, including audio from video clips on that track.",
+                    "🔒 locks a track so its clips cannot be moved, trimmed, or changed."
                 ],
                 "volume.png"),
 
-            new("Перегляд",
-                "Плеєр показує те, що буде в підсумковому відео.",
+            new("Preview",
+                "The player shows how the finished video will look.",
                 [
-                    "Пробіл запускає й зупиняє відтворення. Клік по лінійці перемотує, а ← і → змінюють кадр.",
-                    "Кнопка звуку під плеєром вимикає звук лише для перегляду. На експорт вона не впливає.",
-                    "Перегляд спрощений: він менший за підсумкове відео, а при складних джерелах (4K) може йти ривками. Експорт від цього не залежить."
+                    "Press Space to start or stop playback. Click the ruler to seek, or use ← and → to change frames.",
+                    "The audio button below the player mutes preview audio only. It does not affect exports.",
+                    "Preview quality is reduced and playback may stutter with demanding sources (such as 4K). This does not affect exports."
                 ],
                 "player.png"),
 
-            new("Збереження й скасування",
-                "Зміни можна повернути в будь-який момент.",
+            new("Saving and Undoing Changes",
+                "You can undo changes at any time.",
                 [
-                    "Меню ≡ → «Зберегти» (Ctrl+S) чи «Зберегти як…» (Ctrl+Shift+S). Поки є незбережені зміни, угорі горить позначка «Не збережено».",
-                    "Ctrl+Z скасовує останню зміну, Ctrl+Shift+Z або Ctrl+Y повертає її. Перетягування повзунка рахується однією зміною.",
-                    "Якщо скасувати все до моменту збереження, позначка «Не збережено» зникає."
+                    "Select ≡ → Save (Ctrl+S) or Save As… (Ctrl+Shift+S). The “Unsaved” indicator appears at the top when there are unsaved changes.",
+                    "Ctrl+Z undoes the last change; Ctrl+Shift+Z or Ctrl+Y redoes it. Dragging a slider counts as one change.",
+                    "The “Unsaved” indicator disappears when you undo all changes made since the last save."
                 ],
                 "save-undo.png"),
 
-            new("Експорт",
-                "Готове відео створюється з усього таймлайна.",
+            new("Export",
+                "Create a finished video from the entire timeline.",
                 [
-                    "Натисніть «Експорт» угорі або Ctrl+E. Кнопка активна, коли на таймлайні є кліпи.",
-                    "Виберіть формат, роздільну здатність, частоту кадрів і якість, а кнопкою «Огляд…» місце збереження.",
-                    "Під час експорту видно прогрес і залишок часу. «Скасувати експорт» зупиняє його без залишків.",
-                    "Після завершення кнопка «Показати у папці» відкриває файл у провіднику."
+                    "Select Export at the top or press Ctrl+E. The button is enabled when the timeline contains clips.",
+                    "Choose the format, resolution, frame rate, and quality. Use Browse… to choose where to save the file.",
+                    "Export progress and the estimated remaining time are displayed. Cancel Export stops the process and removes the incomplete output.",
+                    "When the export finishes, Show in Folder opens the file in your file manager."
                 ],
                 "export.png"),
-            new("Налаштування",
-                "Вигляд і розташування FFmpeg налаштовуються в одному вікні.",
+            new("Settings",
+                "Configure the appearance and FFmpeg location in one window.",
                 [
-                    "Відкрийте налаштування кнопкою ⚙ угорі чи клавішами Ctrl+,. Зміни застосовуються одразу.",
-                    "Тема: темна, світла чи як у системі. Акцентний колір вибирається з готових або вводиться як #RRGGBB.",
-                    "Папка FFmpeg: якщо ffmpeg і ffprobe лежать в іншому місці, вкажіть її кнопкою «Огляд…». Застосунок перевірить, що вони запускаються.",
-                    "Папка експорту: тут вона пропонується першою, а якщо не задана, використовується папка проєкту."
+                    "Open Settings with the ⚙ button at the top or press Ctrl+,. Changes take effect immediately.",
+                    "Choose the Dark, Light, or System theme. Select a preset accent color or enter a custom value in #RRGGBB format.",
+                    "FFmpeg folder: if ffmpeg and ffprobe are in a different location, select it with Browse…. The application checks that both tools can start.",
+                    "Export folder: this location is suggested first. If it is not set, the project folder is used."
                 ],
                 null)
         ];
 
         public static IReadOnlyList<ShortcutGroup> ShortcutGroups { get; } =
         [
-            new("Проєкт",
+            new("Project",
             [
-                new("Ctrl + S", "Зберегти"),
-                new("Ctrl + Shift + S", "Зберегти як…"),
-                new("Ctrl + E", "Експорт відео"),
-                new("Ctrl + Z", "Скасувати"),
-                new("Ctrl + Shift + Z  або  Ctrl + Y", "Повторити"),
-                new("F1", "Відкрити довідку"),
-                new("Ctrl + ,", "Відкрити налаштування"),
+                new("Ctrl + S", "Save"),
+                new("Ctrl + Shift + S", "Save As…"),
+                new("Ctrl + E", "Export video"),
+                new("Ctrl + Z", "Undo"),
+                new("Ctrl + Shift + Z  or  Ctrl + Y", "Redo"),
+                new("F1", "Open Help"),
+                new("Ctrl + ,", "Open Settings"),
             ]),
 
-            new("Перегляд (працює, коли фокус у робочій області)",
+            new("Preview (when the workspace has focus)",
             [
-                new("Пробіл", "Відтворити / пауза"),
-                new("←  /  →", "Кадр назад / вперед"),
-                new("Home", "На початок"),
-                new("End", "В кінець")
+                new("Space", "Play / pause"),
+                new("←  /  →", "Previous / next frame"),
+                new("Home", "Go to start"),
+                new("End", "Go to end")
             ]),
 
-            new("Таймлайн",
+            new("Timeline",
             [
-                new("S", "Розрізати виділений кліп по курсору"),
-                new("Delete", "Видалити виділений кліп"),
-                new("Alt (під час перетягування)", "Вимкнути прилипання"),
-                new("Колесо над доріжками", "Змінити масштаб"),
-                new("Shift + колесо", "Прокрутити вздовж часу"),
-                new("Колесо над заголовками", "Прокрутити доріжки вертикально"),
-                new("Клік чи перетягування по лінійці", "Перемістити курсор (playhead)"),
-                new("Alt (перетягування рамки в плеєрі)", "Вимкнути прилипання")
+                new("S", "Split the selected clip at the playhead"),
+                new("Delete", "Delete the selected clip"),
+                new("Alt (while dragging)", "Disable snapping"),
+                new("Scroll over tracks", "Change zoom"),
+                new("Shift + scroll", "Scroll through time"),
+                new("Scroll over track headers", "Scroll tracks vertically"),
+                new("Click or drag on the ruler", "Move the playhead"),
+                new("Alt (dragging the player frame)", "Disable snapping")
             ]),
 
-            new("Медіа",
+            new("Media",
             [
-                new("Delete (виділена плитка)", "Видалити файл із проєкту"),
-                new("Перетягування плитки", "Додати на доріжку або створити нову доріжку")
+                new("Delete (selected tile)", "Remove the file from the project"),
+                new("Drag a tile", "Add it to a track or create a new track")
             ]),
 
-            new("Вікна",
+            new("Windows",
             [
-                new("Enter (поле назви проєкту)", "Створити проєкт"),
-                new("Esc", "Закрити довідку, діалог чи вікно експорту (поза рендером)")
+                new("Enter (project name field)", "Create a project"),
+                new("Esc", "Close Help, a dialog, or the export window (when not rendering)")
             ])
         ];
     }

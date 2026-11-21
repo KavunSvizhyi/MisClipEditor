@@ -32,7 +32,7 @@
                     LiveClip="{Binding LiveClip}"
                     IsVisible="{Binding ShowOverlay}" />
 
-            <TextBlock Text="Додайте відео на таймлайн, щоб побачити перегляд"
+            <TextBlock Text="Add video to the timeline to see the preview"
                        Classes="secondary"
                        TextWrapping="Wrap"
                        TextAlignment="Center"
@@ -70,19 +70,19 @@
 
                 <Button Classes="icon-button"
                         Command="{Binding GoToStartCommand}"
-                        ToolTip.Tip="На початок (Home)">
+                        ToolTip.Tip="Go to start (Home)">
                     <c:Icon Data="{DynamicResource Icon.SkipStart}" />
                 </Button>
 
                 <Button Classes="icon-button"
                         Command="{Binding StepBackCommand}"
-                        ToolTip.Tip="Кадр назад (←)">
+                        ToolTip.Tip="Previous frame (←)">
                     <c:Icon Data="{DynamicResource Icon.StepBack}" />
                 </Button>
 
                 <Button Classes="icon-button"
                         Command="{Binding TogglePlayCommand}"
-                        ToolTip.Tip="Відтворити / пауза (Пробіл)">
+                        ToolTip.Tip="Play / pause (Space)">
                     <Panel>
                         <c:Icon Data="{DynamicResource Icon.Play}"
                                 Size="{DynamicResource IconSizeL}"
@@ -95,13 +95,13 @@
 
                 <Button Classes="icon-button"
                         Command="{Binding StepForwardCommand}"
-                        ToolTip.Tip="Кадр вперед (→)">
+                        ToolTip.Tip="Next frame (→)">
                     <c:Icon Data="{DynamicResource Icon.StepForward}" />
                 </Button>
 
                 <Button Classes="icon-button"
                         Command="{Binding GoToEndCommand}"
-                        ToolTip.Tip="В кінець (End)">
+                        ToolTip.Tip="Go to end (End)">
                     <c:Icon Data="{DynamicResource Icon.SkipEnd}" />
                 </Button>
 
@@ -112,7 +112,7 @@
                     Classes="icon-button icon-toggle"
                     Classes.active="{Binding IsSoundMuted}"
                     Command="{Binding ToggleSoundCommand}"
-                    ToolTip.Tip="Вимкнути звук перегляду (на експорт не впливає)">
+                    ToolTip.Tip="Mute preview audio (does not affect export)">
                 <c:Icon Data="{DynamicResource Icon.Mute}" />
             </Button>
         </Grid>

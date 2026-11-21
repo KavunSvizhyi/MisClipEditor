@@ -50,7 +50,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося прочитати налаштування: {e.Message}");
+                Trace.WriteLine($"Could not read settings: {e.Message}");
                 return new AppSettings();
             }
         }
@@ -67,7 +67,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося зберегти налаштування: {e.Message}");
+                Trace.WriteLine($"Could not save settings: {e.Message}");
             }
         }
     }

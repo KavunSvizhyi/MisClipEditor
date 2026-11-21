@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Media;
+using MisClipEditor.Domain.Projects;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
@@ -17,19 +18,32 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         public string FileName => asset.FileName;
         public string FilePath => asset.FilePath;
         public bool IsVideo => asset.Kind == MediaKind.Video;
+        public bool IsImage => asset.Kind == MediaKind.Image;
 
-        public string Duration => TimeFormat.Short(asset.Duration);
+        public TrackKind TargetTrack => asset.Kind == MediaKind.Audio ? TrackKind.Audio : TrackKind.Video;
+
+        public string Duration => IsImage ? "Image" : TimeFormat.Short(asset.Duration);
         public TimeSpan Length => asset.Duration;
-        public string Details => IsVideo ? $"{asset.Width}×{asset.Height}" : "Аудіо";
+        public string Details => asset.Kind switch
+        {
+            MediaKind.Video => $"{asset.Width}×{asset.Height}",
+            MediaKind.Image => $"Image · {asset.Width}×{asset.Height}",
+            _ => "Audio"
+        };
 
-        public string PlaceholderIconKey => IsVideo ? "Icon.Video" : "Icon.Audio";
+        public string PlaceholderIconKey => asset.Kind switch
+        {
+            MediaKind.Video => "Icon.Video",
+            MediaKind.Image => "Icon.Image",
+            _ => "Icon.Audio"
+        };
 
         [ObservableProperty]
         private IImage? _thumbnail;
 
         public async Task LoadThumbnailAsync()
         {
-            if (!IsVideo) return;
+            if (asset.Kind == MediaKind.Audio) return;
             Thumbnail = await thumbnails.GetAsync(asset);
         }
 

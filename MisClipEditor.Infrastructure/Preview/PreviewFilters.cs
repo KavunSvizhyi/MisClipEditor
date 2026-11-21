@@ -19,10 +19,10 @@ namespace MisClipEditor.Infrastructure.Preview
             for (var i = 0; i < clips.Count; i++)
             {
                 var clip = clips[i];
-                var offset = segmentStart - clip.TimelineStart;
+                var offset = segmentStart - clip.TimelineStart;   
 
                 chains.Add(
-                    $"[{i}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, size.Width, size.Height, fps, offset, TimeSpan.Zero)}[v{i}]");
+                    $"[{i}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, size.Width, size.Height, fps, offset, TimeSpan.Zero, clip.IsStill)}[v{i}]");
                 chains.Add($"[{current}][v{i}]{ClipVideoFilters.Overlay(clip.Transform)}[m{i}]");
                 current = $"m{i}";
             }
@@ -30,9 +30,8 @@ namespace MisClipEditor.Infrastructure.Preview
             chains.Add($"[{current}]format=yuv420p[vout]");
             return string.Join(";", chains);
         }
-
         public static string Layer(PreviewClip clip, TimeSpan offset, PreviewSize size) =>
-            $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, ClipTransform.Identity, size.Width, size.Height, null, offset, TimeSpan.Zero)}," +
+            $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, ClipTransform.Identity, size.Width, size.Height, null, offset, TimeSpan.Zero, clip.IsStill)}," +
             $"format=rgba,pad={size.Width}:{size.Height}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=bgra[vout]";
     }
 }

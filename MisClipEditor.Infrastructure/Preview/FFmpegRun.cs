@@ -41,8 +41,8 @@ namespace MisClipEditor.Infrastructure.Preview
             {
                 process.Dispose();
                 throw new FileNotFoundException(
-                    "Не вдалося запустити ffmpeg. Покладіть ffmpeg.exe у папку ffmpeg поруч із застосунком " +
-                    "або додайте його в PATH.", e);
+                    "Could not start ffmpeg. Place ffmpeg.exe in the ffmpeg folder next to the application " +
+                    "or add it to PATH.", e);
             }
 
             process.BeginErrorReadLine(); 
@@ -70,7 +70,7 @@ namespace MisClipEditor.Infrastructure.Preview
             lock (_errors) text = _errors.ToString().Trim();
 
             if (text.Length == 0)
-                return $"FFmpeg завершився з кодом {ExitCode}.";
+                return $"FFmpeg exited with code {ExitCode}.";
 
             return text.Length > MaxErrorLength ? "…" + text[^MaxErrorLength..] : text;
         }

@@ -30,7 +30,13 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public Guid Id { get; }
         public TrackKind Kind { get; }
-        public string KindText => Kind == TrackKind.Video ? "Video" : "Audio";
+        public bool IsText => Kind == TrackKind.Text;
+        public string KindText => Kind switch
+        {
+            TrackKind.Video => "Video",
+            TrackKind.Text => "Text",
+            _ => "Audio"
+        };
 
         [ObservableProperty]
         private string _name = string.Empty;
@@ -67,17 +73,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             foreach (var clip in track.Clips)
             {
+                var source = ClipSource.Describe(clip, project);
+
                 var existing = Clips.FirstOrDefault(c => c.Id == clip.Id);
                 if (existing is not null)
                 {
-                    existing.Refresh(clip);
+                    existing.Refresh(clip, source);
                     continue;
                 }
 
-                var asset = project.GetAsset(clip.AssetId);
-                Clips.Add(new ClipViewModel(
-                    clip, Id, Kind, asset.FileName, asset.Duration, asset.HasAudio, asset.Width, asset.Height,
-                    pixelsPerSecond, _selectClip));
+                Clips.Add(new ClipViewModel(clip, Id, Kind, source, pixelsPerSecond, _selectClip));
             }
         }
 

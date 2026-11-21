@@ -14,9 +14,10 @@
                        Margin="0,0,8,0" />
             <Button Grid.Column="2"
                     Classes="icon-button"
+                    IsVisible="{Binding ShowReset}"
                     Command="{Binding ResetCommand}"
                     IsEnabled="{Binding IsEditable}"
-                    ToolTip.Tip="Скинути значення">
+                    ToolTip.Tip="Reset value">
                 <TextBlock Text="{Binding DefaultText}"
                            FontSize="{DynamicResource FontSizeCaption}" />
             </Button>

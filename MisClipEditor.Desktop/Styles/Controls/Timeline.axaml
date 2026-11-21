@@ -23,6 +23,10 @@
         <Setter Property="Background" Value="{DynamicResource TrackBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Height" Value="{DynamicResource TrackHeight}" />
+    </Style>
+    <Style Selector="Border.track-lane.text">
+        <Setter Property="Height" Value="{DynamicResource TextTrackHeight}" />
     </Style>
     <Style Selector="Border.track-lane.locked">
         <Setter Property="Opacity" Value="0.6" />
@@ -33,6 +37,12 @@
         <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
         <Setter Property="BorderThickness" Value="0,0,1,1" />
         <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
+        <Setter Property="Height" Value="{DynamicResource TrackHeight}" />
+    </Style>
+
+    <Style Selector="Border.track-header.text">
+        <Setter Property="Height" Value="{DynamicResource TextTrackHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingXS}" />
     </Style>
 
     <!-- Позиція кліпа на доріжці -->
@@ -48,6 +58,11 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Height" Value="{DynamicResource ClipHeight}" />
+    </Style>
+    <Style Selector="Border.clip.text">
+        <Setter Property="Height" Value="{DynamicResource TextClipHeight}" />
+        <Setter Property="Background" Value="{DynamicResource ClipTextBrush}" />
     </Style>
     <Style Selector="Border.clip.video">
         <Setter Property="Background" Value="{DynamicResource ClipVideoBrush}" />

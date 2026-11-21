@@ -1,12 +1,13 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Objects;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace MisClipEditor.Domain.Projects
 {
-    public enum TrackKind { Video, Audio }
+    public enum TrackKind { Video, Audio, Text }
 
     public sealed class Track : Entity
     {
@@ -25,6 +26,12 @@ namespace MisClipEditor.Domain.Projects
 
         public IReadOnlyList<Clip> Clips => _clips;
         public TimeSpan Duration => _clips.Count == 0 ? TimeSpan.Zero : _clips.Max(c => c.TimelineEnd);
+
+        public void SetClipContent(Guid clipId, ObjectContent content)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).SetContent(content);
+        }
 
         public void AddClip(Clip clip)
         {
@@ -81,8 +88,8 @@ namespace MisClipEditor.Domain.Projects
         {
             EnsureUnlocked();
 
-            if (Kind != TrackKind.Video)
-                throw new DomainException("Положення й масштаб застосовуються лише до кліпів на відеодоріжках.");
+            if (Kind == TrackKind.Audio)
+                throw new DomainException("Position and scale can only be applied to clips on video and text tracks.");
 
             GetClip(clipId).SetTransform(transform);
         }
@@ -131,8 +138,8 @@ namespace MisClipEditor.Domain.Projects
         {
             EnsureUnlocked();
 
-            if (Kind == TrackKind.Audio && effect is ColorAdjustEffect)
-                throw new DomainException("Корекція кольору застосовується лише до відео.");
+            if (Kind != TrackKind.Video && effect is ColorAdjustEffect)
+                throw new DomainException("Color adjustment can only be applied to clips on video tracks.");
 
             GetClip(clipId).ApplyEffect(effect);
         }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels;
@@ -32,6 +33,9 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<ISettingsWindowService, SettingsWindowService>();
 
+            // Providers
+            services.AddSingleton<IObjectImageProvider, ObjectImageProvider>();
+
             // ViewModel
             services.AddSingleton<MainWindowViewModel>();
             services.AddSingleton<HeaderViewModel>();
@@ -46,6 +50,7 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<PlayerViewModel>();
             services.AddSingleton<TimelineViewModel>();
             services.AddSingleton<ClipTransformViewModel>();
+            services.AddSingleton<ObjectInspectorViewModel>();
 
             //UI-елементи
             services.AddSingleton<IThumbnailCache, ThumbnailCache>();

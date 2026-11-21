@@ -30,8 +30,8 @@ namespace MisClipEditor.Desktop.ViewModels.Start
             var local = time.LocalDateTime;
             var today = DateTime.Today;
 
-            return local.Date == today ? $"Сьогодні, {local:HH:mm}"
-                : local.Date == today.AddDays(-1) ? $"Вчора, {local:HH:mm}"
+            return local.Date == today ? $"Today, {local:HH:mm}"
+                : local.Date == today.AddDays(-1) ? $"Yesterday, {local:HH:mm}"
                 : local.ToString("dd.MM.yyyy");
         }
     }

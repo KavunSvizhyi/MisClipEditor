@@ -65,11 +65,11 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 case ColorAdjustEffect:
                     return
                     [
-                        Percent("Яскравість", EffectLimits.MinBrightness, EffectLimits.MaxBrightness,
+                        Percent("Brightness", EffectLimits.MinBrightness, EffectLimits.MaxBrightness,
                         0, signed: true, c => c.Brightness, (c, v) => c with { Brightness = v }),
-                    Percent("Контраст", EffectLimits.MinContrast, EffectLimits.MaxContrast,
+                    Percent("Contrast", EffectLimits.MinContrast, EffectLimits.MaxContrast,
                         1, signed: false, c => c.Contrast, (c, v) => c with { Contrast = v }),
-                    Percent("Насиченість", EffectLimits.MinSaturation, EffectLimits.MaxSaturation,
+                    Percent("Saturation", EffectLimits.MinSaturation, EffectLimits.MaxSaturation,
                         1, signed: false, c => c.Saturation, (c, v) => c with { Saturation = v })
                     ];
 
@@ -80,7 +80,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         private EffectParameterViewModel Fade(Func<TimeSpan, ClipEffect> create, Func<ClipEffect, TimeSpan> duration) =>
             Parameter(
-                "Тривалість", 0.1, EffectLimits.MaxFade.TotalSeconds, 0.1, 1, Seconds,
+                "Duration", 0.1, EffectLimits.MaxFade.TotalSeconds, 0.1, 1, Seconds,
                 read: e => Math.Round(duration(e).TotalSeconds, 2),
                 write: (_, value) => create(TimeSpan.FromSeconds(Math.Round(value, 2))));
 
@@ -111,7 +111,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             return parameter;
         }
 
-        private static string Seconds(double value) => $"{value:0.0} с";
+        private static string Seconds(double value) => $"{value:0.0} s";
         private static string PlainPercent(double value) => $"{value:0}%";
         private static string SignedPercent(double value) => $"{value:+0;-0;0}%";
     }

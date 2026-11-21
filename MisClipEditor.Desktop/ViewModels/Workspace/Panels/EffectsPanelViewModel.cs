@@ -14,7 +14,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private readonly IDialogService _dialogs;
 
         public EffectsPanelViewModel(TimelineViewModel timeline, ClipService clips, IDialogService dialogs)
-            : base(SidePanelKind.Effects, "Ефекти")
+            : base(SidePanelKind.Effects, "Effects")
         {
             _timeline = timeline;
             _clips = clips;
@@ -38,20 +38,20 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private IReadOnlyList<EffectTileViewModel> BuildItems() =>
         [
             new EffectTileViewModel(
-            "Поява",
-            "Плавна поява кліпа: зображення й звук. Тривалість (до 4 с) налаштовується в інспекторі.",
+            "Fade In",
+            "Gradually fades in the clip's video and audio. Set the duration (up to 4 s) in the inspector.",
             typeof(FadeInEffect), new FadeInEffect(TimeSpan.FromSeconds(1)),
             videoOnly: false, AddAsync, CanAdd, IsApplied),
 
         new EffectTileViewModel(
-            "Зникнення",
-            "Плавне зникнення кліпа: зображення й звук. Тривалість (до 4 с) налаштовується в інспекторі.",
+            "Fade Out",
+            "Gradually fades out the clip's video and audio. Set the duration (up to 4 s) in the inspector.",
             typeof(FadeOutEffect), new FadeOutEffect(TimeSpan.FromSeconds(1)),
             videoOnly: false, AddAsync, CanAdd, IsApplied),
 
         new EffectTileViewModel(
-            "Корекція кольору",
-            "Яскравість, контраст і насиченість. Лише для відео. Значення налаштовуються в інспекторі.",
+            "Color Adjustment",
+            "Adjust brightness, contrast, and saturation. Video only. Configure the values in the inspector.",
             typeof(ColorAdjustEffect), new ColorAdjustEffect(),
             videoOnly: true, AddAsync, CanAdd, IsApplied)
         ];
@@ -75,7 +75,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Не вдалося додати ефект", e.Message);
+                await _dialogs.ShowErrorAsync("Could not add effect", e.Message);
             }
         }
 
@@ -84,10 +84,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             var clip = _timeline.SelectedClip;
 
             Status = clip is null
-                ? "Виберіть кліп на таймлайні, щоб додати ефект."
+                ? "Select a clip on the timeline to add an effect."
                 : _timeline.CanEdit(clip)
-                    ? $"Ефект додасться до: {clip.Name}"
-                    : $"Доріжка кліпа «{clip.Name}» заблокована.";
+                    ? $"The effect will be added to: {clip.Name}"
+                    : $"The track containing “{clip.Name}” is locked.";
 
             foreach (var tile in Items)
                 tile.Refresh();

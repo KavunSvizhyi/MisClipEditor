@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
@@ -7,6 +6,8 @@ using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Projects;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
@@ -68,7 +69,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         public double ContentWidth =>
             Math.Max(Duration.TotalSeconds + TrailingSeconds, MinContentSeconds) * PixelsPerSecond;
 
-        public string ZoomText => $"{PixelsPerSecond:0} px/с";
+        public string ZoomText => $"{PixelsPerSecond:0} px/s";
 
         private bool CanZoomIn() => PixelsPerSecond < MaxPixelsPerSecond;
         private bool CanZoomOut() => PixelsPerSecond > MinPixelsPerSecond;
@@ -107,7 +108,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             if (SelectedClip is not { } clip) return;
 
             Clip? right = null;
-            var ok = await TryAsync("Не вдалося розрізати кліп",
+            var ok = await TryAsync("Could not split clip",
                 () => right = _clips.Split(clip.TrackId, clip.Id, Playhead));
 
             if (ok && right is not null)
@@ -119,28 +120,54 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [RelayCommand(CanExecute = nameof(CanDelete))]
         private Task DeleteAsync() =>
             SelectedClip is { } clip
-                ? TryAsync("Не вдалося видалити кліп", () => _clips.Remove(clip.TrackId, clip.Id))
+                ? TryAsync("Could not delete clip", () => _clips.Remove(clip.TrackId, clip.Id))
                 : Task.CompletedTask;
         public bool CanEdit(ClipViewModel clip) =>
             Tracks.FirstOrDefault(t => t.Id == clip.TrackId) is { IsLocked: false };
 
         public ClipPreview PreviewMove(ClipViewModel clip, TimeSpan proposedStart, TrackSlot slot, bool snap)
         {
-            var own = Tracks.First(t => t.Id == clip.TrackId);
+            var ownIndex = IndexOfTrack(clip.TrackId);
+            if (ownIndex < 0)
+            {
+                Trace.WriteLine($"[Drag] PreviewMove: clip track {clip.TrackId} not found among {Tracks.Count} tracks");
+                return new ClipPreview(-1, proposedStart, clip.Duration, false);
+            }
+
+            var own = Tracks[ownIndex];
 
             var start = Later(proposedStart, TimeSpan.Zero);
             if (snap) start = SnapMove(start, clip.Duration, clip.Id);
 
             if (slot.IsNewTrack)
-                return new ClipPreview(-1, start, clip.Duration, IsGapAllowed(own.Kind, slot.Gap), slot.Gap);
+                return new ClipPreview(-1, start, clip.Duration, IsGapAllowed(own.Kind, slot.Gap), slot.Gap, own.Kind);
 
-            var target = Tracks.ElementAtOrDefault(slot.TrackIndex);
-            if (target is null || target.Kind != own.Kind || (target.Id != own.Id && target.IsLocked))
+            var targetIndex = slot.TrackIndex;
+            var target = targetIndex >= 0 && targetIndex < Tracks.Count ? Tracks[targetIndex] : own;
+
+            if (target.Kind != own.Kind || (target.Id != own.Id && target.IsLocked))
+            {
                 target = own;
+                targetIndex = ownIndex;
+            }
 
-            return new ClipPreview(
-                Tracks.IndexOf(target), start, clip.Duration,
-                IsFree(target, start, clip.Duration, clip.Id));
+            var free = IsFree(target, start, clip.Duration, clip.Id);
+
+            Trace.WriteLine(
+                $"[Drag] PreviewMove: source={ownIndex}, slot={slot.TrackIndex}/{slot.Gap}, " +
+                $"target={targetIndex}, start={start.TotalSeconds:0.00}s, free={free}");
+
+            return new ClipPreview(targetIndex, start, clip.Duration, free);
+        }
+
+        private int IndexOfTrack(Guid id)
+        {
+            for (var i = 0; i < Tracks.Count; i++)
+            {
+                if (Tracks[i].Id == id) return i;
+            }
+
+            return -1;
         }
 
         public ClipPreview PreviewTrimStart(ClipViewModel clip, TimeSpan proposedStart, bool snap)
@@ -153,7 +180,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 .DefaultIfEmpty(TimeSpan.Zero)
                 .Max();
 
-            var min = Later(previousEnd, Later(TimeSpan.Zero, clip.Start - clip.SourceIn));
+            var min = clip.IsStill
+                ? previousEnd
+                : Later(previousEnd, Later(TimeSpan.Zero, clip.Start - clip.SourceIn));
             var max = Later(min, clip.End - MinClipDuration);
 
             var start = snap ? SnapMove(proposedStart, TimeSpan.Zero, clip.Id) : proposedStart;
@@ -182,32 +211,34 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return new ClipPreview(Tracks.IndexOf(track), clip.Start, end - clip.Start, true);
         }
 
+        private static int Rank(TrackKind kind) => kind switch
+        {
+            TrackKind.Text => 0,
+            TrackKind.Video => 1,
+            _ => 2
+        };
+
         private bool IsGapAllowed(TrackKind kind, int gap)
         {
-            // Межа між відео й аудіо: відеодоріжки лежать над нею, аудіодоріжки під нею
-            var boundary = 0;
-            for (var i = 0; i < Tracks.Count; i++)
-                if (Tracks[i].Kind == TrackKind.Video) boundary = i + 1;
-
-            return kind == TrackKind.Video
-                ? gap >= 0 && gap <= boundary
-                : gap >= boundary && gap <= Tracks.Count;
+            var min = Tracks.Count(t => Rank(t.Kind) < Rank(kind));
+            var max = min + Tracks.Count(t => t.Kind == kind);
+            return gap >= min && gap <= max;
         }
 
         private async Task RemoveTrackAsync(TrackViewModel track)
         {
-            const string title = "Не вдалося видалити доріжку";
+            const string title = "Could not delete track";
 
             if (track.IsLocked)
             {
-                await _dialogs.ShowErrorAsync(title, "Доріжка заблокована. Спершу розблокуйте її.");
+                await _dialogs.ShowErrorAsync(title, "The track is locked. Unlock it first.");
                 return;
             }
 
             if (track.Clips.Count > 0)
             {
                 await _dialogs.ShowErrorAsync(title,
-                    "На доріжці є кліпи. Видаліть їх або перенесіть на іншу доріжку.");
+                    "The track contains clips. Delete them or move them to another track.");
                 return;
             }
 
@@ -219,10 +250,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             var start = Later(proposedStart, TimeSpan.Zero);
             if (snap) start = SnapMove(start, asset.Length, null);
 
-            var kind = asset.IsVideo ? TrackKind.Video : TrackKind.Audio;
+            var kind = asset.TargetTrack;
 
             if (slot.IsNewTrack)
-                return new ClipPreview(-1, start, asset.Length, IsGapAllowed(kind, slot.Gap), slot.Gap);
+                return new ClipPreview(-1, start, asset.Length, IsGapAllowed(kind, slot.Gap), slot.Gap, kind);
 
             var target = Tracks.ElementAtOrDefault(slot.TrackIndex);
             if (target is null)
@@ -241,7 +272,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             if (preview.IsNewTrack)
             {
-                await TryAsync("Не вдалося перемістити кліп", () =>
+                await TryAsync("Could not move clip", () =>
                     _clips.MoveToNewTrack(clip.TrackId, clip.Id, preview.NewTrackGap, preview.Start));
                 return;
             }
@@ -249,7 +280,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             if (Tracks.ElementAtOrDefault(preview.TrackIndex) is not { } target) return;
             if (target.Id == clip.TrackId && preview.Start == clip.Start) return;
 
-            await TryAsync("Не вдалося перемістити кліп", () =>
+            await TryAsync("Could not move clip", () =>
             {
                 if (target.Id == clip.TrackId)
                     _clips.Move(clip.TrackId, clip.Id, preview.Start);
@@ -262,9 +293,11 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             if (preview.Start == clip.Start) return Task.CompletedTask;
 
-            var sourceIn = clip.SourceIn + (preview.Start - clip.Start);
-            return TryAsync("Не вдалося обрізати кліп", () =>
-                _clips.Trim(clip.TrackId, clip.Id, preview.Start, sourceIn, clip.SourceOut));
+            var sourceIn = clip.IsStill ? TimeSpan.Zero : clip.SourceIn + (preview.Start - clip.Start);
+            var sourceOut = clip.IsStill ? clip.End - preview.Start : clip.SourceOut;
+
+            return TryAsync("Could not trim clip", () =>
+                _clips.Trim(clip.TrackId, clip.Id, preview.Start, sourceIn, sourceOut));
         }
 
         public Task CommitTrimEndAsync(ClipViewModel clip, ClipPreview preview)
@@ -272,7 +305,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             if (preview.Duration == clip.Duration) return Task.CompletedTask;
 
             var sourceOut = clip.SourceIn + preview.Duration;
-            return TryAsync("Не вдалося обрізати кліп", () =>
+            return TryAsync("Could not trim clip", () =>
                 _clips.Trim(clip.TrackId, clip.Id, clip.SourceIn, sourceOut));
         }
 
@@ -285,14 +318,14 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             if (preview.IsNewTrack)
             {
-                ok = await TryAsync("Не вдалося додати кліп", () =>
+                ok = await TryAsync("Could not add clip", () =>
                     added = _clips.AddOnNewTrack(asset.Id, preview.NewTrackGap, preview.Start));
             }
             else
             {
                 if (Tracks.ElementAtOrDefault(preview.TrackIndex) is not { } target) return;
 
-                ok = await TryAsync("Не вдалося додати кліп", () =>
+                ok = await TryAsync("Could not add clip", () =>
                     added = _clips.Add(target.Id, asset.Id, preview.Start));
             }
 
@@ -313,6 +346,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return true;
         }
 
+        public void SelectClipById(Guid id) => SelectedClip = FindClip(id);
+
         private async Task<bool> TryAsync(string title, Action action)
         {
             try
@@ -325,7 +360,15 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 await _dialogs.ShowErrorAsync(title, e.Message);
                 return false;
             }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                await _dialogs.ShowErrorAsync(title, $"Unexpected error: {e.Message}");
+                return false;
+            }
         }
+
+        public Task ReportErrorAsync(string title, Exception e) =>
+            _dialogs.ShowErrorAsync(title, $"{e.GetType().Name}: {e.Message}");
 
         private ClipViewModel? FindClip(Guid id) =>
             Tracks.SelectMany(t => t.Clips).FirstOrDefault(c => c.Id == id);

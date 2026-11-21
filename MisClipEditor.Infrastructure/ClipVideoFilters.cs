@@ -8,7 +8,7 @@ namespace MisClipEditor.Infrastructure
     {
         public static string Chain(
             IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration, ClipTransform transform,
-            int width, int height, double? fps, TimeSpan offset, TimeSpan placeAt)
+            int width, int height, double? fps, TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false)
         {
             var f = new List<string> { "setpts=PTS-STARTPTS" };
 
@@ -33,7 +33,7 @@ namespace MisClipEditor.Infrastructure
             }
 
             f.Add("setsar=1");
-            f.Add("format=yuv420p");
+            f.Add(hasAlpha ? "format=yuva420p" : "format=yuv420p");
 
             foreach (var c in effects.OfType<ColorAdjustEffect>())
                 f.Add($"eq=brightness={Num(c.Brightness)}:contrast={Num(c.Contrast)}:saturation={Num(c.Saturation)}");

@@ -38,13 +38,13 @@ namespace MisClipEditor.Desktop.Services
             {
                 recents.Remove(path);  
                 await dialogs.ShowErrorAsync(
-                    "Не вдалося відкрити проєкт",
-                    $"Файл не знайдено:{Environment.NewLine}{path}");
+                    "Could not open project",
+                    $"File not found:{Environment.NewLine}{path}");
                 return false;
             }
             catch (Exception e)
             {
-                await dialogs.ShowErrorAsync("Не вдалося відкрити проєкт", e.Message);
+                await dialogs.ShowErrorAsync("Could not open project", e.Message);
                 return false;
             }
 
@@ -85,7 +85,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                await dialogs.ShowErrorAsync("Не вдалося зберегти проєкт", e.Message);
+                await dialogs.ShowErrorAsync("Could not save project", e.Message);
                 return false;
             }
         }
@@ -102,21 +102,21 @@ namespace MisClipEditor.Desktop.Services
             var nl = Environment.NewLine;
             var list = string.Join(nl, missing.Take(MaxListedMissingFiles));
             if (missing.Count > MaxListedMissingFiles)
-                list += $"{nl}…і ще {missing.Count - MaxListedMissingFiles}";
+                list += $"{nl}…and {missing.Count - MaxListedMissingFiles} more";
 
             await dialogs.ShowMessageAsync(
-                "Не знайдено медіафайли",
-                $"Проєкт відкрито, але ці файли відсутні на диску (їх могли перенести чи видалити):{nl}{nl}" +
+                "Media files not found",
+                $"The project was opened, but these files are missing from disk (they may have been moved or deleted):{nl}{nl}" +
                 $"{list}{nl}{nl}" +
-                "Для відсутніх файлів не буде мініатюр, а експорт проєкту завершиться помилкою, " +
-                "доки файли не повернуться на місце.");
+                "Missing files will not have thumbnails, and project export will fail " +
+                "until the files are restored.");
         }
 
         private string SuggestedName()
         {
             var invalid = Path.GetInvalidFileNameChars();
             var name = new string(session.Require().Name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim();
-            return name.Length == 0 ? "Проєкт" : name;
+            return name.Length == 0 ? "Project" : name;
         }
     }
 }

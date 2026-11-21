@@ -27,7 +27,8 @@ namespace MisClipEditor.Infrastructure.Preview
 
                 foreach (var clip in track.Clips)
                 {
-                    if (clip.TimelineEnd <= from) continue; 
+                    if (clip.TimelineEnd <= from) continue;
+                    if (clip.IsObject) continue;
 
                     var asset = project.GetAsset(clip.AssetId);
                     if (!asset.HasAudio) continue;

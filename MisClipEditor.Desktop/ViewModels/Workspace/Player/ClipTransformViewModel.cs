@@ -83,7 +83,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         [ObservableProperty]
         private double _cropBottom;
 
-        private ClipTransform? Current => _timeline.SelectedClip is { IsVideo: true } clip ? clip.Transform : null;
+        private ClipTransform? Current => _timeline.SelectedClip is { IsVisual: true } clip ? clip.Transform : null;
 
         public void Apply(
             double x, double y, double scale, double rotation,
@@ -160,7 +160,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         [RelayCommand]
         private void FillFrame()
         {
-            if (_timeline.SelectedClip is not { IsVideo: true } clip || _session.Current is not { } project) return;
+            if (_timeline.SelectedClip is not { IsVisual: true } clip || _session.Current is not { } project) return;
 
             var settings = project.Settings;
             var cover = TransformGeometry.CoverScale(
@@ -169,16 +169,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             Commit(clip.Transform with { X = 0, Y = 0, Scale = cover, Rotation = 0 });
         }
 
-        public void PickAt(double fx, double fy)
+        private ClipViewModel? HitTest(double fx, double fy)
         {
-            if (_session.Current is not { } project) return;
+            if (_session.Current is not { } project) return null;
 
             var settings = project.Settings;
             var playhead = _timeline.Playhead;
 
             foreach (var track in _timeline.Tracks)
             {
-                if (track.Kind != TrackKind.Video) continue;
+                if (track.Kind == TrackKind.Audio) continue;
 
                 foreach (var clip in track.Clips)
                 {
@@ -188,22 +188,23 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                     var (width, height) = TransformGeometry.VisibleSize(
                         clip.SourceWidth, clip.SourceHeight, settings.Width, settings.Height, t);
 
-                    if (!TransformGeometry.Contains(
+                    if (TransformGeometry.Contains(
                             fx, fy, t.X, t.Y, width, height, t.Rotation, settings.Width, settings.Height))
-                        continue;
-
-                    _timeline.SelectClip(clip);
-                    return;
+                        return clip;
                 }
             }
 
-            _timeline.SelectClip(null);
+            return null;
         }
 
-        /// <summary>Змінює обрізку й зсуває центр так, щоб видимий зміст не рухався.</summary>
+        public void PickAt(double fx, double fy) => _timeline.SelectClip(HitTest(fx, fy));
+
+        public bool IsCoveredByOtherObject(double fx, double fy) =>
+            HitTest(fx, fy) is { } top && top.Id != _timeline.SelectedClip?.Id;
+
         private void CommitCrop(ClipTransform from, ClipTransform to)
         {
-            if (_timeline.SelectedClip is not { IsVideo: true } clip || _session.Current is not { } project) return;
+            if (_timeline.SelectedClip is not { IsVisual: true } clip || _session.Current is not { } project) return;
 
             var settings = project.Settings;
             var (fullWidth, fullHeight) = TransformGeometry.BoxSize(
@@ -217,7 +218,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         /// <summary>Єдине місце, де перетворення змінюється: значення обмежуються межами Domain й округлюються.</summary>
         private void Commit(ClipTransform value)
         {
-            if (_timeline.SelectedClip is not { IsVideo: true } clip) return;
+            if (_timeline.SelectedClip is not { IsVisual: true } clip) return;
 
             var left = Math.Round(Math.Clamp(value.CropLeft, 0, TransformLimits.MaxCrop), 3);
             var top = Math.Round(Math.Clamp(value.CropTop, 0, TransformLimits.MaxCrop), 3);
@@ -244,7 +245,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             }
             catch (DomainException e)
             {
-                _ = _dialogs.ShowErrorAsync("Не вдалося змінити об'єкт", e.Message);
+                _ = _dialogs.ShowErrorAsync("Could not change object", e.Message);
                 Refresh();
             }
         }
@@ -254,7 +255,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             var clip = _timeline.SelectedClip;
             var project = _session.Current;
 
-            if (clip is not { IsVideo: true } || project is null)
+            if (clip is not { IsVisual: true } || project is null)
             {
                 IsAvailable = false;
                 IsVisible = false;

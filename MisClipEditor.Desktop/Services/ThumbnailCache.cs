@@ -21,7 +21,7 @@ namespace MisClipEditor.Desktop.Services
 
         public async Task<IImage?> GetAsync(MediaAsset asset)
         {
-            if (asset.Kind != MediaKind.Video) return null;
+            if (asset.Kind == MediaKind.Audio) return null;
 
             var task = _cache.GetOrAdd(asset.FilePath, _ => CreateAsync(asset));
             var image = await task;
@@ -37,7 +37,9 @@ namespace MisClipEditor.Desktop.Services
             await _gate.WaitAsync();
             try
             {
-                var at = TimeSpan.FromSeconds(Math.Min(1, asset.Duration.TotalSeconds / 2));
+                var at = asset.Kind == MediaKind.Image
+                    ? TimeSpan.Zero
+                    : TimeSpan.FromSeconds(Math.Min(1, asset.Duration.TotalSeconds / 2));
                 var png = await generator.GenerateAsync(asset.FilePath, at, ThumbnailWidth);
 
                 using var stream = new MemoryStream(png);
@@ -45,7 +47,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося створити мініатюру для {asset.FilePath}: {e.Message}");
+                Trace.WriteLine($"Could not create thumbnail for {asset.FilePath}: {e.Message}");
                 return null;
             }
             finally

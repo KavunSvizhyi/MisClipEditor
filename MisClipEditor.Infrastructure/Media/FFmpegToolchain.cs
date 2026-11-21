@@ -18,7 +18,7 @@ namespace MisClipEditor.Infrastructure.Media
         public async Task<FFmpegCheckResult> CheckAsync(string? folder, CancellationToken ct = default)
         {
             if (!string.IsNullOrWhiteSpace(folder) && !Directory.Exists(folder))
-                return new FFmpegCheckResult(false, "Папку не знайдено.");
+                return new FFmpegCheckResult(false, "Folder not found.");
 
             var versions = new List<string>();
 
@@ -27,14 +27,14 @@ namespace MisClipEditor.Infrastructure.Media
                 var exe = FFmpegLocation.Executable(tool, folder);
 
                 if (!string.IsNullOrWhiteSpace(folder) && !File.Exists(exe))
-                    return new FFmpegCheckResult(false, $"У папці немає {Path.GetFileName(exe)}.");
+                    return new FFmpegCheckResult(false, $"{Path.GetFileName(exe)} was not found in the folder.");
 
                 var version = await ReadVersionAsync(exe, ct);
                 if (version is null)
                 {
                     return new FFmpegCheckResult(false, string.IsNullOrWhiteSpace(folder)
-                        ? $"{tool} не знайдено в системному PATH або він не запускається."
-                        : $"{tool} не запускається.");
+                        ? $"{tool} was not found in the system PATH or could not be started."
+                        : $"{tool} could not be started.");
                 }
 
                 versions.Add($"{tool} {version}");
@@ -66,7 +66,7 @@ namespace MisClipEditor.Infrastructure.Media
 
                 var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 var index = Array.IndexOf(parts, "version");
-                return index >= 0 && index + 1 < parts.Length ? parts[index + 1] : "(версію не визначено)";
+                return index >= 0 && index + 1 < parts.Length ? parts[index + 1] : "(version unknown)";
             }
             catch (Win32Exception)
             {

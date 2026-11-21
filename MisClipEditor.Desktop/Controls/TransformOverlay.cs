@@ -117,7 +117,7 @@ namespace MisClipEditor.Desktop.Controls
         public event Action<double, double, double, double, double, double, double, double>? TransformRequested;
 
         public event Action<double, double>? PickRequested;
-
+        public Func<double, double, bool>? CoverTest { get; set; }
         public event Action? InteractionStarted;
         public event Action? InteractionEnded;
 
@@ -367,7 +367,7 @@ namespace MisClipEditor.Desktop.Controls
 
             var point = e.GetPosition(this);
 
-            if (TryBeginDrag(e, point))
+            if (TryBeginDrag(e, point, includeBody: false))
             {
                 e.Handled = true;
                 return;
@@ -378,13 +378,14 @@ namespace MisClipEditor.Desktop.Controls
 
             PickRequested?.Invoke((point.X - frame.X) / frame.Width, (point.Y - frame.Y) / frame.Height);
 
-            TryBeginDrag(e, point);
+            TryBeginDrag(e, point, includeBody: true);
             e.Handled = true;
         }
 
-        private bool TryBeginDrag(PointerPressedEventArgs e, Point point)
+        private bool TryBeginDrag(PointerPressedEventArgs e, Point point, bool includeBody)
         {
             if (!BoxVisible || !IsEditable) return false;
+            if (!includeBody && IsCovered(point)) return false;
 
             var frame = FrameRect();
             if (frame.Width <= 0) return false;
@@ -402,6 +403,10 @@ namespace MisClipEditor.Desktop.Controls
             else if ((handle = HitHandle(box, local)) >= 0)
             {
                 mode = handle < CornerCount ? Mode.Scale : Mode.Crop;
+            }
+            else if (includeBody && box.Contains(point))
+            {
+                mode = Mode.Move;
             }
             else if (box.Contains(point))
             {
@@ -594,7 +599,7 @@ namespace MisClipEditor.Desktop.Controls
             StandardCursorType? type = null;
             var frame = FrameRect();
 
-            if (BoxVisible && IsEditable && frame.Width > 0)
+            if (BoxVisible && IsEditable && frame.Width > 0 && !IsCovered(point))
             {
                 var box = CurrentBox(frame);
                 var local = box.ToLocal(point);
@@ -647,6 +652,15 @@ namespace MisClipEditor.Desktop.Controls
             }
 
             return (best, guide);
+        }
+
+        private bool IsCovered(Point point)
+        {
+            var frame = FrameRect();
+            return CoverTest is { } test
+                   && frame.Width > 0
+                   && frame.Contains(point)
+                   && test((point.X - frame.X) / frame.Width, (point.Y - frame.Y) / frame.Height);
         }
     }
 }

@@ -31,7 +31,7 @@
                                                TextWrapping="Wrap" />
                                 </StackPanel>
                                 <TextBlock Grid.Column="1"
-                                           Text="Додано"
+                                           Text="Added"
                                            Classes="secondary"
                                            FontSize="{DynamicResource FontSizeCaption}"
                                            Margin="8,0,0,0"

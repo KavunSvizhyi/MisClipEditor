@@ -78,7 +78,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося прочитати список недавніх проєктів: {e.Message}");
+                Trace.WriteLine($"Could not read recent projects: {e.Message}");
                 return [];
             }
         }
@@ -95,7 +95,7 @@ namespace MisClipEditor.Desktop.Services
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося зберегти список недавніх проєктів: {e.Message}");
+                Trace.WriteLine($"Could not save recent projects: {e.Message}");
             }
         }
     }

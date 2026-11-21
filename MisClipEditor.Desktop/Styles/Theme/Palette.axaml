@@ -41,6 +41,8 @@
             <Color x:Key="ColorGhostInvalid">#55E5484D</Color>
             <Color x:Key="ColorGripHover">#40FFFFFF</Color>
 
+            <Color x:Key="ColorClipText">#8E5BD9</Color>
+
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -73,6 +75,8 @@
             <Color x:Key="ColorGhost">#552F6FE4</Color>
             <Color x:Key="ColorGhostInvalid">#55D93036</Color>
             <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+
+            <Color x:Key="ColorClipText">#7B4BC4</Color> 
 
         </ResourceDictionary>
 

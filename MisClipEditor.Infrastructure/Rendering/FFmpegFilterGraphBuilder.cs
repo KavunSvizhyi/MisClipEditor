@@ -1,11 +1,12 @@
-﻿using MisClipEditor.Application.Rendering;
+﻿using MisClipEditor.Application.Abstractions;
+using MisClipEditor.Application.Rendering;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
 using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure.Rendering
 {
-    public sealed class FFmpegFilterGraphBuilder
+    public sealed class FFmpegFilterGraphBuilder(IObjectImageProvider objects)
     {
         private const int AudioSampleRate = 48000;
 
@@ -17,7 +18,7 @@ namespace MisClipEditor.Infrastructure.Rendering
 
             var total = project.Timeline.Duration;
             if (total <= TimeSpan.Zero)
-                throw new InvalidOperationException("Timeline is empty.");
+                throw new InvalidOperationException("The timeline is empty; there is nothing to render.");
 
             var inputs = new List<FFmpegInput>();
             var chains = new List<string>();
@@ -31,22 +32,26 @@ namespace MisClipEditor.Infrastructure.Rendering
             {
                 foreach (var clip in track.Clips)
                 {
-                    var asset = project.GetAsset(clip.AssetId);
+                    var asset = clip.IsObject ? null : project.GetAsset(clip.AssetId);
+                    var still = clip.IsObject || asset!.IsStill;
+                    var path = clip.IsObject ? objects.GetImagePath(clip.Content!) : asset!.FilePath;
 
                     var index = inputs.Count;
-                    inputs.Add(new FFmpegInput(asset.FilePath, clip.SourceIn, clip.Duration));
+                    inputs.Add(still
+                        ? new FFmpegInput(path, TimeSpan.Zero, clip.Duration, Loop: true)
+                        : new FFmpegInput(path, clip.SourceIn, clip.Duration));
 
-                    if (track.Kind == TrackKind.Video)
+                    if (track.Kind != TrackKind.Audio)
                     {
                         chains.Add(
-                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart)}[v{index}]");
+                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart, still)}[v{index}]");
 
                         var next = $"vmix{layer++}";
                         chains.Add($"[{current}][v{index}]{ClipVideoFilters.Overlay(clip.Transform)}[{next}]");
                         current = next;
                     }
 
-                    if (!track.IsMuted && asset.HasAudio)
+                    if (!track.IsMuted && asset is { HasAudio: true })
                     {
                         chains.Add($"[{index}:a]{AudioChain(clip)}[a{index}]");
                         audioLabels.Add($"a{index}");

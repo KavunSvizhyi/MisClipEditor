@@ -3,7 +3,7 @@
         xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Settings"
         x:Class="MisClipEditor.Desktop.Views.Settings.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
-        Title="Налаштування"
+        Title="Settings"
         Width="{DynamicResource SettingsDialogWidth}"
         SizeToContent="Height"
         CanResize="False"
@@ -13,7 +13,7 @@
 
     <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
 
-        <TextBlock Text="Налаштування"
+        <TextBlock Text="Settings"
                    FontSize="{DynamicResource FontSizeTitle}"
                    FontWeight="SemiBold" />
 
@@ -21,17 +21,17 @@
         <Border Classes="card">
             <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                <TextBlock Text="Вигляд" FontWeight="SemiBold" />
+                <TextBlock Text="Appearance" FontWeight="SemiBold" />
 
                 <StackPanel Spacing="{DynamicResource SpaceXS}">
-                    <TextBlock Text="Тема" Classes="secondary" />
+                    <TextBlock Text="Theme" Classes="secondary" />
                     <ComboBox HorizontalAlignment="Stretch"
                               ItemsSource="{Binding Themes}"
                               SelectedItem="{Binding SelectedTheme}" />
                 </StackPanel>
 
                 <StackPanel Spacing="{DynamicResource SpaceXS}">
-                    <TextBlock Text="Акцентний колір" Classes="secondary" />
+                    <TextBlock Text="Accent color" Classes="secondary" />
 
                     <ItemsControl ItemsSource="{Binding Accents}">
                         <ItemsControl.ItemsPanel>
@@ -53,18 +53,18 @@
                     </ItemsControl>
 
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
-                        <TextBlock Text="Свій колір" VerticalAlignment="Center" />
+                        <TextBlock Text="Custom color" VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding AccentText, Mode=TwoWay}"
                                  PlaceholderText="#RRGGBB"
                                  MaxLength="7" />
                     </Grid>
 
-                    <TextBlock Text="Введіть колір у форматі #RRGGBB, наприклад #8B5CF6."
+                    <TextBlock Text="Enter a color in #RRGGBB format, for example #8B5CF6."
                                Classes="danger"
                                FontSize="{DynamicResource FontSizeCaption}"
                                IsVisible="{Binding HasAccentError}" />
-                    <TextBlock Text="Дуже світлі кольори погано поєднуються з білим текстом на кнопках."
+                    <TextBlock Text="Very light colors may reduce the contrast of white button text."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
@@ -78,7 +78,7 @@
             <StackPanel Spacing="{DynamicResource SpaceM}">
 
                 <TextBlock Text="FFmpeg" FontWeight="SemiBold" />
-                <TextBlock Text="Папка з ffmpeg і ffprobe. Без власної папки використовується та, що лежить поруч із застосунком, або системний PATH."
+                <TextBlock Text="Folder containing ffmpeg and ffprobe. If not set, the application uses the bundled folder or the system PATH."
                            Classes="secondary"
                            FontSize="{DynamicResource FontSizeCaption}"
                            TextWrapping="Wrap" />
@@ -88,10 +88,10 @@
                              Text="{Binding FfmpegFolderText, Mode=OneWay}"
                              ToolTip.Tip="{Binding FfmpegFolderText}" />
                     <Button Grid.Column="1"
-                            Content="Огляд…"
+                            Content="Browse…"
                             Command="{Binding BrowseFfmpegCommand}" />
                     <Button Grid.Column="2"
-                            Content="Скинути"
+                            Content="Reset"
                             Command="{Binding ResetFfmpegCommand}"
                             IsEnabled="{Binding HasCustomFfmpeg}" />
                 </Grid>
@@ -103,7 +103,7 @@
                                TextWrapping="Wrap"
                                VerticalAlignment="Center" />
                     <Button Grid.Column="1"
-                            Content="Перевірити"
+                            Content="Check"
                             Command="{Binding CheckFfmpegCommand}" />
                 </Grid>
 
@@ -114,8 +114,8 @@
         <Border Classes="card">
             <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                <TextBlock Text="Експорт" FontWeight="SemiBold" />
-                <TextBlock Text="Папка, яку вікно експорту пропонує першою."
+                <TextBlock Text="Export" FontWeight="SemiBold" />
+                <TextBlock Text="The folder suggested by the export window by default."
                            Classes="secondary"
                            FontSize="{DynamicResource FontSizeCaption}" />
 
@@ -124,10 +124,10 @@
                              Text="{Binding ExportFolderText, Mode=OneWay}"
                              ToolTip.Tip="{Binding ExportFolderText}" />
                     <Button Grid.Column="1"
-                            Content="Огляд…"
+                            Content="Browse…"
                             Command="{Binding BrowseExportFolderCommand}" />
                     <Button Grid.Column="2"
-                            Content="Скинути"
+                            Content="Reset"
                             Command="{Binding ClearExportFolderCommand}"
                             IsEnabled="{Binding HasExportFolder}" />
                 </Grid>
@@ -136,7 +136,7 @@
         </Border>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Закрити"
+            <Button Content="Close"
                     Classes="primary"
                     IsDefault="True"
                     Click="OnCloseClick" />

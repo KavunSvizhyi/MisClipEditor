@@ -76,4 +76,7 @@
     <SolidColorBrush x:Key="TransformHandleBrush" Color="{DynamicResource ColorWhite}" />
     <SolidColorBrush x:Key="TransformGuideBrush"  Color="{DynamicResource ColorWarning}" />
 
+    <!-- Текст -->
+    <SolidColorBrush x:Key="ClipTextBrush" Color="{DynamicResource ColorClipText}" />
+
 </ResourceDictionary>

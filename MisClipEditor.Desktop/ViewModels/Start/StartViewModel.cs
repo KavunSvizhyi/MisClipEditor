@@ -10,15 +10,15 @@ namespace MisClipEditor.Desktop.ViewModels.Start
 {
     public sealed partial class StartViewModel : ViewModelBase
     {
-        private const string DefaultName = "Новий проєкт";
+        private const string DefaultName = "New Project";
 
         private static readonly ResolutionOption[] AllResolutions =
         [
             new("Full HD (1920×1080)", 1920, 1080),
         new("HD (1280×720)", 1280, 720),
         new("4K (3840×2160)", 3840, 2160),
-        new("Вертикальне 9:16 (1080×1920)", 1080, 1920),
-        new("Квадрат 1:1 (1080×1080)", 1080, 1080)
+        new("Portrait 9:16 (1080×1920)", 1080, 1920),
+        new("Square 1:1 (1080×1080)", 1080, 1080)
         ];
 
         private static readonly FrameRateOption[] AllFrameRates = [new(24), new(25), new(30), new(50), new(60)];

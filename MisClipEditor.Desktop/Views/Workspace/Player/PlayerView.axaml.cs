@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using Avalonia.VisualTree;
 using MisClipEditor.Desktop.ViewModels.Workspace.Player;
 
 namespace MisClipEditor.Desktop.Views.Workspace.Player
@@ -34,6 +36,14 @@ namespace MisClipEditor.Desktop.Views.Workspace.Player
                 if (DataContext is PlayerViewModel player)
                     player.EndLive();
             };
+
+            TransformBox.CoverTest = (fx, fy) =>
+                DataContext is PlayerViewModel player && player.Transform.IsCoveredByOtherObject(fx, fy);
+
+            TransformBox.AddHandler(
+                PointerPressedEvent,
+                (_, _) => this.FindAncestorOfType<WorkspaceView>()?.Focus(),
+                RoutingStrategies.Tunnel);
         }
     }
 }

@@ -3,7 +3,7 @@
         xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Help"
         x:Class="MisClipEditor.Desktop.Views.Help.HelpWindow"
         x:DataType="vm:HelpViewModel"
-        Title="Довідка"
+        Title="Help"
         Width="{DynamicResource HelpWindowWidth}"
         Height="{DynamicResource HelpWindowHeight}"
         MinWidth="720" MinHeight="480"
@@ -21,12 +21,12 @@
                 <Button Classes="help-tab"
                         Classes.active="{Binding IsGuide}"
                         Command="{Binding ShowGuideCommand}">
-                    <TextBlock Text="Посібник" />
+                    <TextBlock Text="Guide" />
                 </Button>
                 <Button Classes="help-tab"
                         Classes.active="{Binding IsShortcuts}"
                         Command="{Binding ShowShortcutsCommand}">
-                    <TextBlock Text="Гарячі клавіші" />
+                    <TextBlock Text="Keyboard Shortcuts" />
                 </Button>
             </StackPanel>
         </Border>

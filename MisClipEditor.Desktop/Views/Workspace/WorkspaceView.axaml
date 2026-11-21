@@ -8,15 +8,8 @@
              xmlns:timeline="using:MisClipEditor.Desktop.Views.Workspace.Timeline"
              xmlns:inspector="using:MisClipEditor.Desktop.Views.Workspace.Inspector"
              x:Class="MisClipEditor.Desktop.Views.Workspace.WorkspaceView"
-             x:DataType="vm:WorkspaceViewModel">
-
-    <UserControl.KeyBindings>
-        <KeyBinding Gesture="Space" Command="{Binding Player.TogglePlayCommand}" />
-        <KeyBinding Gesture="Left" Command="{Binding Player.StepBackCommand}" />
-        <KeyBinding Gesture="Right" Command="{Binding Player.StepForwardCommand}" />
-        <KeyBinding Gesture="Home" Command="{Binding Player.GoToStartCommand}" />
-        <KeyBinding Gesture="End" Command="{Binding Player.GoToEndCommand}" />
-    </UserControl.KeyBindings>
+             x:DataType="vm:WorkspaceViewModel"
+             Focusable="True">
 
     <Grid x:Name="WorkspaceGrid" ColumnDefinitions="Auto,320,Auto,*">
 
@@ -34,6 +27,9 @@
                     </DataTemplate>
                     <DataTemplate DataType="vmpanels:EffectsPanelViewModel">
                         <panels:EffectsPanelView />
+                    </DataTemplate>
+                    <DataTemplate DataType="vmpanels:ObjectsPanelViewModel">
+                        <panels:ObjectsPanelView />
                     </DataTemplate>
                     <DataTemplate DataType="vmpanels:SidePanelViewModel">
                         <panels:PanelPlaceholderView />

@@ -200,7 +200,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                     }
                     catch (Exception e)
                     {
-                        Message = $"Не вдалося показати кадр: {e.Message}";
+                        Message = $"Could not display frame: {e.Message}";
                     }
                 }
             }
@@ -237,7 +237,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося підготувати шари перегляду: {e.Message}");
+                Trace.WriteLine($"Could not prepare preview layers: {e.Message}");
             }
         }
 
@@ -290,7 +290,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             catch (Exception e) when (e is not OperationCanceledException)
             {
                 if (!cts.IsCancellationRequested)
-                    Message = $"Не вдалося відтворити: {e.Message}";
+                    Message = $"Could not play: {e.Message}";
             }
             finally
             {
@@ -326,7 +326,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             catch (Exception e)
             {
                 if (!ct.IsCancellationRequested)
-                    Message = $"Не вдалося відтворити звук: {e.Message}";
+                    Message = $"Could not play audio: {e.Message}";
             }
             finally
             {
@@ -366,7 +366,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             {
                 if (cts.IsCancellationRequested) return;
 
-                Message = $"Не вдалося відтворити: {e.Message}";
+                Message = $"Could not play: {e.Message}";
                 cts.Cancel();
             }
         }

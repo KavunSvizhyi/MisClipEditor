@@ -23,14 +23,14 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         [
             new(OutputFormat.Mp4, "MP4 (H.264)", "mp4"),
             new(OutputFormat.Mkv, "MKV (H.264)", "mkv"),
-            new(OutputFormat.WebM, "WebM (VP9, повільніше)", "webm")
+            new(OutputFormat.WebM, "WebM (VP9, slower)", "webm")
         ];
 
         private static readonly QualityOption[] AllQualities =
         [
-            new("Висока (CRF 18)", 18),
-            new("Стандартна (CRF 23)", 23),
-            new("Менший файл (CRF 28)", 28)
+            new("High (CRF 18)", 18),
+            new("Standard (CRF 23)", 23),
+            new("Smaller file (CRF 28)", 28)
         ];
 
         private readonly ProjectService _projects;
@@ -169,7 +169,7 @@ namespace MisClipEditor.Desktop.ViewModels.Export
 
             ResultText = string.Empty;
             ErrorDetails = string.Empty;
-            TimingText = "Підготовка…";
+            TimingText = "Preparing…";
             Percent = 0;
             State = ExportState.Rendering;
             _stopwatch.Restart();
@@ -183,19 +183,19 @@ namespace MisClipEditor.Desktop.ViewModels.Export
 
                 _lastOutputPath = path;
                 Percent = 100;
-                ResultText = $"Готово: {Path.GetFileName(path)}";
+                ResultText = $"Done: {Path.GetFileName(path)}";
                 State = ExportState.Succeeded;
 
                 OutputPath = UniquePath(path);
             }
             catch (OperationCanceledException)
             {
-                ResultText = "Експорт скасовано.";
+                ResultText = "Export canceled.";
                 State = ExportState.Cancelled;
             }
             catch (Exception e)
             {
-                ResultText = "Не вдалося виконати експорт.";
+                ResultText = "Export failed.";
                 ErrorDetails = Describe(e);
                 State = ExportState.Failed;
             }
@@ -226,8 +226,8 @@ namespace MisClipEditor.Desktop.ViewModels.Export
 
             var elapsed = _stopwatch.Elapsed;
             TimingText = p.Percent >= 2
-                ? $"Минуло {TimeFormat.Short(elapsed)} · залишилось ≈ {TimeFormat.Short(elapsed * ((100 - p.Percent) / p.Percent))}"
-                : $"Минуло {TimeFormat.Short(elapsed)}";
+                ? $"Elapsed {TimeFormat.Short(elapsed)} · remaining ≈ {TimeFormat.Short(elapsed * ((100 - p.Percent) / p.Percent))}"
+                : $"Elapsed {TimeFormat.Short(elapsed)}";
         }
 
         private static string Describe(Exception e)
@@ -238,7 +238,7 @@ namespace MisClipEditor.Desktop.ViewModels.Export
 
             return e is Win32Exception or FileNotFoundException
                 ? $"{message}{Environment.NewLine}{Environment.NewLine}" +
-                  "Перевірте, що ffmpeg.exe лежить у папці ffmpeg поруч із застосунком або доступний у PATH."
+                  "Make sure ffmpeg.exe is in the ffmpeg folder next to the application or available on PATH."
                 : message;
         }
 
@@ -247,7 +247,7 @@ namespace MisClipEditor.Desktop.ViewModels.Export
             static int Even(int value) => value & ~1;
 
             var asProject = new ResolutionOption(
-                $"Як у проєкті ({Even(settings.Width)}×{Even(settings.Height)})",
+                $"Project setting ({Even(settings.Width)}×{Even(settings.Height)})",
                 Even(settings.Width), Even(settings.Height));
 
             ResolutionOption[] presets =
@@ -281,7 +281,7 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         {
             var invalid = Path.GetInvalidFileNameChars();
             var cleaned = new string(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim();
-            return cleaned.Length == 0 ? "Відео" : cleaned;
+            return cleaned.Length == 0 ? "Video" : cleaned;
         }
 
         private static string UniquePath(string path)

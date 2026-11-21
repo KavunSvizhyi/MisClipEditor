@@ -39,12 +39,13 @@ namespace MisClipEditor.Desktop.Services
                 AllowMultiple = true,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Video and Audio")
+                    new FilePickerFileType("Video, Audio and Images")
                     {
                         Patterns =
                         [
                             "*.mp4", "*.mov", "*.mkv", "*.avi", "*.webm", "*.m4v", "*.wmv",
-                            "*.mp3", "*.wav", "*.aac", "*.flac", "*.ogg", "*.m4a"
+                            "*.mp3", "*.wav", "*.aac", "*.flac", "*.ogg", "*.m4a",
+                            "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp", "*.tif", "*.tiff"
                         ]
                     },
                     FilePickerFileTypes.All
@@ -68,7 +69,7 @@ namespace MisClipEditor.Desktop.Services
 
             var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Куди зберегти відео",
+                Title = "Save video as",
                 SuggestedFileName = suggestedFileName,
                 SuggestedStartLocation = start,
                 DefaultExtension = extension,
@@ -89,11 +90,11 @@ namespace MisClipEditor.Desktop.Services
 
             var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Відкрити проєкт",
+                Title = "Open project",
                 AllowMultiple = false,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Проєкт VideoEditor") { Patterns = ["*.vep"] }
+                    new FilePickerFileType("VideoEditor project") { Patterns = ["*.vep"] }
                 ]
             });
 

@@ -1,7 +1,9 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Objects;
 using System;
 using System.Collections.Generic;
+using System.Reflection.Metadata;
 using System.Text;
 
 namespace MisClipEditor.Domain.Projects
@@ -15,9 +17,14 @@ namespace MisClipEditor.Domain.Projects
             TimeSpan timelineStart, 
             TimeSpan sourceIn, 
             TimeSpan sourceOut, 
-            Guid? id = null) : base(id ?? Guid.NewGuid())
+            Guid? id = null, 
+            ObjectContent? content = null) : base(id ?? Guid.NewGuid())
         {
+
             ValidateRange(timelineStart, sourceIn, sourceOut);
+            if (content is not null) ObjectLimits.Validate(content);
+
+            Content = content;
             AssetId = assetId;
             TimelineStart = timelineStart;
             SourceIn = sourceIn;
@@ -39,6 +46,21 @@ namespace MisClipEditor.Domain.Projects
         public IReadOnlyList<ClipEffect> Effects => _effects;
 
         public ClipTransform Transform { get; private set; } = ClipTransform.Identity;
+
+        public ObjectContent? Content { get; private set; }
+        public bool IsObject => Content is not null;
+
+        public static Clip CreateObject(ObjectContent content, TimeSpan timelineStart, TimeSpan duration) =>
+            new(Guid.Empty, timelineStart, TimeSpan.Zero, duration, null, content);
+
+        public void SetContent(ObjectContent content)
+        {
+            if (Content is null || content.GetType() != Content.GetType())
+                throw new DomainException("Content can only be changed to an object of the same type.");
+
+            ObjectLimits.Validate(content);
+            Content = content;
+        }
 
         public void SetVolume(double volume)
         {
@@ -68,7 +90,7 @@ namespace MisClipEditor.Domain.Projects
                         && transform.CropTop + transform.CropBottom <= TransformLimits.MaxCrop + eps;
 
             if (!valid)
-                throw new DomainException("Некоректні положення, масштаб, поворот, непрозорість чи обрізка кліпа.");
+                throw new DomainException("The clip position, scale, rotation, opacity, or crop is invalid.");
 
             Transform = transform;
         }
@@ -97,7 +119,7 @@ namespace MisClipEditor.Domain.Projects
             if (offset <= TimeSpan.Zero || offset >= Duration)
                 throw new DomainException("Offset should be on the clip.");
 
-            var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut);
+            var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut, content: Content);
             right.SetVolume(Volume);
             right.Transform = Transform;
 
@@ -130,7 +152,7 @@ namespace MisClipEditor.Domain.Projects
             };
 
             if (invalid)
-                throw new DomainException("Некоректні параметри ефекту.");
+                throw new DomainException("The effect parameters are invalid.");
 
             var index = _effects.FindIndex(e => e.GetType() == effect.GetType());
             if (index >= 0)

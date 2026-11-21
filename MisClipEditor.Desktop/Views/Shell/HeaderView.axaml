@@ -18,7 +18,7 @@
             <Button Grid.Column="0"
                     Classes="header-logo"
                     Command="{Binding GoToStartCommand}"
-                    ToolTip.Tip="На початкову сторінку">
+                    ToolTip.Tip="Go to start page">
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
                     <c:Icon Data="{DynamicResource Icon.Logo}"
                             Stroke="{DynamicResource IconActiveBrush}" />
@@ -52,7 +52,7 @@
                                  Height="{DynamicResource UnsavedIndicatorSize}"
                                  Fill="{DynamicResource UnsavedIndicatorBrush}"
                                  VerticalAlignment="Center" />
-                        <TextBlock Text="Не збережено"
+                        <TextBlock Text="Unsaved"
                                    FontSize="{DynamicResource FontSizeCaption}"
                                    Foreground="{DynamicResource UnsavedIndicatorBrush}"
                                    VerticalAlignment="Center" />
@@ -73,7 +73,7 @@
                     <c:Icon Data="{DynamicResource Icon.Export}"
                             Stroke="{DynamicResource TextOnAccentBrush}"
                             Size="{DynamicResource IconSizeS}" />
-                    <TextBlock Text="Експорт" VerticalAlignment="Center" />
+                    <TextBlock Text="Export" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
 
@@ -81,29 +81,29 @@
             <Button Grid.Column="3"
                     Classes="header-button"
                     IsVisible="{Binding HasProject}"
-                    ToolTip.Tip="Меню">
+                    ToolTip.Tip="Menu">
                 <c:Icon Data="{DynamicResource Icon.Menu}" />
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedRight">
-                        <MenuItem Header="Скасувати"
+                        <MenuItem Header="Undo"
                                   InputGesture="Ctrl+Z"
                                   Command="{Binding UndoCommand}" />
-                        <MenuItem Header="Повторити"
+                        <MenuItem Header="Redo"
                                   InputGesture="Ctrl+Shift+Z"
                                   Command="{Binding RedoCommand}" />
                         <Separator />
-                        <MenuItem Header="Зберегти"
+                        <MenuItem Header="Save"
                                   InputGesture="Ctrl+S"
                                   Command="{Binding SaveCommand}" />
-                        <MenuItem Header="Зберегти як…"
+                        <MenuItem Header="Save As…"
                                   InputGesture="Ctrl+Shift+S"
                                   Command="{Binding SaveAsCommand}" />
                         <Separator />
-                        <MenuItem Header="Експортувати…"
+                        <MenuItem Header="Export…"
                                   InputGesture="Ctrl+E"
                                   Command="{Binding ExportCommand}" />
                         <Separator />
-                        <MenuItem Header="На початкову сторінку"
+                        <MenuItem Header="Go to Start Page"
                                   Command="{Binding GoToStartCommand}" />
                     </MenuFlyout>
                 </Button.Flyout>
@@ -113,14 +113,14 @@
             <Button Grid.Column="4"
                     Classes="header-button"
                     Command="{Binding OpenHelpCommand}"
-                    ToolTip.Tip="Довідка (F1)">
+                    ToolTip.Tip="Help (F1)">
                 <c:Icon Data="{DynamicResource Icon.Help}" />
             </Button>
 
             <Button Grid.Column="5"
                     Classes="header-button"
                     Command="{Binding OpenSettingsCommand}"
-                    ToolTip.Tip="Налаштування">
+                    ToolTip.Tip="Settings">
                 <c:Icon Data="{DynamicResource Icon.Settings}" />
             </Button>
 

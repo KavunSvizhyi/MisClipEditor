@@ -5,11 +5,11 @@
              x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.TrackHeaderView"
              x:DataType="vm:TrackViewModel">
 
-    <Border Classes="track-header" Height="{DynamicResource TrackHeight}">
+    <Border Classes="track-header" Classes.text="{Binding IsText}">
 
         <Border.ContextMenu>
             <ContextMenu>
-                <MenuItem Header="Видалити доріжку" Command="{Binding RemoveCommand}" />
+                <MenuItem Header="Delete Track" Command="{Binding RemoveCommand}" />
             </ContextMenu>
         </Border.ContextMenu>
 
@@ -19,7 +19,8 @@
                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding KindText}"
                            Classes="secondary"
-                           FontSize="{DynamicResource FontSizeCaption}" />
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           IsVisible="{Binding !IsText}" />
             </StackPanel>
 
             <Button Grid.Column="1"

@@ -1,5 +1,6 @@
 ﻿using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Media;
+using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
 using MisClipEditor.Infrastructure.Persistence.DTO;
 using System;
@@ -24,7 +25,8 @@ namespace MisClipEditor.Infrastructure.Persistence
             t.Clips.Select(c => new ClipDto(
                 c.Id, c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Volume,
                 c.Effects.Select(ToDto).ToList(),
-                TransformToDto(c.Transform))).ToList());
+                TransformToDto(c.Transform),
+                c.Content is { } content ? ContentToDto(content) : null)).ToList());
 
         private static EffectDto ToDto(ClipEffect e) => e switch
         {
@@ -32,7 +34,7 @@ namespace MisClipEditor.Infrastructure.Persistence
             FadeOutEffect f => new FadeOutDto(f.Duration),
             ColorAdjustEffect c => new ColorAdjustDto(c.Brightness, c.Contrast, c.Saturation),
             _ => throw new NotSupportedException(
-                $"Ефект {e.GetType().Name} не підтримується форматом файлу проєкту.")
+                $"Effect {e.GetType().Name} is not supported by the project file format.")
         };
 
         public static VideoProject ToDomain(ProjectFileDto dto)
@@ -54,7 +56,9 @@ namespace MisClipEditor.Infrastructure.Persistence
 
             foreach (var c in t.Clips)
             {
-                var clip = new Clip(c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Id);
+                var clip = new Clip(
+                    c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Id,
+                    c.Content is { } contentDto ? ContentFromDto(contentDto) : null);
                 clip.SetVolume(c.Volume);
 
                 if (c.Transform is { } transform)
@@ -76,7 +80,7 @@ namespace MisClipEditor.Infrastructure.Persistence
             FadeInDto f => new FadeInEffect(f.Duration),
             FadeOutDto f => new FadeOutEffect(f.Duration),
             ColorAdjustDto c => new ColorAdjustEffect(c.Brightness, c.Contrast, c.Saturation),
-            _ => throw new NotSupportedException($"Невідомий ефект {e.GetType().Name}.")
+            _ => throw new NotSupportedException($"Unknown effect {e.GetType().Name}.")
         };
 
         private static TransformDto? TransformToDto(ClipTransform t) =>
@@ -88,5 +92,23 @@ namespace MisClipEditor.Infrastructure.Persistence
 
         private static ClipTransform TransformFromDto(TransformDto d) =>
             new(d.X, d.Y, d.Scale, d.Rotation, d.Opacity, d.CropLeft, d.CropTop, d.CropRight, d.CropBottom);
+
+        private static ContentDto ContentToDto(ObjectContent c) => c switch
+        {
+            ShapeContent s => new ShapeContentDto(
+                s.Width, s.Height, s.Shape, s.FillColor, s.StrokeColor, s.StrokeWidth, s.CornerRadius),
+            TextContent t => new TextContentDto(
+                t.Width, t.Height, t.Text, t.FontFamily, t.FontSize, t.Bold, t.Italic, t.Align, t.Color),
+            _ => throw new NotSupportedException($"Object {c.GetType().Name} is not supported by the file format.")
+        };
+
+        private static ObjectContent ContentFromDto(ContentDto c) => c switch
+        {
+            ShapeContentDto s => new ShapeContent(
+                s.Width, s.Height, s.Shape, s.FillColor, s.StrokeColor, s.StrokeWidth, s.CornerRadius),
+            TextContentDto t => new TextContent(
+                t.Width, t.Height, t.Text, t.FontFamily, t.FontSize, t.Bold, t.Italic, t.Align, t.Color),
+            _ => throw new NotSupportedException($"Unknown object type {c.GetType().Name}.")
+        };
     }
 }

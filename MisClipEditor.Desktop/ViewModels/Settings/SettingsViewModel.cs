@@ -12,7 +12,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
     {
         private static readonly Regex HexPattern = new("^#?[0-9A-Fa-f]{6}$");
 
-        private const string DefaultExportText = "Папка проєкту (або «Відео»)";
+        private const string DefaultExportText = "Project folder (or Videos)";
 
         private readonly ISettingsService _settings;
         private readonly IFFmpegToolchain _toolchain;
@@ -30,21 +30,21 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 
             Themes =
             [
-                new ThemeOption(ThemeMode.Dark, "Темна"),
-            new ThemeOption(ThemeMode.Light, "Світла"),
-            new ThemeOption(ThemeMode.System, "Як у системі")
+                new ThemeOption(ThemeMode.Dark, "Dark"),
+            new ThemeOption(ThemeMode.Light, "Light"),
+            new ThemeOption(ThemeMode.System, "System")
             ];
             _selectedTheme = Themes.First(t => t.Mode == current.Theme);
 
             Accents =
             [
-                new AccentOption("Стандартний", null, Color.Parse("#4C8DFF")),
-                new AccentOption("Фіолетовий", "#8B5CF6", Color.Parse("#8B5CF6")),
-                new AccentOption("Бірюзовий", "#14B8A6", Color.Parse("#14B8A6")),
-                new AccentOption("Зелений", "#22C55E", Color.Parse("#22C55E")),
-                new AccentOption("Помаранчевий", "#F97316", Color.Parse("#F97316")),
-                new AccentOption("Рожевий", "#EC4899", Color.Parse("#EC4899")),
-                new AccentOption("Червоний", "#EF4444", Color.Parse("#EF4444"))
+                new AccentOption("Default", null, Color.Parse("#4C8DFF")),
+                new AccentOption("Purple", "#8B5CF6", Color.Parse("#8B5CF6")),
+                new AccentOption("Teal", "#14B8A6", Color.Parse("#14B8A6")),
+                new AccentOption("Green", "#22C55E", Color.Parse("#22C55E")),
+                new AccentOption("Orange", "#F97316", Color.Parse("#F97316")),
+                new AccentOption("Pink", "#EC4899", Color.Parse("#EC4899")),
+                new AccentOption("Red", "#EF4444", Color.Parse("#EF4444"))
             ];
             _accentText = current.AccentColor ?? string.Empty;
             MarkSelectedAccent(current.AccentColor);
@@ -128,7 +128,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         private string _ffmpegFolderText;
 
         [ObservableProperty]
-        private string _ffmpegStatus = "Перевірка…";
+        private string _ffmpegStatus = "Checking…";
 
         [ObservableProperty]
         private bool _isFfmpegOk;
@@ -142,7 +142,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         [RelayCommand]
         private async Task BrowseFfmpegAsync()
         {
-            var folder = await _files.PickFolderAsync("Папка з ffmpeg та ffprobe", _toolchain.Folder);
+            var folder = await _files.PickFolderAsync("Folder containing ffmpeg and ffprobe", _toolchain.Folder);
             if (folder is null) return;
 
             BeginFfmpegCheck();
@@ -150,7 +150,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 
             if (!result.Found)
             {
-                SetFfmpegStatus(false, $"Не застосовано: {result.Message}");
+                SetFfmpegStatus(false, $"Not applied: {result.Message}");
                 return;
             }
 
@@ -182,11 +182,11 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         }
 
         private string FfmpegFolderDisplay() =>
-            _toolchain.Folder ?? "Системний PATH";
+            _toolchain.Folder ?? "System PATH";
 
         private void BeginFfmpegCheck()
         {
-            FfmpegStatus = "Перевірка…";
+            FfmpegStatus = "Checking…";
             IsFfmpegOk = false;
             IsFfmpegFailed = false;
         }
@@ -208,7 +208,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         private async Task BrowseExportFolderAsync()
         {
             var folder = await _files.PickFolderAsync(
-                "Папка для експорту за замовчуванням", _settings.Current.ExportFolder);
+                "Default export folder", _settings.Current.ExportFolder);
             if (folder is null) return;
 
             _settings.Update(s => s with { ExportFolder = folder });

@@ -16,17 +16,28 @@ namespace MisClipEditor.Infrastructure.Media
             "mjpeg", "png", "bmp", "gif", "webp", "tiff", "jpeg2000"
         };
 
+        private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff"
+        };
+
         public async Task<MediaInfo> AnalyzeAsync(string filePath, CancellationToken ct = default)
         {
             if (!File.Exists(filePath))
-                throw new FileNotFoundException("Медіафайл не знайдено.", filePath);
+                throw new FileNotFoundException("Media file not found.", filePath);
 
             var analysis = await FFProbe.AnalyseAsync(filePath).WaitAsync(ct);
             var video = analysis.PrimaryVideoStream;
             var audio = analysis.PrimaryAudioStream;
 
             if (video is null && audio is null)
-                throw new InvalidDataException("Файл не містить відео- чи аудіодоріжок.");
+                throw new InvalidDataException("The file contains no video or audio streams.");
+
+            if (video is not null && audio is null && ImageExtensions.Contains(Path.GetExtension(filePath)))
+            {
+                return new MediaInfo(
+                    MediaKind.Image, MediaAsset.DefaultStillDuration, (int)video.Width!, (int)video.Height!, 0, HasAudio: false);
+            }
 
             var isVideo = video is not null && !IsCoverArt(filePath, video, audio);
 

@@ -2,10 +2,30 @@
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Media;
+using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
+using System.Reflection.Metadata;
+using System.Xml.Linq;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
+    public sealed record ClipSource(
+    string Name, TimeSpan Limit, bool HasAudio, bool IsStill, int Width, int Height)
+    {
+        public static ClipSource Describe(Clip clip, VideoProject project)
+        {
+            if (clip.Content is { } content)
+            {
+                return new ClipSource(
+                    ObjectFormat.Name(content), MediaAsset.MaxStillDuration, false, true, content.Width, content.Height);
+            }
+
+            var asset = project.GetAsset(clip.AssetId);
+            return new ClipSource(asset.FileName, asset.SourceLimit, asset.HasAudio, asset.IsStill, asset.Width, asset.Height);
+        }
+    }
+
     public sealed partial class ClipViewModel : ViewModelBase
     {
         private const double MinWidth = 2;
@@ -14,37 +34,60 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private readonly Action<ClipViewModel> _select;
 
         public ClipViewModel(
-            Clip clip, Guid trackId, TrackKind kind, 
-            string name, TimeSpan assetDuration, bool hasAudio,
-            int sourceWidth, int sourceHeight,
+            Clip clip, Guid trackId, TrackKind kind, ClipSource source,
             double pixelsPerSecond, Action<ClipViewModel> select)
         {
             Id = clip.Id;
             TrackId = trackId;
-            IsVideo = kind == TrackKind.Video;
-            Name = name;
-            AssetDuration = assetDuration;
-            HasAudio = hasAudio;
+            Kind = kind;
             _pixelsPerSecond = pixelsPerSecond;
             _select = select;
-            SourceWidth = sourceWidth;
-            SourceHeight = sourceHeight;
 
-            Refresh(clip);
+            Refresh(clip, source);
         }
 
         public Guid Id { get; }
         public Guid TrackId { get; }
-        public bool IsVideo { get; }
-        public bool IsAudio => !IsVideo;
-        public string Name { get; }
+        public TrackKind Kind { get; }
 
-        public TimeSpan AssetDuration { get; }
+        public bool IsVideo => Kind == TrackKind.Video;
+        public bool IsAudio => Kind == TrackKind.Audio;
+        public bool IsText => Kind == TrackKind.Text;
 
-        public bool HasAudio { get; }
+        public bool IsVisual => Kind != TrackKind.Audio;
 
-        public int SourceWidth { get; }
-        public int SourceHeight { get; }
+        public bool IsObject => Content is not null;
+
+        public string KindText => Content switch
+        {
+            TextContent => "Text",
+            ShapeContent => "Shape",
+            _ => IsStill ? "Image" : IsVideo ? "Video" : "Audio"
+        };
+
+        [ObservableProperty]
+        private string _name = string.Empty;
+
+        [ObservableProperty]
+        private TimeSpan _assetDuration;
+
+        [ObservableProperty]
+        private bool _hasAudio;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(KindText))]
+        private bool _isStill;
+
+        [ObservableProperty]
+        private int _sourceWidth;
+
+        [ObservableProperty]
+        private int _sourceHeight;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsObject))]
+        [NotifyPropertyChangedFor(nameof(KindText))]
+        private ObjectContent? _content;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Left))]
@@ -72,6 +115,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private IReadOnlyList<ClipEffect> _effects = [];
 
         [ObservableProperty]
+        private ClipTransform _transform = ClipTransform.Identity;
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Left))]
         [NotifyPropertyChangedFor(nameof(Width))]
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
@@ -83,9 +129,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [ObservableProperty]
         private bool _isDragging;
 
-        [ObservableProperty]
-        private ClipTransform _transform = ClipTransform.Identity;
-
         public TimeSpan End => Start + Duration;
         public double Left => Start.TotalSeconds * PixelsPerSecond;
         public double Width => Math.Max(Duration.TotalSeconds * PixelsPerSecond, MinWidth);
@@ -95,8 +138,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public string DurationText => TimeFormat.Short(Duration);
 
-        public void Refresh(Clip clip)
+        public void Refresh(Clip clip, ClipSource source)
         {
+            Name = source.Name;
+            AssetDuration = source.Limit;
+            HasAudio = source.HasAudio;
+            IsStill = source.IsStill;
+            SourceWidth = source.Width;
+            SourceHeight = source.Height;
+            Content = clip.Content;
+
             Start = clip.TimelineStart;
             Duration = clip.Duration;
             SourceIn = clip.SourceIn;

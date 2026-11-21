@@ -1,5 +1,6 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Media;
+using MisClipEditor.Domain.Objects;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -51,11 +52,8 @@ namespace MisClipEditor.Domain.Projects
             ?? throw new DomainException("The media file was not found in the project.");
 
         public Clip AddClip(
-            Guid trackId, 
-            Guid assetId, 
-            TimeSpan timelineStart,
-            TimeSpan? sourceIn = null, 
-            TimeSpan? sourceOut = null)
+            Guid trackId, Guid assetId, TimeSpan timelineStart,
+            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
         {
             var asset = GetAsset(assetId);
             var track = Timeline.GetTrack(trackId);
@@ -63,8 +61,8 @@ namespace MisClipEditor.Domain.Projects
 
             var tIn = sourceIn ?? TimeSpan.Zero;
             var tOut = sourceOut ?? asset.Duration;
-            if (tOut > asset.Duration)
-                throw new DomainException("Clip is longer than the media file.");
+            if (tOut > asset.SourceLimit)
+                throw new DomainException("The clip end exceeds the media file duration.");
 
             var clip = new Clip(assetId, timelineStart, tIn, tOut);
             track.AddClip(clip);
@@ -73,10 +71,15 @@ namespace MisClipEditor.Domain.Projects
 
         private static void EnsureAssetFitsTrack(Track track, MediaAsset asset)
         {
-            if (track.Kind == TrackKind.Video && asset.Kind != MediaKind.Video)
-                throw new DomainException("Only videos can be added to a videotrack.");
-            if (track.Kind == TrackKind.Audio && !asset.HasAudio)
-                throw new DomainException("The file does not have an audio.");
+            switch (track.Kind)
+            {
+                case TrackKind.Video when asset.Kind == MediaKind.Audio:
+                    throw new DomainException("Only videos and images can be added to a video track.");
+                case TrackKind.Audio when !asset.HasAudio:
+                    throw new DomainException("The file does not contain an audio track.");
+                case TrackKind.Text:
+                    throw new DomainException("Only text can be added to a text track.");
+            }
         }
 
         public void MoveClipToTrack(Guid sourceTrackId, Guid clipId, Guid targetTrackId, TimeSpan newStart)
@@ -91,7 +94,8 @@ namespace MisClipEditor.Domain.Projects
 
             var target = Timeline.GetTrack(targetTrackId);
             var clip = source.GetClip(clipId);
-            EnsureAssetFitsTrack(target, GetAsset(clip.AssetId));
+            if (clip.Content is { } content) EnsureObjectFitsTrack(target, content);
+            else EnsureAssetFitsTrack(target, GetAsset(clip.AssetId));
 
             var originalStart = clip.TimelineStart;
             source.Detach(clipId);
@@ -111,7 +115,7 @@ namespace MisClipEditor.Domain.Projects
             TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
         {
             var asset = GetAsset(assetId);
-            var kind = asset.Kind == MediaKind.Video ? TrackKind.Video : TrackKind.Audio;
+            var kind = TrackKindFor(asset);
 
             var track = Timeline.InsertTrack(kind, trackGap);
             try
@@ -142,27 +146,27 @@ namespace MisClipEditor.Domain.Projects
             }
         }
 
+        public void TrimClip(Guid trackId, Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            var track = Timeline.GetTrack(trackId);
+            EnsureWithinSource(track.GetClip(clipId), sourceOut);
+
+            track.TrimClip(clipId, sourceIn, sourceOut);
+        }
+
         public void TrimClip(
             Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
         {
             var track = Timeline.GetTrack(trackId);
-            var asset = GetAsset(track.GetClip(clipId).AssetId);
-
-            if (sourceOut > asset.Duration)
-                throw new DomainException("Clip duration is too large.");
+            EnsureWithinSource(track.GetClip(clipId), sourceOut);
 
             track.TrimClip(clipId, timelineStart, sourceIn, sourceOut);
         }
 
-        public void TrimClip(Guid trackId, Guid clipId, TimeSpan sourceIn, TimeSpan sourceOut)
+        private void EnsureWithinSource(Clip clip, TimeSpan sourceOut)
         {
-            var track = Timeline.GetTrack(trackId);
-            var asset = GetAsset(track.GetClip(clipId).AssetId);
-
-            if (sourceOut > asset.Duration)
-                throw new DomainException("Clip duration is too large.");
-
-            track.TrimClip(clipId, sourceIn, sourceOut);
+            if (sourceOut > SourceLimitOf(clip))
+                throw new DomainException("The clip end exceeds the media file duration.");
         }
 
         public void RemoveAsset(Guid assetId)
@@ -196,12 +200,62 @@ namespace MisClipEditor.Domain.Projects
             foreach (var track in tracks)
             {
                 foreach (var clip in track.Clips)
-                    project.GetAsset(clip.AssetId);
+                {
+                    if (!clip.IsObject)
+                        project.GetAsset(clip.AssetId);
+                }
 
                 project.Timeline.AttachTrack(track);
             }
 
             return project;
         }
+
+        public Clip AddObject(
+            Guid trackId, ObjectContent content, TimeSpan timelineStart, TimeSpan duration,
+            ClipTransform? transform = null)
+        {
+            var track = Timeline.GetTrack(trackId);
+            EnsureObjectFitsTrack(track, content);
+
+            var clip = Clip.CreateObject(content, timelineStart, duration);
+            if (transform is not null) clip.SetTransform(transform);
+
+            track.AddClip(clip);
+            return clip;
+        }
+
+        public Clip AddObjectOnNewTrack(
+            ObjectContent content, int trackGap, TimeSpan timelineStart, TimeSpan duration,
+            ClipTransform? transform = null)
+        {
+            var track = Timeline.InsertTrack(TrackKindFor(content), trackGap);
+            try
+            {
+                return AddObject(track.Id, content, timelineStart, duration, transform);
+            }
+            catch
+            {
+                Timeline.RemoveTrack(track.Id);
+                throw;
+            }
+        }
+
+        private static TrackKind TrackKindFor(MediaAsset asset) =>
+            asset.Kind == MediaKind.Audio ? TrackKind.Audio : TrackKind.Video;
+
+        private static TrackKind TrackKindFor(ObjectContent content) =>
+            content is TextContent ? TrackKind.Text : TrackKind.Video;
+
+        private static void EnsureObjectFitsTrack(Track track, ObjectContent content)
+        {
+            if (track.Kind != TrackKindFor(content))
+                throw new DomainException(content is TextContent
+                    ? "Text can only be added to a text track."
+                    : "Shapes can only be added to a video track.");
+        }
+
+        private TimeSpan SourceLimitOf(Clip clip) =>
+            clip.IsObject ? MediaAsset.MaxStillDuration : GetAsset(clip.AssetId).SourceLimit;
     }
 }

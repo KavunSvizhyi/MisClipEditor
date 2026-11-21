@@ -3,19 +3,21 @@
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.ClipView"
              x:DataType="vm:ClipViewModel"
-             Width="{Binding Width}"
-             Height="{DynamicResource ClipHeight}">
+             Width="{Binding Width}">
 
     <Border Classes="clip"
             Classes.video="{Binding IsVideo}"
             Classes.audio="{Binding IsAudio}"
+            Classes.text="{Binding IsText}"
             Classes.selected="{Binding IsSelected}"
             Classes.dragging="{Binding IsDragging}"
             ToolTip.Tip="{Binding Name}">
         <Grid>
             <StackPanel VerticalAlignment="Center" Margin="{DynamicResource PaddingClipText}">
                 <TextBlock Text="{Binding Name}" />
-                <TextBlock Classes="clip-duration" Text="{Binding DurationText}" />
+                <TextBlock Classes="clip-duration"
+                           Text="{Binding DurationText}"
+                           IsVisible="{Binding !IsText}" />
             </StackPanel>
 
             <TextBlock Classes="clip-duration"
@@ -26,7 +28,7 @@
                        IsHitTestVisible="False"
                        IsVisible="{Binding HasEffects}" />
 
-            <!-- Смужки обрізки -->
+            <!-- Смужки обрізки; клас trim-left/trim-right розпізнає TimelineView -->
             <Border Classes="trim-grip trim-left"
                     HorizontalAlignment="Left"
                     IsVisible="{Binding ShowGrips}" />

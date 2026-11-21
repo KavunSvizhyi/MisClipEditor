@@ -12,7 +12,7 @@
         <Grid DockPanel.Dock="Top"
               ColumnDefinitions="*,Auto"
               Margin="{DynamicResource PaddingL}">
-            <TextBlock Text="Інспектор"
+            <TextBlock Text="Inspector"
                        FontSize="{DynamicResource FontSizeTitle}"
                        FontWeight="SemiBold"
                        VerticalAlignment="Center" />
@@ -20,7 +20,7 @@
             <Button Grid.Column="1"
                     Classes="icon-button"
                     Command="{Binding CloseCommand}"
-                    ToolTip.Tip="Закрити інспектор">
+                    ToolTip.Tip="Close inspector">
                 <c:Icon Data="{DynamicResource Icon.Close}" Size="{DynamicResource IconSizeS}" />
             </Button>
         </Grid>
@@ -41,11 +41,13 @@
                                TextWrapping="Wrap" />
                 </StackPanel>
 
+                <local:ObjectEditorView DataContext="{Binding ObjectEditor}" />
+
                 <!-- Гучність -->
                 <StackPanel Spacing="{DynamicResource SpaceXS}"
                             IsVisible="{Binding ShowVolume}">
                     <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Гучність" VerticalAlignment="Center" />
+                        <TextBlock Text="Volume" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1"
                                    Text="{Binding VolumeText}"
                                    Classes="secondary"
@@ -55,7 +57,7 @@
                                 Classes="icon-button"
                                 Command="{Binding ResetVolumeCommand}"
                                 IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Скинути до 100%">
+                                ToolTip.Tip="Reset to 100%">
                             <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
                         </Button>
                     </Grid>
@@ -71,20 +73,20 @@
                 <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding ShowTransform}">
 
                     <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Положення й вигляд" VerticalAlignment="Center" />
+                        <TextBlock Text="Position and appearance" VerticalAlignment="Center" />
                         <Button Grid.Column="1"
                                 Classes="icon-button"
                                 Command="{Binding Transform.FillFrameCommand}"
                                 IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Збільшити кліп так, щоб він закрив весь кадр">
-                            <TextBlock Text="На весь кадр" FontSize="{DynamicResource FontSizeCaption}" />
+                                ToolTip.Tip="Scale the clip to fill the entire frame">
+                            <TextBlock Text="Fill Frame" FontSize="{DynamicResource FontSizeCaption}" />
                         </Button>
                         <Button Grid.Column="2"
                                 Classes="icon-button"
                                 Command="{Binding Transform.ResetCommand}"
                                 IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Повернути кліп у початкове положення й масштаб">
-                            <TextBlock Text="Скинути" FontSize="{DynamicResource FontSizeCaption}" />
+                                ToolTip.Tip="Reset the clip to its original position and scale">
+                            <TextBlock Text="Reset" FontSize="{DynamicResource FontSizeCaption}" />
                         </Button>
                     </Grid>
 
@@ -95,13 +97,13 @@
                     <local:ParameterSliderView DataContext="{Binding TransformOpacity}" />
 
                     <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                        <TextBlock Text="Обрізка" VerticalAlignment="Center" />
+                        <TextBlock Text="Crop" VerticalAlignment="Center" />
                         <Button Grid.Column="1"
                                 Classes="icon-button"
                                 Command="{Binding Transform.ResetCropCommand}"
                                 IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Прибрати обрізку з усіх боків">
-                            <TextBlock Text="Скинути" FontSize="{DynamicResource FontSizeCaption}" />
+                                ToolTip.Tip="Clear the crop on all sides">
+                            <TextBlock Text="Reset" FontSize="{DynamicResource FontSizeCaption}" />
                         </Button>
                     </Grid>
 
@@ -110,7 +112,7 @@
                     <local:ParameterSliderView DataContext="{Binding CropRightParameter}" />
                     <local:ParameterSliderView DataContext="{Binding CropBottomParameter}" />
 
-                    <TextBlock Text="Об'єкт можна також клікнути й потягнути прямо в плеєрі: тіло рухає, кути масштабують, смужки по центрах сторін обрізають. Рамка з'являється, коли курсор (playhead) стоїть над виділеним кліпом."
+                    <TextBlock Text="You can also drag the object directly in the player: drag the body to move it, the corners to scale it, and the handles at the middle of each side to crop it. The frame appears when the playhead is over the selected clip."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
@@ -118,9 +120,9 @@
 
                 <!-- Застосовані ефекти -->
                 <StackPanel Spacing="{DynamicResource SpaceS}">
-                    <TextBlock Text="Ефекти" />
+                    <TextBlock Text="Effects" />
 
-                    <TextBlock Text="Ефектів немає. Додайте їх на вкладці «Ефекти»."
+                    <TextBlock Text="No effects. Add effects from the Effects tab."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap"
@@ -140,7 +142,7 @@
                                                     Classes="icon-button"
                                                     Command="{Binding RemoveCommand}"
                                                     IsEnabled="{Binding IsEditable}"
-                                                    ToolTip.Tip="Прибрати ефект">
+                                                    ToolTip.Tip="Remove effect">
                                                 <c:Icon Data="{DynamicResource Icon.Close}"
                                                         Size="{DynamicResource IconSizeS}" />
                                             </Button>

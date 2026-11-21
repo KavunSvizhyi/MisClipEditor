@@ -20,7 +20,7 @@ namespace MisClipEditor.Infrastructure.Persistence
         public VideoProject Restore(ProjectSnapshot snapshot)
         {
             var dto = JsonSerializer.Deserialize<ProjectFileDto>(snapshot.Data, Options)
-                      ?? throw new InvalidOperationException("Знімок проєкту порожній.");
+                      ?? throw new InvalidOperationException("The project snapshot is empty.");
 
             return ProjectMapper.ToDomain(dto);
         }

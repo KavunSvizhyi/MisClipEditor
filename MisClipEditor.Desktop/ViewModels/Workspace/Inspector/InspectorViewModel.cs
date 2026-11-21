@@ -24,34 +24,40 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         private bool _syncing;  
 
-        public InspectorViewModel(TimelineViewModel timeline, ClipService clips, IDialogService dialogs, ClipTransformViewModel transform)
+        public InspectorViewModel(
+            TimelineViewModel timeline, 
+            ClipService clips, 
+            IDialogService dialogs, 
+            ClipTransformViewModel transform, 
+            ObjectInspectorViewModel objectEditor)
         {
             _timeline = timeline;
             _clips = clips;
             _dialogs = dialogs;
+            ObjectEditor = objectEditor;
 
             Transform = transform;
             TransformX = new EffectParameterViewModel(
-                "Позиція X", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
+                "Position X", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
                 false, SignedPercent, v => transform.SetX(v / 100));
             TransformY = new EffectParameterViewModel(
-                "Позиція Y", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
+                "Position Y", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
                 false, SignedPercent, v => transform.SetY(v / 100));
             TransformScale = new EffectParameterViewModel(
-                "Масштаб", TransformLimits.MinScale * 100, TransformLimits.MaxScale * 100, 0.1, 100, 100,
+                "Scale", TransformLimits.MinScale * 100, TransformLimits.MaxScale * 100, 0.1, 100, 100,
                 false, PlainPercent, v => transform.SetScale(v / 100));
 
             TransformRotation = new EffectParameterViewModel(
-                "Поворот", -TransformLimits.MaxRotation, TransformLimits.MaxRotation, 0.1, 0, 0,
+                "Rotation", -TransformLimits.MaxRotation, TransformLimits.MaxRotation, 0.1, 0, 0,
                 false, Degrees, v => transform.SetRotation(v));
             TransformOpacity = new EffectParameterViewModel(
-                "Непрозорість", TransformLimits.MinOpacity * 100, TransformLimits.MaxOpacity * 100, 1, 100, 100,
+                "Opacity", TransformLimits.MinOpacity * 100, TransformLimits.MaxOpacity * 100, 1, 100, 100,
                 false, PlainPercent, v => transform.SetOpacity(v / 100));
 
-            CropLeftParameter = CropParameter("Ліворуч", CropSide.Left, transform);
-            CropTopParameter = CropParameter("Угорі", CropSide.Top, transform);
-            CropRightParameter = CropParameter("Праворуч", CropSide.Right, transform);
-            CropBottomParameter = CropParameter("Внизу", CropSide.Bottom, transform);
+            CropLeftParameter = CropParameter("Left", CropSide.Left, transform);
+            CropTopParameter = CropParameter("Top", CropSide.Top, transform);
+            CropRightParameter = CropParameter("Right", CropSide.Right, transform);
+            CropBottomParameter = CropParameter("Bottom", CropSide.Bottom, transform);
 
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
@@ -75,6 +81,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public EffectParameterViewModel CropTopParameter { get; }
         public EffectParameterViewModel CropRightParameter { get; }
         public EffectParameterViewModel CropBottomParameter { get; }
+        public ObjectInspectorViewModel ObjectEditor { get; }
 
         public ObservableCollection<EffectItemViewModel> Effects { get; } = [];
         public bool HasEffects => Effects.Count > 0;
@@ -125,7 +132,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Не вдалося змінити гучність", e.Message);
+                await _dialogs.ShowErrorAsync("Could not change volume", e.Message);
                 Refresh();
             }
         }
@@ -140,7 +147,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Не вдалося змінити ефект", e.Message);
+                await _dialogs.ShowErrorAsync("Could not change effect", e.Message);
                 Refresh();
             }
         }
@@ -155,7 +162,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Не вдалося видалити ефект", e.Message);
+                await _dialogs.ShowErrorAsync("Could not remove effect", e.Message);
             }
         }
 
@@ -170,7 +177,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 ClipName = clip?.Name ?? string.Empty;
                 ClipInfo = clip is null
                     ? string.Empty
-                    : $"{(clip.IsVideo ? "Відео" : "Аудіо")} · початок {TimeFormat.Short(clip.Start)} · {clip.DurationText}";
+                    : $"{clip.KindText} · start {TimeFormat.Short(clip.Start)} · {clip.DurationText}";
                 ShowVolume = clip?.HasAudio ?? false;
                 IsEditable = clip is not null && _timeline.CanEdit(clip);
 
@@ -180,8 +187,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
                 RebuildEffects(clip);
 
-                ShowTransform = clip is { IsVideo: true };
-                if (clip is { IsVideo: true })
+                ShowTransform = clip is { IsVisual: true };
+                if (clip is { IsVisual: true })
                 {
                     var t = clip.Transform;
                     TransformX.SetFromModel(Math.Round(t.X * 100, 1));

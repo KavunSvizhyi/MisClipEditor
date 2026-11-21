@@ -1,4 +1,5 @@
-﻿using MisClipEditor.Domain.Effects;
+﻿using MisClipEditor.Application.Abstractions;
+using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,8 @@ namespace MisClipEditor.Infrastructure.Preview
         TimeSpan TimelineEnd,
         TimeSpan SourceIn,
         IReadOnlyList<ClipEffect> Effects,
-        ClipTransform Transform)
+        ClipTransform Transform,
+        bool IsStill)
     {
         public TimeSpan Duration => TimelineEnd - TimelineStart;
     }
@@ -24,14 +26,15 @@ namespace MisClipEditor.Infrastructure.Preview
     {
         private sealed record Layered(int Layer, PreviewClip Clip);
 
-        public static IReadOnlyList<PreviewClip> ClipsAt(VideoProject project, TimeSpan time) =>
-            Visible(Snapshot(project), time);
+        public static IReadOnlyList<PreviewClip> ClipsAt(VideoProject project, TimeSpan time, IObjectImageProvider objects) =>
+            Visible(Snapshot(project, objects), time);
 
-        public static IReadOnlyList<PreviewSegment> Plan(VideoProject project, TimeSpan from, TimeSpan to)
+        public static IReadOnlyList<PreviewSegment> Plan(
+            VideoProject project, TimeSpan from, TimeSpan to, IObjectImageProvider objects)
         {
             if (from >= to) return [];
 
-            var clips = Snapshot(project);
+            var clips = Snapshot(project, objects);
 
             var points = new SortedSet<TimeSpan> { from, to };
             foreach (var layered in clips)
@@ -63,21 +66,35 @@ namespace MisClipEditor.Infrastructure.Preview
             return segments;
         }
 
-        private static List<Layered> Snapshot(VideoProject project)
+        private static List<Layered> Snapshot(VideoProject project, IObjectImageProvider objects)
         {
             var result = new List<Layered>();
             var tracks = project.Timeline.Tracks;
 
             for (var i = 0; i < tracks.Count; i++)
             {
-                if (tracks[i].Kind != TrackKind.Video) continue;
+                if (tracks[i].Kind == TrackKind.Audio) continue;
 
                 foreach (var clip in tracks[i].Clips)
                 {
-                    var asset = project.GetAsset(clip.AssetId);
+                    string path;
+                    bool still;
+
+                    if (clip.Content is { } content)
+                    {
+                        path = objects.GetImagePath(content);
+                        still = true;
+                    }
+                    else
+                    {
+                        var asset = project.GetAsset(clip.AssetId);
+                        path = asset.FilePath;
+                        still = asset.IsStill;
+                    }
+
                     result.Add(new Layered(i, new PreviewClip(
-                        clip.Id, asset.FilePath, clip.TimelineStart, clip.TimelineEnd, clip.SourceIn,
-                        clip.Effects.ToArray(), clip.Transform)));
+                        clip.Id, path, clip.TimelineStart, clip.TimelineEnd, clip.SourceIn,
+                        clip.Effects.ToArray(), clip.Transform, still)));
                 }
             }
 
@@ -87,7 +104,7 @@ namespace MisClipEditor.Infrastructure.Preview
         private static IReadOnlyList<PreviewClip> Visible(List<Layered> clips, TimeSpan time) =>
             clips
                 .Where(l => l.Clip.TimelineStart <= time && time < l.Clip.TimelineEnd)
-                .OrderByDescending(l => l.Layer) 
+                .OrderByDescending(l => l.Layer)   
                 .Select(l => l.Clip)
                 .ToList();
     }

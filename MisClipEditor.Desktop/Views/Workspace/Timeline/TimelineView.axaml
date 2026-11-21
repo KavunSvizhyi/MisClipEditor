@@ -27,12 +27,12 @@
                             Spacing="{DynamicResource SpaceXS}">
                     <Button Classes="icon-button"
                             Command="{Binding SplitCommand}"
-                            ToolTip.Tip="Розрізати по курсору (S)">
+                            ToolTip.Tip="Split at playhead (S)">
                         <c:Icon Data="{DynamicResource Icon.Scissors}" Size="{DynamicResource IconSizeS}" />
                     </Button>
                     <Button Classes="icon-button"
                             Command="{Binding DeleteCommand}"
-                            ToolTip.Tip="Видалити кліп (Delete)">
+                            ToolTip.Tip="Delete clip (Delete)">
                         <c:Icon Data="{DynamicResource Icon.Trash}" Size="{DynamicResource IconSizeS}" />
                     </Button>
                 </StackPanel>
@@ -113,7 +113,7 @@
                                 <DataTemplate x:DataType="vm:TrackViewModel">
                                     <Border Classes="track-lane"
                                             Classes.locked="{Binding IsLocked}"
-                                            Height="{DynamicResource TrackHeight}">
+                                            Classes.text="{Binding IsText}">
                                         <ItemsControl Classes="clip-lane" ItemsSource="{Binding Clips}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
@@ -133,7 +133,7 @@
 
                         <!-- Порожній рядок -->
                         <Border Height="{DynamicResource TrackHeight}">
-                            <TextBlock Text="Перетягніть файл на край доріжки чи між доріжками, щоб створити нову"
+                            <TextBlock Text="Drag a file to the edge of a track or between tracks to create a new track"
                                        Classes="secondary"
                                        FontSize="{DynamicResource FontSizeCaption}"
                                        Margin="{DynamicResource PaddingM}"
@@ -146,6 +146,7 @@
                     <!-- «Привид» кліпа -->
                     <Border x:Name="DragGhost"
                             Classes="drag-ghost"
+                            ZIndex="100"
                             IsVisible="False"
                             IsHitTestVisible="False"
                             HorizontalAlignment="Left"
@@ -155,6 +156,7 @@
                     <!-- Лінія вставки нової доріжки -->
                     <Border x:Name="NewTrackLine"
                             Classes="new-track-line"
+                            ZIndex="100"
                             IsVisible="False"
                             IsHitTestVisible="False"
                             HorizontalAlignment="Stretch"

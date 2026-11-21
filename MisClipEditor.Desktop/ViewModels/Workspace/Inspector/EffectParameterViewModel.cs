@@ -33,6 +33,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public string DefaultText => _format(DefaultValue);
         public string ValueText => _format(Value);
 
+        public bool ShowReset { get; init; } = true;
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ValueText))]
         private double _value;

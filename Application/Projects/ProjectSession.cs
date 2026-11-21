@@ -41,7 +41,7 @@ namespace MisClipEditor.Application.Projects
         }
 
         public VideoProject Require() =>
-            Current ?? throw new InvalidOperationException("Проєкт не відкрито.");
+            Current ?? throw new InvalidOperationException("No project is open.");
 
         public void NotifyChanged(string? coalesceKey = null)
         {

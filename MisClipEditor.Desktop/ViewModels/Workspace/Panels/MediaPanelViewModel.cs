@@ -73,15 +73,18 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private async Task AddToTimelineAsync(MediaAssetViewModel tile)
         {
             var project = _session.Require();
-            var kind = tile.IsVideo ? TrackKind.Video : TrackKind.Audio;
+            var kind = tile.TargetTrack;
             var ofKind = project.Timeline.Tracks.Where(t => t.Kind == kind).ToList();
 
             try
             {
                 if (ofKind.Count == 0)
                 {
-                    _clips.AddOnNewTrack(
-                        tile.Id, kind == TrackKind.Video ? 0 : project.Timeline.Tracks.Count, TimeSpan.Zero);
+                    var gap = kind == TrackKind.Video
+                        ? project.Timeline.Tracks.Count(t => t.Kind == TrackKind.Text)
+                        : project.Timeline.Tracks.Count;
+
+                    _clips.AddOnNewTrack(tile.Id, gap, TimeSpan.Zero);
                     return;
                 }
 
@@ -89,16 +92,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
                 if (track is null)
                 {
                     await _dialogs.ShowErrorAsync(
-                        "Не вдалося додати кліп",
-                        tile.IsVideo ? "Усі відеодоріжки заблоковані." : "Усі аудіодоріжки заблоковані.");
+                        "Could not add clip",
+                        kind == TrackKind.Video ? "All video tracks are locked." : "All audio tracks are locked.");
                     return;
                 }
 
-                _clips.Add(track.Id, tile.Id, track.Duration);
+                _clips.Add(track.Id, tile.Id, track.Duration);  
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Не вдалося додати кліп", e.Message);
+                await _dialogs.ShowErrorAsync("Could not add clip", e.Message);
             }
         }
 

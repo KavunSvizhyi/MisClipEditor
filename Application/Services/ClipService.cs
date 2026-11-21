@@ -1,5 +1,6 @@
 ﻿using MisClipEditor.Application.Projects;
 using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
 using System;
 using System.Collections.Generic;
@@ -100,6 +101,30 @@ namespace MisClipEditor.Application.Services
         {
             session.Require().MoveClipToNewTrack(sourceTrackId, clipId, trackGap, newStart);
             session.NotifyChanged();
+        }
+
+        public Clip AddObject(
+            Guid trackId, ObjectContent content, TimeSpan timelineStart, TimeSpan duration,
+            ClipTransform? transform = null)
+        {
+            var clip = session.Require().AddObject(trackId, content, timelineStart, duration, transform);
+            session.NotifyChanged();
+            return clip;
+        }
+
+        public Clip AddObjectOnNewTrack(
+            ObjectContent content, int trackGap, TimeSpan timelineStart, TimeSpan duration,
+            ClipTransform? transform = null)
+        {
+            var clip = session.Require().AddObjectOnNewTrack(content, trackGap, timelineStart, duration, transform);
+            session.NotifyChanged();
+            return clip;
+        }
+
+        public void SetContent(Guid trackId, Guid clipId, ObjectContent content)
+        {
+            GetTrack(trackId).SetClipContent(clipId, content);
+            session.NotifyChanged($"content:{clipId}");
         }
 
         private Track GetTrack(Guid trackId) => session.Require().Timeline.GetTrack(trackId);

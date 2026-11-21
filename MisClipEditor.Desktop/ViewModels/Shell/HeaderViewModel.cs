@@ -68,7 +68,7 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         public bool IsDirty => _session.IsDirty;
 
         public string ExportHint =>
-            CanExport() ? "Експортувати відео (Ctrl+E)" : "Додайте кліпи на таймлайн, щоб експортувати";
+            CanExport() ? "Export video (Ctrl+E)" : "Add clips to the timeline to export";
 
         private bool CanGoToStart() => _navigation.CurrentPage is not StartViewModel;
 
