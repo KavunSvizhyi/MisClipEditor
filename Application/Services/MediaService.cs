@@ -31,5 +31,16 @@ namespace MisClipEditor.Application.Services
             session.Require().RemoveAsset(assetId);
             session.NotifyChanged(description: "Remove file from project");
         }
+
+        public async Task<MediaAsset> RelinkAsync(Guid assetId, string filePath, CancellationToken ct = default)
+        {
+            var info = await analyzer.AnalyzeAsync(filePath, ct);
+
+            var asset = session.Require().RelinkAsset(
+                assetId, filePath, info.Kind, info.Duration, info.Width, info.Height, info.FrameRate, info.HasAudio);
+
+            session.NotifyChanged(description: "Relink media file");
+            return asset;
+        }
     }
 }

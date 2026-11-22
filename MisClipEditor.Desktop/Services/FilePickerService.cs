@@ -8,6 +8,16 @@ namespace MisClipEditor.Desktop.Services
 {
     public sealed class FilePickerService : IFilePickerService
     {
+        private static readonly FilePickerFileType MediaFileType = new FilePickerFileType("Video, Audio and Images")
+        {
+            Patterns =
+            [
+                "*.mp4", "*.mov", "*.mkv", "*.avi", "*.webm", "*.m4v", "*.wmv",
+                "*.mp3", "*.wav", "*.aac", "*.flac", "*.ogg", "*.m4a",
+                "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp", "*.tif", "*.tiff"
+            ]
+        };
+
         public async Task<string?> PickSaveProjectPathAsync(string suggestedName)
         {
             var storage = AppWindow.Main?.StorageProvider;
@@ -39,15 +49,7 @@ namespace MisClipEditor.Desktop.Services
                 AllowMultiple = true,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Video, Audio and Images")
-                    {
-                        Patterns =
-                        [
-                            "*.mp4", "*.mov", "*.mkv", "*.avi", "*.webm", "*.m4v", "*.wmv",
-                            "*.mp3", "*.wav", "*.aac", "*.flac", "*.ogg", "*.m4a",
-                            "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp", "*.tif", "*.tiff"
-                        ]
-                    },
+                    MediaFileType,
                     FilePickerFileTypes.All
                 ]
             });
@@ -118,6 +120,26 @@ namespace MisClipEditor.Desktop.Services
             });
 
             return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+        }
+
+        public async Task<string?> PickMediaFileAsync(string title, string? initialDirectory)
+        {
+            var storage = AppWindow.Main?.StorageProvider;
+            if (storage is null) return null;
+
+            var start = string.IsNullOrWhiteSpace(initialDirectory) || !Directory.Exists(initialDirectory)
+                ? null
+                : await storage.TryGetFolderFromPathAsync(initialDirectory);
+
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = title,
+                AllowMultiple = false,
+                SuggestedStartLocation = start,
+                FileTypeFilter = [MediaFileType, FilePickerFileTypes.All]
+            });
+
+            return files.Count > 0 ? files[0].TryGetLocalPath() : null;
         }
     }
 }

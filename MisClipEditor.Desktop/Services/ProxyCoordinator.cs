@@ -7,7 +7,7 @@ namespace MisClipEditor.Desktop.Services
     public sealed class ProxyCoordinator(
         IProxyService proxies, ProjectSession session, ISettingsService settings)
     {
-        private readonly HashSet<Guid> _known = [];
+        private readonly HashSet<(Guid Id, string Path)> _known = [];
         private Guid? _projectId;
         private bool _started;
 
@@ -49,7 +49,7 @@ namespace MisClipEditor.Desktop.Services
 
             foreach (var asset in project.Assets)
             {
-                if (_known.Add(asset.Id))
+                if (_known.Add((asset.Id, asset.FilePath)))
                     proxies.Ensure(asset);
             }
         }

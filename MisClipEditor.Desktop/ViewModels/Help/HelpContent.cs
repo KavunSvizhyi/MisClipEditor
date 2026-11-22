@@ -33,6 +33,17 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 "media-import.png"),
 
+            new("Missing Files",
+                "If media files are moved or deleted, you can relink them without losing your edits.",
+                [
+                    "When you open a project, the app lists files that are missing from disk. In the Media tab, their tiles are marked “File not found,” and a banner at the top shows the count.",
+                    "Right-click a tile and select “Find File…” to choose its new location. The app also searches for other missing files by name in the same folder and its subfolders.",
+                    "Select “Choose Folder…” in the banner to search one folder for all missing files. Relinking can be undone with Ctrl+Z.",
+                    "The new file must be the same type and at least as long as the portion used in the project. All clips, effects, and positions remain unchanged.",
+                    "Export is unavailable while media used by the project is missing. The export window lists the missing files."
+                ],
+                null),
+
             new("Images",
                 "Photos and images are imported like other files and placed on video tracks.",
                 [
@@ -85,7 +96,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Splitting, Duplicating and Deleting Clips",
                 "Split a clip at the desired position.",
                 [
-                    "Клацніть по лінійці, щоб поставити червоний курсор (playhead) у потрібне місце. Курсор також стає в точку, у яку ви клацнули по кліпу.",
+                    "Click the ruler to place the red playhead at the desired position. The playhead also moves to the point where you click a clip.",
                     "Select a clip and choose ✂ on the timeline toolbar or press S. The right part becomes selected.",
                     "Ctrl+D (or the ⧉ button) duplicates the selected clip. The copy is placed immediately to its right, and later clips on that track shift by the copy’s duration. The copy retains its effects, volume, and transform.",
                     "Delete the selected clip with 🗑 or the Delete key."

@@ -41,6 +41,7 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         private CancellationTokenSource? _cts;
         private string? _lastOutputPath;
         private readonly ISettingsService _settings;
+        private readonly ProjectSession _session;
 
         public ExportViewModel(
             ProjectService projects, 
@@ -53,6 +54,7 @@ namespace MisClipEditor.Desktop.ViewModels.Export
             _files = files;
             _shell = shell;
             _settings = settings;
+            _session = session;
 
             var project = session.Require();
             Summary = $"{project.Name} · {TimeFormat.Short(project.Timeline.Duration)}";
@@ -160,6 +162,29 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         private async Task StartAsync()
         {
             var path = OutputPath;
+            var project = _session.Require();
+            
+            var used = project.Timeline.Tracks
+                .SelectMany(t => t.Clips)
+                .Where(c => !c.IsObject)
+                .Select(c => c.AssetId)
+                .ToHashSet();
+
+            var missing = project.Assets
+                .Where(a => used.Contains(a.Id) && !File.Exists(a.FilePath))
+                .Select(a => a.FilePath)
+                .ToList();
+
+            if (missing.Count > 0)
+            {
+                ResultText = "Media files used by the project were not found.";
+                ErrorDetails = string.Join(Environment.NewLine, missing) +
+                               $"{Environment.NewLine}{Environment.NewLine}" +
+                               "Find them in the main window’s Media tab, then try exporting again.";
+                State = ExportState.Failed;
+                return;
+            }
+
             var settings = new RenderSettings(
                 SelectedFormat.Format,
                 SelectedResolution.Width,
