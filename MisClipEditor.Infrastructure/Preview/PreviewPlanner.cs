@@ -26,15 +26,12 @@ namespace MisClipEditor.Infrastructure.Preview
     {
         private sealed record Layered(int Layer, PreviewClip Clip);
 
-        public static IReadOnlyList<PreviewClip> ClipsAt(VideoProject project, TimeSpan time, IObjectImageProvider objects) =>
-            Visible(Snapshot(project, objects), time);
-
         public static IReadOnlyList<PreviewSegment> Plan(
-            VideoProject project, TimeSpan from, TimeSpan to, IObjectImageProvider objects)
+            VideoProject project, TimeSpan from, TimeSpan to, IObjectImageProvider objects, IProxyService proxies)
         {
             if (from >= to) return [];
 
-            var clips = Snapshot(project, objects);
+            var clips = Snapshot(project, objects, proxies);
 
             var points = new SortedSet<TimeSpan> { from, to };
             foreach (var layered in clips)
@@ -66,7 +63,12 @@ namespace MisClipEditor.Infrastructure.Preview
             return segments;
         }
 
-        private static List<Layered> Snapshot(VideoProject project, IObjectImageProvider objects)
+        public static IReadOnlyList<PreviewClip> ClipsAt(
+            VideoProject project, TimeSpan time, IObjectImageProvider objects, IProxyService proxies) =>
+            Visible(Snapshot(project, objects, proxies), time);
+
+        private static List<Layered> Snapshot(
+            VideoProject project, IObjectImageProvider objects, IProxyService proxies)
         {
             var result = new List<Layered>();
             var tracks = project.Timeline.Tracks;
@@ -88,7 +90,8 @@ namespace MisClipEditor.Infrastructure.Preview
                     else
                     {
                         var asset = project.GetAsset(clip.AssetId);
-                        path = asset.FilePath;
+
+                        path = proxies.Resolve(asset) ?? asset.FilePath;
                         still = asset.IsStill;
                     }
 

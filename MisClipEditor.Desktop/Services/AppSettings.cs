@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MisClipEditor.Application.Abstractions;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -15,5 +16,7 @@ namespace MisClipEditor.Desktop.Services
         public string? FfmpegFolder { get; init; }
 
         public string? ExportFolder { get; init; }
+
+        public ProxyMode ProxyMode { get; init; } = ProxyMode.Auto;
     }
 }

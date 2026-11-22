@@ -1,5 +1,6 @@
 ﻿using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Services;
 using System;
 using System.Collections.Generic;
@@ -7,6 +8,11 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Settings
 {
+    public sealed record ProxyModeOption(ProxyMode Mode, string Title)
+    {
+        public override string ToString() => Title;
+    }
+
     public sealed record ThemeOption(ThemeMode Mode, string Title)
     {
         public override string ToString() => Title;

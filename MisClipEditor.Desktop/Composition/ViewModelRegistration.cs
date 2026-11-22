@@ -32,6 +32,7 @@ namespace MisClipEditor.Desktop.Composition
             services.AddSingleton<IHelpWindowService, HelpWindowService>();
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<ISettingsWindowService, SettingsWindowService>();
+            services.AddSingleton<ProxyCoordinator>();
 
             // Providers
             services.AddSingleton<IObjectImageProvider, ObjectImageProvider>();
