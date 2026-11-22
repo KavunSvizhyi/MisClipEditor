@@ -6,10 +6,32 @@ namespace MisClipEditor.Infrastructure
 {
     internal static class ClipVideoFilters
     {
+        private const double Epsilon = 1e-9;
+
+        private sealed record Motion(
+            double X, double Y, double Scale, double Rotation, double Opacity,
+            bool XAnimated, bool YAnimated, bool ScaleAnimated, bool RotationAnimated, bool OpacityAnimated)
+        {
+            public static Motion From(ClipTransform fixedPart, IReadOnlyList<Keyframe> keys)
+            {
+                var start = keys.Count > 0 ? keys[0].ApplyTo(fixedPart) : fixedPart;
+
+                return new Motion(
+                    start.X, start.Y, start.Scale, start.Rotation, start.Opacity,
+                    Varies(keys, k => k.X), Varies(keys, k => k.Y), Varies(keys, k => k.Scale),
+                    Varies(keys, k => k.Rotation), Varies(keys, k => k.Opacity));
+            }
+
+            private static bool Varies(IReadOnlyList<Keyframe> keys, Func<Keyframe, double> value) =>
+                keys.Count > 1 && keys.Max(value) - keys.Min(value) > Epsilon;
+        }
+
         public static string Chain(
             IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration, ClipTransform transform,
-            int width, int height, double? fps, TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false)
+            IReadOnlyList<Keyframe> keyframes, int width, int height, double? fps,
+            TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false)
         {
+            var motion = Motion.From(transform, keyframes);
             var f = new List<string> { "setpts=PTS-STARTPTS" };
 
             if (fps is { } rate)
@@ -26,9 +48,9 @@ namespace MisClipEditor.Infrastructure
                       $":x='2*trunc(iw*{l}/2)':y='2*trunc(ih*{t}/2)'");
             }
 
-            if (Math.Abs(transform.Scale - 1) > 1e-9)
+            if (!motion.ScaleAnimated && Math.Abs(motion.Scale - 1) > Epsilon)
             {
-                var s = Num(transform.Scale);
+                var s = Num(motion.Scale);
                 f.Add($"scale=w='max(2,trunc(iw*{s}/2)*2)':h='max(2,trunc(ih*{s}/2)*2)'");
             }
 
@@ -38,40 +60,16 @@ namespace MisClipEditor.Infrastructure
             foreach (var c in effects.OfType<ColorAdjustEffect>())
                 f.Add($"eq=brightness={Num(c.Brightness)}:contrast={Num(c.Contrast)}:saturation={Num(c.Saturation)}");
 
-            var rotated = Math.Abs(transform.Rotation) > 1e-9;
-            var translucent = transform.Opacity < 1 - 1e-9;
-
-            if (rotated || translucent)
-            {
-                f.Add("format=rgba");
-
-                if (rotated)
-                {
-                    var angle = Num(transform.Rotation * Math.PI / 180);
-                    f.Add($"rotate=a={angle}:ow='2*trunc(rotw({angle})/2)':oh='2*trunc(roth({angle})/2)':c=black@0");
-                }
-
-                if (translucent)
-                    f.Add($"colorchannelmixer=aa={Num(transform.Opacity)}");
-            }
-
             if (offset > TimeSpan.Zero)
                 f.Add($"setpts=PTS+{Sec(offset)}/TB");
 
-            var fadeIns = effects.OfType<FadeInEffect>().ToList();
-            var fadeOuts = effects.OfType<FadeOutEffect>().ToList();
-            if (fadeIns.Count + fadeOuts.Count > 0)
+            AddRotationAndOpacity(f, motion, keyframes);
+            AddFades(f, effects, clipDuration);
+
+            if (motion.ScaleAnimated)
             {
-                f.Add("format=yuva420p");
-
-                foreach (var e in fadeIns)
-                    f.Add($"fade=t=in:st=0:d={Sec(Clamp(e.Duration, clipDuration))}:alpha=1");
-
-                foreach (var e in fadeOuts)
-                {
-                    var d = Clamp(e.Duration, clipDuration);
-                    f.Add($"fade=t=out:st={Sec(clipDuration - d)}:d={Sec(d)}:alpha=1");
-                }
+                var scale = KeyframeExpression.Build(keyframes, k => k.Scale, "t");
+                f.Add($"scale=w='max(2,trunc(iw*({scale})/2)*2)':h='max(2,trunc(ih*({scale})/2)*2)':eval=frame");
             }
 
             f.Add($"setpts=PTS-STARTPTS+{Sec(placeAt)}/TB");
@@ -79,8 +77,67 @@ namespace MisClipEditor.Infrastructure
             return string.Join(",", f);
         }
 
-        public static string Overlay(ClipTransform transform) =>
-            $"overlay=x=(W-w)/2+({Num(transform.X)})*W:y=(H-h)/2+({Num(transform.Y)})*H:eof_action=pass:format=auto";
+        public static string Overlay(
+            ClipTransform transform, IReadOnlyList<Keyframe> keyframes, TimeSpan placeAt, TimeSpan offset)
+        {
+            var motion = Motion.From(transform, keyframes);
+
+            var shift = (offset - placeAt).TotalSeconds;
+
+            var x = motion.XAnimated ? KeyframeExpression.Build(keyframes, k => k.X, "t", shift) : Num(motion.X);
+            var y = motion.YAnimated ? KeyframeExpression.Build(keyframes, k => k.Y, "t", shift) : Num(motion.Y);
+
+            return $"overlay=x='(W-w)/2+({x})*W':y='(H-h)/2+({y})*H':eof_action=pass:format=auto";
+        }
+
+        private static void AddRotationAndOpacity(List<string> f, Motion motion, IReadOnlyList<Keyframe> keyframes)
+        {
+            var rotated = motion.RotationAnimated || Math.Abs(motion.Rotation) > Epsilon;
+            var translucent = motion.OpacityAnimated || motion.Opacity < 1 - Epsilon;
+            if (!rotated && !translucent) return;
+
+            f.Add("format=rgba"); 
+
+            if (motion.RotationAnimated)
+            {
+                var degrees = KeyframeExpression.Build(keyframes, k => k.Rotation, "t");
+                f.Add($"rotate=a='({degrees})*PI/180':ow='2*trunc(hypot(iw,ih)/2)':oh='2*trunc(hypot(iw,ih)/2)':c=black@0");
+            }
+            else if (rotated)
+            {
+                var angle = Num(motion.Rotation * Math.PI / 180);
+                f.Add($"rotate=a={angle}:ow='2*trunc(rotw({angle})/2)':oh='2*trunc(roth({angle})/2)':c=black@0");
+            }
+
+            if (motion.OpacityAnimated)
+            {
+                var opacity = KeyframeExpression.Build(keyframes, k => k.Opacity, "T");
+                f.Add("format=gbrap");
+                f.Add($"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*({opacity})'");
+            }
+            else if (translucent)
+            {
+                f.Add($"colorchannelmixer=aa={Num(motion.Opacity)}");
+            }
+        }
+
+        private static void AddFades(List<string> f, IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration)
+        {
+            var fadeIns = effects.OfType<FadeInEffect>().ToList();
+            var fadeOuts = effects.OfType<FadeOutEffect>().ToList();
+            if (fadeIns.Count + fadeOuts.Count == 0) return;
+
+            f.Add("format=yuva420p");  
+
+            foreach (var e in fadeIns)
+                f.Add($"fade=t=in:st=0:d={Sec(Clamp(e.Duration, clipDuration))}:alpha=1");
+
+            foreach (var e in fadeOuts)
+            {
+                var d = Clamp(e.Duration, clipDuration);
+                f.Add($"fade=t=out:st={Sec(clipDuration - d)}:d={Sec(d)}:alpha=1");
+            }
+        }
 
         private static TimeSpan Clamp(TimeSpan fade, TimeSpan clipDuration) =>
             fade > clipDuration ? clipDuration : fade;

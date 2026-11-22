@@ -24,6 +24,7 @@ namespace MisClipEditor.Infrastructure.Rendering
             var chains = new List<string>();
             var audioLabels = new List<string>();
 
+
             chains.Add($"color=c=black:s={s.Width}x{s.Height}:r={Num(s.FrameRate)}:d={Sec(total)}[vbase]");
             var current = "vbase";
             var layer = 0;
@@ -44,10 +45,10 @@ namespace MisClipEditor.Infrastructure.Rendering
                     if (track.Kind != TrackKind.Audio)
                     {
                         chains.Add(
-                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart, still)}[v{index}]");
+                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, clip.Keyframes, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart, still)}[v{index}]");
 
                         var next = $"vmix{layer++}";
-                        chains.Add($"[{current}][v{index}]{ClipVideoFilters.Overlay(clip.Transform)}[{next}]");
+                        chains.Add($"[{current}][v{index}]{ClipVideoFilters.Overlay(clip.Transform, clip.Keyframes, clip.TimelineStart, TimeSpan.Zero)}[{next}]");
                         current = next;
                     }
 

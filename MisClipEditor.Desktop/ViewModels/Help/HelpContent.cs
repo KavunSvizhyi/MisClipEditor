@@ -135,6 +135,18 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 null),
 
+            new("Keyframes",
+                "Position, scale, rotation, and opacity can change over time.",
+                [
+                    "Select a clip and position the playhead over it at the desired time. Click the ◆ diamond in the inspector’s Position and Appearance section or press K. A yellow diamond appears on the clip, indicating that it is animated.",
+                    "Move the playhead to another time and change the position, scale, rotation, or opacity using the frame in the player or the sliders. A new keyframe is created, and values transition smoothly between keyframes.",
+                    "Use ◀ and ▶ to navigate to the previous or next keyframe. Press ◆ or K again while on a keyframe to remove it.",
+                    "Clear Animation stops the animation and keeps the clip at its current position. Reset restores the default values and also removes the animation.",
+                    "Keyframes move with the clip and remain in place when trimming. Splitting a clip creates a keyframe at the split point in both parts. A clip can have up to 30 keyframes.",
+                    "Clip cropping is not animated; it remains the same throughout the clip."
+                ],
+                null),
+
             new("Volume and Tracks",
                 "Adjust audio for an individual clip or an entire track.",
                 [
@@ -219,6 +231,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("S", "Split the selected clip at the playhead"),
                 new("Ctrl + D", "Duplicate the selected clip to the right of the original"),
                 new("Delete", "Delete the selected clip"),
+                new("K", "Add or remove a keyframe at the playhead position"),
                 new("Double-click a track name", "Rename track"),
                 new("Alt (while dragging)", "Disable snapping"),
                 new("Scroll over tracks", "Change zoom"),

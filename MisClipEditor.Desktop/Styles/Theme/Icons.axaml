@@ -53,4 +53,7 @@
     <StreamGeometry x:Key="Icon.Text">M5,6 L5,4 L19,4 L19,6 M12,4 L12,20 M9,20 L15,20</StreamGeometry>
     <StreamGeometry x:Key="Icon.Rectangle">M4,6 L20,6 L20,18 L4,18 Z</StreamGeometry>
     <StreamGeometry x:Key="Icon.Ellipse">M12,5 A8,7 0 1 1 12,19 A8,7 0 1 1 12,5</StreamGeometry>
+
+    <!-- Ключі для анімації -->
+    <StreamGeometry x:Key="Icon.Keyframe">M12,4 L20,12 L12,20 L4,12 Z</StreamGeometry>
 </ResourceDictionary>

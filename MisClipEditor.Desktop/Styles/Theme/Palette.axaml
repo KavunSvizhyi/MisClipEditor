@@ -32,6 +32,7 @@
             <!-- Кліпи на таймлайні -->
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
             <Color x:Key="ColorClipAudio">#2E9E7A</Color>
+            <Color x:Key="ColorClipText">#8E5BD9</Color>
 
             <!-- До медіа -->
             <Color x:Key="ColorScrim">#B3000000</Color>
@@ -41,12 +42,13 @@
             <Color x:Key="ColorGhostInvalid">#55E5484D</Color>
             <Color x:Key="ColorGripHover">#40FFFFFF</Color>
 
-            <Color x:Key="ColorClipText">#8E5BD9</Color>
-
+            <!-- Ключі для анімації -->
+            <Color x:Key="ColorKeyframe">#FFD166</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
 
+            <!-- Нейтральна шкала -->
             <Color x:Key="ColorGray950">#F5F6F8</Color>
             <Color x:Key="ColorGray900">#ECEEF2</Color>
             <Color x:Key="ColorGray850">#E3E6EB</Color>
@@ -60,24 +62,31 @@
             <Color x:Key="ColorGray100">#1A1F29</Color>
             <Color x:Key="ColorWhite">#FFFFFF</Color>
 
+            <!-- Акцент -->
             <Color x:Key="ColorAccent">#2F6FE4</Color>
             <Color x:Key="ColorAccentHover">#4C85F0</Color>
             <Color x:Key="ColorAccentPressed">#2559BD</Color>
 
+            <!-- Стани -->
             <Color x:Key="ColorDanger">#D93036</Color>
             <Color x:Key="ColorSuccess">#1F8A5B</Color>
             <Color x:Key="ColorWarning">#D98A00</Color>
 
+            <!-- Кліпи на таймлайні -->
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
             <Color x:Key="ColorClipAudio">#2E9E7A</Color>
+            <Color x:Key="ColorClipText">#7B4BC4</Color> 
 
+            <!-- До медіа -->
             <Color x:Key="ColorScrim">#B3000000</Color>
+
+            <!-- Перетягування -->
             <Color x:Key="ColorGhost">#552F6FE4</Color>
             <Color x:Key="ColorGhostInvalid">#55D93036</Color>
             <Color x:Key="ColorGripHover">#40FFFFFF</Color>
 
-            <Color x:Key="ColorClipText">#7B4BC4</Color> 
-
+            <!-- Ключі для анімації -->
+            <Color x:Key="ColorKeyframe">#E0A100</Color>
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

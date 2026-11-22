@@ -79,4 +79,7 @@
     <!-- Текст -->
     <SolidColorBrush x:Key="ClipTextBrush" Color="{DynamicResource ColorClipText}" />
 
+    <!-- Ключі для анімації -->
+    <SolidColorBrush x:Key="KeyframeBrush" Color="{DynamicResource ColorKeyframe}" />
+
 </ResourceDictionary>

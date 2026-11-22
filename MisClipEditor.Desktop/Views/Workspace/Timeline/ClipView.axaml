@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.ClipView"
              x:DataType="vm:ClipViewModel"
              Width="{Binding Width}">
@@ -28,7 +29,13 @@
                        IsHitTestVisible="False"
                        IsVisible="{Binding HasEffects}" />
 
-            <!-- Смужки обрізки; клас trim-left/trim-right розпізнає TimelineView -->
+            <c:KeyframeStrip VerticalAlignment="Bottom"
+                             IsHitTestVisible="False"
+                             Keyframes="{Binding Keyframes}"
+                             PixelsPerSecond="{Binding PixelsPerSecond}"
+                             IsVisible="{Binding HasKeyframes}" />
+
+            <!-- Смужки обрізки -->
             <Border Classes="trim-grip trim-left"
                     HorizontalAlignment="Left"
                     IsVisible="{Binding ShowGrips}" />
