@@ -18,6 +18,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             "Get started from the start page.",
             [
                 "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
+                "Rename the project by double-clicking its name at the top, pressing F2, or using the ≡ menu.",
                 "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
                 "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
             ],
@@ -67,7 +68,8 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag a tile or clip to the top or bottom edge of a track, or into the gap between tracks. An insertion line appears.",
                     "Video creates a video track above audio tracks; audio creates an audio track. A red line means a track of that type cannot be created there.",
                     "Video creates a video track below text tracks and above audio tracks; audio creates an audio track, and text creates a text track at the top. A red line means a track of that type cannot be created there.",
-                    "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header."
+                    "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header.",
+                    "Moving a track’s last clip to another track removes the now-empty track. Double-click a track header to rename it."
                 ],
                 "new-track.png"),
 
@@ -80,11 +82,12 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 "move-trim.png"),
 
-            new("Splitting and Deleting Clips",
+            new("Splitting, Duplicating and Deleting Clips",
                 "Split a clip at the desired position.",
                 [
                     "Click the ruler to position the red playhead.",
                     "Select a clip and choose ✂ on the timeline toolbar or press S. The right part becomes selected.",
+                    "Ctrl+D (or the ⧉ button) duplicates the selected clip. The copy is placed immediately to its right, and later clips on that track shift by the copy’s duration. The copy retains its effects, volume, and transform.",
                     "Delete the selected clip with 🗑 or the Delete key."
                 ],
                 "split.png"),
@@ -188,6 +191,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Ctrl + Z", "Undo"),
                 new("Ctrl + Shift + Z  or  Ctrl + Y", "Redo"),
                 new("F1", "Open Help"),
+                new("F2", "Rename project"),
                 new("Ctrl + ,", "Open Settings"),
             ]),
 
@@ -202,7 +206,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Timeline",
             [
                 new("S", "Split the selected clip at the playhead"),
+                new("Ctrl + D", "Duplicate the selected clip to the right of the original"),
                 new("Delete", "Delete the selected clip"),
+                new("Double-click a track name", "Rename track"),
                 new("Alt (while dragging)", "Disable snapping"),
                 new("Scroll over tracks", "Change zoom"),
                 new("Shift + scroll", "Scroll through time"),

@@ -27,6 +27,23 @@ namespace MisClipEditor.Domain.Projects
         public IReadOnlyList<Clip> Clips => _clips;
         public TimeSpan Duration => _clips.Count == 0 ? TimeSpan.Zero : _clips.Max(c => c.TimelineEnd);
 
+        public Clip DuplicateClip(Guid clipId)
+        {
+            EnsureUnlocked();
+
+            var original = GetClip(clipId);
+            var length = original.Duration;
+            var copyStart = original.TimelineEnd;
+
+            foreach (var clip in _clips.Where(c => c.TimelineStart >= copyStart).ToList())
+                clip.MoveTo(clip.TimelineStart + length);
+
+            var copy = original.CreateCopy(copyStart);
+            _clips.Add(copy);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+            return copy;
+        }
+
         public void SetClipContent(Guid clipId, ObjectContent content)
         {
             EnsureUnlocked();

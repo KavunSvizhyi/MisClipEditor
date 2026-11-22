@@ -99,6 +99,7 @@ namespace MisClipEditor.Domain.Projects
 
             var originalStart = clip.TimelineStart;
             source.Detach(clipId);
+
             try
             {
                 target.Attach(clip, newStart);
@@ -108,6 +109,9 @@ namespace MisClipEditor.Domain.Projects
                 source.Attach(clip, originalStart);
                 throw;
             }
+
+            if (source.Clips.Count == 0 && !source.IsLocked)
+                Timeline.RemoveTrack(source.Id);
         }
 
         public Clip AddClipOnNewTrack(

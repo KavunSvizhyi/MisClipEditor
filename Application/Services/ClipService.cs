@@ -20,6 +20,13 @@ namespace MisClipEditor.Application.Services
             return clip;
         }
 
+        public Clip Duplicate(Guid trackId, Guid clipId)
+        {
+            var copy = GetTrack(trackId).DuplicateClip(clipId);
+            session.NotifyChanged(description: "Duplicate clip");
+            return copy;
+        }
+
         public void Move(Guid trackId, Guid clipId, TimeSpan newStart)
         {
             GetTrack(trackId).MoveClip(clipId, newStart);

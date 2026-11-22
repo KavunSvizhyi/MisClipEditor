@@ -31,6 +31,11 @@
                         <c:Icon Data="{DynamicResource Icon.Scissors}" Size="{DynamicResource IconSizeS}" />
                     </Button>
                     <Button Classes="icon-button"
+                            Command="{Binding DuplicateCommand}"
+                            ToolTip.Tip="Duplicate clip (Ctrl+D)">
+                        <c:Icon Data="{DynamicResource Icon.Duplicate}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                    <Button Classes="icon-button"
                             Command="{Binding DeleteCommand}"
                             ToolTip.Tip="Delete clip (Delete)">
                         <c:Icon Data="{DynamicResource Icon.Trash}" Size="{DynamicResource IconSizeS}" />
