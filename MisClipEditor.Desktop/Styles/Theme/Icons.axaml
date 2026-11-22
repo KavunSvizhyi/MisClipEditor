@@ -56,4 +56,9 @@
 
     <!-- Ключі для анімації -->
     <StreamGeometry x:Key="Icon.Keyframe">M12,4 L20,12 L12,20 L4,12 Z</StreamGeometry>
+
+    <!-- Інспектор -->
+    <StreamGeometry x:Key="Icon.Transform">M12,3 L12,21 M3,12 L21,12 M9,6 L12,3 L15,6 M9,18 L12,21 L15,18 M6,9 L3,12 L6,15 M18,9 L21,12 L18,15</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Crop">M7,3 L7,17 L21,17 M3,7 L17,7 L17,21</StreamGeometry>
+
 </ResourceDictionary>

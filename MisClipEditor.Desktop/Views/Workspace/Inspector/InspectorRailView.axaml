@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:conv="using:MisClipEditor.Desktop.Converters"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Inspector"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Inspector.InspectorRailView"
+             x:DataType="vm:InspectorViewModel"
+             Width="{DynamicResource NavRailWidth}">
+
+    <Border Background="{DynamicResource NavRailBackgroundBrush}"
+            BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="1,0,0,0">
+
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InspectorSectionItemViewModel">
+                    <Button Classes="nav-item"
+                            Classes.active="{Binding IsHighlighted}"
+                            Command="{Binding SelectCommand}"
+                            IsVisible="{Binding IsAvailable}"
+                            ToolTip.Tip="{Binding Title}">
+                        <Grid>
+                            <Border Classes="nav-indicator"
+                                    Width="{DynamicResource NavIndicatorWidth}"
+                                    Margin="{DynamicResource NavIndicatorMargin}"
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource NavItemActiveIndicatorBrush}" />
+
+                            <StackPanel HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Spacing="{DynamicResource SpaceXS}">
+                                <c:Icon Size="{DynamicResource IconSizeL}"
+                                        Data="{Binding IconKey,
+                                               Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}" />
+                                <TextBlock Text="{Binding Title}" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+    </Border>
+</UserControl>

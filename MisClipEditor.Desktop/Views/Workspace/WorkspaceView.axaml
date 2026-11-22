@@ -15,11 +15,12 @@
         <KeyBinding Gesture="Ctrl+D" Command="{Binding Timeline.DuplicateCommand}" />
     </UserControl.KeyBindings>
 
-    <Grid x:Name="WorkspaceGrid" ColumnDefinitions="Auto,320,Auto,*">
+    <!-- Ширину колонок 1 і 5 та мінімум колонки 3 задає code-behind (значення з Metrics.axaml) -->
+    <Grid x:Name="WorkspaceGrid" ColumnDefinitions="Auto,320,Auto,*,Auto,280,Auto">
 
         <workspace:NavigationRailView Grid.Column="0" DataContext="{Binding Rail}" />
 
-        <!-- Бічна панель -->
+        <!-- Ліва панель -->
         <Border Grid.Column="1"
                 Background="{DynamicResource PanelBackgroundBrush}"
                 ClipToBounds="True"
@@ -51,20 +52,7 @@
         <!-- Плеєр зверху, таймлайн знизу -->
         <Grid x:Name="MainGrid" Grid.Column="3" RowDefinitions="*,Auto,300">
 
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-
-                <player:PlayerView DataContext="{Binding Player}" />
-
-                <Border Grid.Column="1"
-                        Width="{DynamicResource InspectorWidth}"
-                        Background="{DynamicResource PanelBackgroundBrush}"
-                        BorderBrush="{DynamicResource DividerBrush}"
-                        BorderThickness="1,0,0,0"
-                        IsVisible="{Binding Inspector.HasClip}">
-                    <inspector:InspectorView DataContext="{Binding Inspector}" />
-                </Border>
-
-            </Grid>
+            <player:PlayerView Grid.Row="0" DataContext="{Binding Player}" />
 
             <GridSplitter Grid.Row="1"
                           Classes="horizontal"
@@ -74,6 +62,23 @@
             <timeline:TimelineView Grid.Row="2" DataContext="{Binding Timeline}" />
 
         </Grid>
+
+        <GridSplitter Grid.Column="4"
+                      Classes="vertical"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      IsVisible="{Binding Inspector.IsPanelVisible}" />
+
+        <!-- Права панель інспектора -->
+        <Border Grid.Column="5"
+                Background="{DynamicResource PanelBackgroundBrush}"
+                ClipToBounds="True"
+                IsVisible="{Binding Inspector.IsPanelVisible}">
+            <inspector:InspectorView DataContext="{Binding Inspector}" />
+        </Border>
+
+        <!-- Права рейка: видима завжди, кнопки з'являються за типом кліпа -->
+        <inspector:InspectorRailView Grid.Column="6" DataContext="{Binding Inspector}" />
 
     </Grid>
 </UserControl>

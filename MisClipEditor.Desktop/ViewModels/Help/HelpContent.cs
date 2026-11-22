@@ -122,6 +122,16 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 "effects.png"),
 
+            new("Inspector",
+                "Clip settings live in sections on the right side.",
+                [
+                    "The strip on the right is always there. Select a clip and buttons for the sections that fit it appear: Object (text and shapes), Transform, Crop, Animation, Audio and Effects.",
+                    "Click a button to open its panel. Click the active button again, or the ✕ in the panel header, to collapse the panel. The clip stays selected.",
+                    "Drag the divider between the player and the panel to change its width. The width is remembered when you collapse and reopen the panel.",
+                    "If a section does not fit the next clip you select, the first available one opens instead. When a later clip supports the section you chose, it comes back."
+                ],
+                null),
+
             new("Position, Scale, Rotation, Opacity, and Cropping",
                 "A video clip is an object in the frame that you can move, scale, rotate, crop, and make transparent.",
                 [

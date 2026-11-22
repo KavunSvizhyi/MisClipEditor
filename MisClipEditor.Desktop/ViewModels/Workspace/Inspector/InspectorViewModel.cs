@@ -1,5 +1,4 @@
-﻿using Avalonia.Media;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Formatting;
@@ -9,10 +8,7 @@ using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 {
@@ -22,21 +18,20 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         private readonly ClipService _clips;
         private readonly IDialogService _dialogs;
 
-        private bool _syncing;  
+        private bool _syncing;   
+        private InspectorSectionKind _preferred = InspectorSectionKind.Transform;
 
         public InspectorViewModel(
-            TimelineViewModel timeline, 
-            ClipService clips, 
-            IDialogService dialogs, 
-            ClipTransformViewModel transform, 
-            ObjectInspectorViewModel objectEditor)
+            TimelineViewModel timeline, ClipService clips, IDialogService dialogs,
+            ClipTransformViewModel transform, ObjectInspectorViewModel objectEditor)
         {
             _timeline = timeline;
             _clips = clips;
             _dialogs = dialogs;
-            ObjectEditor = objectEditor;
 
             Transform = transform;
+            ObjectEditor = objectEditor;
+
             TransformX = new EffectParameterViewModel(
                 "Position X", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
                 false, SignedPercent, v => transform.SetX(v / 100));
@@ -46,7 +41,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             TransformScale = new EffectParameterViewModel(
                 "Scale", TransformLimits.MinScale * 100, TransformLimits.MaxScale * 100, 0.1, 100, 100,
                 false, PlainPercent, v => transform.SetScale(v / 100));
-
             TransformRotation = new EffectParameterViewModel(
                 "Rotation", -TransformLimits.MaxRotation, TransformLimits.MaxRotation, 0.1, 0, 0,
                 false, Degrees, v => transform.SetRotation(v));
@@ -59,20 +53,30 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             CropRightParameter = CropParameter("Right", CropSide.Right, transform);
             CropBottomParameter = CropParameter("Bottom", CropSide.Bottom, transform);
 
+            ObjectItem = new InspectorSectionItemViewModel(InspectorSectionKind.Object, "Object", "Icon.Objects", SelectSection);
+            TransformItem = new InspectorSectionItemViewModel(InspectorSectionKind.Transform, "Transform", "Icon.Transform", SelectSection);
+            CropItem = new InspectorSectionItemViewModel(InspectorSectionKind.Crop, "Crop", "Icon.Crop", SelectSection);
+            AnimationItem = new InspectorSectionItemViewModel(InspectorSectionKind.Animation, "Animation", "Icon.Keyframe", SelectSection);
+            AudioItem = new InspectorSectionItemViewModel(InspectorSectionKind.Audio, "Audio", "Icon.Audio", SelectSection);
+            EffectsItem = new InspectorSectionItemViewModel(InspectorSectionKind.Effects, "Effects", "Icon.Effects", SelectSection);
+            Items = [ObjectItem, TransformItem, CropItem, AnimationItem, AudioItem, EffectsItem];
+
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
             _timeline.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(TimelineViewModel.SelectedClip)) Refresh();
             };
-
             _timeline.Synced += Refresh;
             transform.Corrected += Refresh;
             transform.PoseChanged += RefreshTransformSliders;
+
             Refresh();
         }
 
         public ClipTransformViewModel Transform { get; }
+        public ObjectInspectorViewModel ObjectEditor { get; }
+
         public EffectParameterViewModel TransformX { get; }
         public EffectParameterViewModel TransformY { get; }
         public EffectParameterViewModel TransformScale { get; }
@@ -82,16 +86,34 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public EffectParameterViewModel CropTopParameter { get; }
         public EffectParameterViewModel CropRightParameter { get; }
         public EffectParameterViewModel CropBottomParameter { get; }
-        public ObjectInspectorViewModel ObjectEditor { get; }
+
+        public InspectorSectionItemViewModel ObjectItem { get; }
+        public InspectorSectionItemViewModel TransformItem { get; }
+        public InspectorSectionItemViewModel CropItem { get; }
+        public InspectorSectionItemViewModel AnimationItem { get; }
+        public InspectorSectionItemViewModel AudioItem { get; }
+        public InspectorSectionItemViewModel EffectsItem { get; }
+        public IReadOnlyList<InspectorSectionItemViewModel> Items { get; }
 
         public ObservableCollection<EffectItemViewModel> Effects { get; } = [];
         public bool HasEffects => Effects.Count > 0;
 
-        [ObservableProperty]
-        private bool _showTransform;
+        public InspectorSectionKind SelectedSection { get; private set; } = InspectorSectionKind.Transform;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsPanelVisible))]
         private bool _hasClip;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsPanelVisible))]
+        private bool _hasSections;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsPanelVisible))]
+        private bool _isPanelOpen = true;
+
+        [ObservableProperty]
+        private string _sectionTitle = string.Empty;
 
         [ObservableProperty]
         private string _clipName = string.Empty;
@@ -100,16 +122,63 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         private string _clipInfo = string.Empty;
 
         [ObservableProperty]
-        private bool _showVolume;
-
-        [ObservableProperty]
         private bool _isEditable;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(VolumeText))]
         private double _volumePercent = 100;
 
+        public bool IsPanelVisible => HasClip && HasSections && IsPanelOpen;
+
         public string VolumeText => $"{VolumePercent:0}%";
+
+        partial void OnIsPanelOpenChanged(bool value) => UpdateSections();
+
+        public void SelectSection(InspectorSectionKind kind)
+        {
+            if (IsPanelOpen && SelectedSection == kind)
+            {
+                IsPanelOpen = false;
+                return;
+            }
+
+            _preferred = kind;
+            IsPanelOpen = true;
+            UpdateSections();
+        }
+
+        [RelayCommand]
+        private void ClosePanel() => IsPanelOpen = false;
+
+        private static bool IsAvailable(InspectorSectionKind kind, ClipViewModel? clip) =>
+            clip is not null && kind switch
+            {
+                InspectorSectionKind.Object => clip.IsObject,
+                InspectorSectionKind.Transform or InspectorSectionKind.Crop or InspectorSectionKind.Animation => clip.IsVisual,
+                InspectorSectionKind.Audio => clip.HasAudio,
+                _ => true
+            };
+
+        private void UpdateSections()
+        {
+            var clip = _timeline.SelectedClip;
+
+            foreach (var item in Items)
+                item.IsAvailable = IsAvailable(item.Kind, clip);
+
+            var current = Items.FirstOrDefault(i => i.Kind == _preferred && i.IsAvailable)
+                          ?? Items.FirstOrDefault(i => i.IsAvailable);
+
+            HasSections = current is not null;
+            SectionTitle = current?.Title ?? string.Empty;
+            if (current is not null) SelectedSection = current.Kind;
+
+            foreach (var item in Items)
+            {
+                item.IsSelected = ReferenceEquals(item, current);
+                item.IsHighlighted = item.IsSelected && IsPanelOpen;
+            }
+        }
 
         partial void OnVolumePercentChanged(double value)
         {
@@ -119,9 +188,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         [RelayCommand]
         private void ResetVolume() => VolumePercent = 100;
-
-        [RelayCommand]
-        private void Close() => _timeline.ClearSelectionCommand.Execute(null);
 
         private async Task SetVolumeAsync(ClipViewModel clip, double volume)
         {
@@ -134,7 +200,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             catch (DomainException e)
             {
                 await _dialogs.ShowErrorAsync("Could not change volume", e.Message);
-                Refresh();
+                Refresh(); 
             }
         }
 
@@ -179,7 +245,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 ClipInfo = clip is null
                     ? string.Empty
                     : $"{clip.KindText} · start {TimeFormat.Short(clip.Start)} · {clip.DurationText}";
-                ShowVolume = clip?.HasAudio ?? false;
                 IsEditable = clip is not null && _timeline.CanEdit(clip);
 
                 var percent = Math.Round((clip?.Volume ?? 1) * 100);
@@ -187,14 +252,33 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                     VolumePercent = percent;
 
                 RebuildEffects(clip);
-
-                ShowTransform = clip is { IsVisual: true };
                 RefreshTransformSliders();
+                UpdateSections();
             }
             finally
             {
                 _syncing = false;
             }
+        }
+
+        private void RebuildEffects(ClipViewModel? clip)
+        {
+            IReadOnlyList<ClipEffect> effects = clip?.Effects ?? [];
+
+            var sameShape = Effects.Count == effects.Count
+                            && Effects.Zip(effects).All(p => p.First.Effect.GetType() == p.Second.GetType());
+
+            if (sameShape)
+            {
+                for (var i = 0; i < effects.Count; i++)
+                    Effects[i].Update(effects[i], IsEditable);
+
+                return;
+            }
+
+            Effects.Clear();
+            foreach (var effect in effects)
+                Effects.Add(new EffectItemViewModel(effect, IsEditable, ApplyEffectAsync, RemoveEffectAsync));
         }
 
         private void RefreshTransformSliders()
@@ -218,32 +302,11 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 parameter.IsEditable = Transform.IsEditable;
         }
 
-        private void RebuildEffects(ClipViewModel? clip)
-        {
-            IReadOnlyList<ClipEffect> effects = clip?.Effects ?? [];
-
-            var sameShape = Effects.Count == effects.Count
-                            && Effects.Zip(effects).All(p => p.First.Effect.GetType() == p.Second.GetType());
-
-            if (sameShape)
-            {
-                for (var i = 0; i < effects.Count; i++)
-                    Effects[i].Update(effects[i], IsEditable);
-
-                return;
-            }
-
-            Effects.Clear();
-            foreach (var effect in effects)
-                Effects.Add(new EffectItemViewModel(effect, IsEditable, ApplyEffectAsync, RemoveEffectAsync));
-        }
+        private static EffectParameterViewModel CropParameter(string label, CropSide side, ClipTransformViewModel transform) =>
+            new(label, 0, TransformLimits.MaxCrop * 100, 0.1, 0, 0, false, PlainPercent, v => transform.SetCrop(side, v / 100));
 
         private static string SignedPercent(double value) => $"{value:+0.#;-0.#;0}%";
         private static string PlainPercent(double value) => $"{value:0.#}%";
         private static string Degrees(double value) => $"{value:+0.#;-0.#;0}°";
-        private static EffectParameterViewModel CropParameter(
-            string label, CropSide side, ClipTransformViewModel transform) =>
-                new(label, 0, TransformLimits.MaxCrop * 100, 0.1, 0, 0,
-                    false, PlainPercent, v => transform.SetCrop(side, v / 100));
     }
 }

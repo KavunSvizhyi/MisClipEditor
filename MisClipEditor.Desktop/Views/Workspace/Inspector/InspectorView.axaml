@@ -8,31 +8,17 @@
 
     <DockPanel>
 
-        <!-- Заголовок і кнопка закриття -->
-        <Grid DockPanel.Dock="Top"
-              ColumnDefinitions="*,Auto"
-              Margin="{DynamicResource PaddingL}">
-            <TextBlock Text="Inspector"
-                       FontSize="{DynamicResource FontSizeTitle}"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center" />
+        <!-- Заголовок: розділ, кліп і кнопка згортання -->
+        <Border DockPanel.Dock="Top"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto" Margin="{DynamicResource PaddingL}">
 
-            <Button Grid.Column="1"
-                    Classes="icon-button"
-                    Command="{Binding CloseCommand}"
-                    ToolTip.Tip="Close inspector">
-                <c:Icon Data="{DynamicResource Icon.Close}" Size="{DynamicResource IconSizeS}" />
-            </Button>
-        </Grid>
-
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="{DynamicResource PaddingL}"
-                        Spacing="{DynamicResource SpaceL}">
-
-                <!-- Кліп -->
                 <StackPanel Spacing="{DynamicResource SpaceXS}">
+                    <TextBlock Text="{Binding SectionTitle}"
+                               FontSize="{DynamicResource FontSizeTitle}"
+                               FontWeight="SemiBold" />
                     <TextBlock Text="{Binding ClipName}"
-                               FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{Binding ClipName}" />
                     <TextBlock Text="{Binding ClipInfo}"
@@ -41,54 +27,76 @@
                                TextWrapping="Wrap" />
                 </StackPanel>
 
-                <local:ObjectEditorView DataContext="{Binding ObjectEditor}" />
+                <Button Grid.Column="1"
+                        Classes="icon-button"
+                        VerticalAlignment="Top"
+                        Command="{Binding ClosePanelCommand}"
+                        ToolTip.Tip="Collapse panel">
+                    <c:Icon Data="{DynamicResource Icon.Close}" Size="{DynamicResource IconSizeS}" />
+                </Button>
 
-                <!-- Гучність -->
-                <StackPanel Spacing="{DynamicResource SpaceXS}"
-                            IsVisible="{Binding ShowVolume}">
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Volume" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding VolumeText}"
-                                   Classes="secondary"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,8,0" />
-                        <Button Grid.Column="2"
-                                Classes="icon-button"
-                                Command="{Binding ResetVolumeCommand}"
-                                IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Reset to 100%">
-                            <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
-                        </Button>
-                    </Grid>
-                    <Slider Minimum="0"
-                            Maximum="400"
-                            TickFrequency="1"
-                            IsSnapToTickEnabled="True"
-                            Value="{Binding VolumePercent, Mode=TwoWay}"
-                            IsEnabled="{Binding IsEditable}" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Panel Margin="{DynamicResource PaddingL}">
+
+                <!-- Object -->
+                <StackPanel IsVisible="{Binding ObjectItem.IsSelected}">
+                    <local:ObjectEditorView DataContext="{Binding ObjectEditor}" />
                 </StackPanel>
 
-                <!-- Положення й масштаб (лише для відеокліпів) -->
-                <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding ShowTransform}">
+                <!-- Transform -->
+                <StackPanel IsVisible="{Binding TransformItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
 
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Position and appearance" VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Classes="icon-button"
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
+                        <Button Content="Fill frame"
                                 Command="{Binding Transform.FillFrameCommand}"
                                 IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Scale the clip to fill the entire frame">
-                            <TextBlock Text="Fill Frame" FontSize="{DynamicResource FontSizeCaption}" />
-                        </Button>
-                        <Button Grid.Column="2"
-                                Classes="icon-button"
+                                ToolTip.Tip="Scale the visible part up so it covers the whole frame" />
+                        <Button Content="Reset"
                                 Command="{Binding Transform.ResetCommand}"
                                 IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Reset the clip to its original position and scale">
-                            <TextBlock Text="Reset" FontSize="{DynamicResource FontSizeCaption}" />
-                        </Button>
-                    </Grid>
+                                ToolTip.Tip="Reset position, scale, rotation and opacity (also removes the animation)" />
+                    </StackPanel>
+
+                    <local:ParameterSliderView DataContext="{Binding TransformX}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformY}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformScale}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformRotation}" />
+                    <local:ParameterSliderView DataContext="{Binding TransformOpacity}" />
+
+                    <TextBlock Text="You can also click and drag the object in the player: the body moves it, the corners scale it and the circle above rotates it."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Crop -->
+                <StackPanel IsVisible="{Binding CropItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
+
+                    <Button Content="Reset crop"
+                            HorizontalAlignment="Left"
+                            Command="{Binding Transform.ResetCropCommand}"
+                            IsEnabled="{Binding IsEditable}"
+                            ToolTip.Tip="Remove the crop from all sides" />
+
+                    <local:ParameterSliderView DataContext="{Binding CropLeftParameter}" />
+                    <local:ParameterSliderView DataContext="{Binding CropTopParameter}" />
+                    <local:ParameterSliderView DataContext="{Binding CropRightParameter}" />
+                    <local:ParameterSliderView DataContext="{Binding CropBottomParameter}" />
+
+                    <TextBlock Text="The strips in the middle of each side of the frame in the player crop the object too. The crop is the same for the whole clip and is not animated."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Animation -->
+                <StackPanel IsVisible="{Binding AnimationItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
 
                     <Border Classes="effect-row">
                         <StackPanel Spacing="{DynamicResource SpaceS}">
@@ -107,7 +115,7 @@
                                         Classes="icon-button icon-toggle"
                                         Classes.active="{Binding Transform.OnKeyframe}"
                                         Command="{Binding Transform.ToggleKeyframeCommand}"
-                                        ToolTip.Tip="Add or remove a keyframe at the playhead position (K)">
+                                        ToolTip.Tip="Add or remove a keyframe at the playhead (K)">
                                     <c:Icon Data="{DynamicResource Icon.Keyframe}" Size="{DynamicResource IconSizeS}" />
                                 </Button>
 
@@ -124,51 +132,57 @@
                                        FontSize="{DynamicResource FontSizeCaption}"
                                        TextWrapping="Wrap" />
 
-                            <TextBlock Text="Move the playhead over the clip to change its values."
+                            <TextBlock Text="Move the playhead over the clip to change the values."
                                        Classes="secondary"
                                        FontSize="{DynamicResource FontSizeCaption}"
                                        TextWrapping="Wrap"
                                        IsVisible="{Binding Transform.ShowOutsideHint}" />
 
-                            <Button Content="Clear Animation"
+                            <Button Content="Clear animation"
                                     Command="{Binding Transform.ClearKeyframesCommand}"
                                     IsVisible="{Binding Transform.IsAnimated}" />
                         </StackPanel>
                     </Border>
 
-                    <local:ParameterSliderView DataContext="{Binding TransformX}" />
-                    <local:ParameterSliderView DataContext="{Binding TransformY}" />
-                    <local:ParameterSliderView DataContext="{Binding TransformScale}" />
-                    <local:ParameterSliderView DataContext="{Binding TransformRotation}" />
-                    <local:ParameterSliderView DataContext="{Binding TransformOpacity}" />
-
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                        <TextBlock Text="Crop" VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Classes="icon-button"
-                                Command="{Binding Transform.ResetCropCommand}"
-                                IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Clear the crop on all sides">
-                            <TextBlock Text="Reset" FontSize="{DynamicResource FontSizeCaption}" />
-                        </Button>
-                    </Grid>
-
-                    <local:ParameterSliderView DataContext="{Binding CropLeftParameter}" />
-                    <local:ParameterSliderView DataContext="{Binding CropTopParameter}" />
-                    <local:ParameterSliderView DataContext="{Binding CropRightParameter}" />
-                    <local:ParameterSliderView DataContext="{Binding CropBottomParameter}" />
-
-                    <TextBlock Text="You can also drag the object directly in the player: drag the body to move it, the corners to scale it, and the handles at the middle of each side to crop it. The frame appears when the playhead is over the selected clip."
+                    <TextBlock Text="With a keyframe set, changing position, scale, rotation or opacity at another moment creates a new keyframe. Values between keyframes change smoothly."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
                 </StackPanel>
 
-                <!-- Застосовані ефекти -->
-                <StackPanel Spacing="{DynamicResource SpaceS}">
-                    <TextBlock Text="Effects" />
+                <!-- Audio -->
+                <StackPanel IsVisible="{Binding AudioItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceXS}">
 
-                    <TextBlock Text="No effects. Add effects from the Effects tab."
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="Volume" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding VolumeText}"
+                                   Classes="secondary"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <Button Grid.Column="2"
+                                Classes="icon-button"
+                                Command="{Binding ResetVolumeCommand}"
+                                IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="Reset to 100%">
+                            <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
+                        </Button>
+                    </Grid>
+
+                    <Slider Minimum="0"
+                            Maximum="400"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding VolumePercent, Mode=TwoWay}"
+                            IsEnabled="{Binding IsEditable}" />
+                </StackPanel>
+
+                <!-- Effects -->
+                <StackPanel IsVisible="{Binding EffectsItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
+
+                    <TextBlock Text="No effects yet. Add one from the Effects panel on the left."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap"
@@ -209,7 +223,7 @@
                     </ItemsControl>
                 </StackPanel>
 
-            </StackPanel>
+            </Panel>
         </ScrollViewer>
 
     </DockPanel>
