@@ -303,6 +303,9 @@ namespace MisClipEditor.Desktop.Controls
 
             var half = HandleSize / 2;
             var handlePen = new Pen(stroke, 1.5);
+            var top = box.ToScreen(0, -hh);
+            var rotate = box.ToScreen(0, -hh - RotateHandleDistance);
+            context.DrawLine(handlePen, top, rotate);
 
             for (var i = 0; i < Handles.Length; i++)
             {
@@ -335,10 +338,7 @@ namespace MisClipEditor.Desktop.Controls
                 context.DrawGeometry(fill, handlePen, strip);
             }
 
-            var top = box.ToScreen(0, -hh);
-            var rotate = box.ToScreen(0, -hh - RotateHandleDistance);
-            context.DrawLine(handlePen, top, rotate);
-            context.DrawEllipse(fill, handlePen, rotate, half, half);
+            context.DrawEllipse(fill, handlePen, rotate, half, half); 
         }
 
         private void DrawGuides(DrawingContext context, Rect frame)
