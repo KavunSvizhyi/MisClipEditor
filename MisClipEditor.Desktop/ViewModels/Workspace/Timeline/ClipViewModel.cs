@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia.Animation;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Domain.Effects;
@@ -64,6 +65,12 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             ShapeContent => "Shape",
             _ => IsStill ? "Image" : IsVideo ? "Video" : "Audio"
         };
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasKeyframes))]
+        private IReadOnlyList<Keyframe> _keyframes = [];
+
+        public bool HasKeyframes => Keyframes.Count > 0;
 
         [ObservableProperty]
         private string _name = string.Empty;
@@ -157,6 +164,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             if (!Effects.SequenceEqual(clip.Effects))
                 Effects = clip.Effects.ToArray();
+            if (!Keyframes.SequenceEqual(clip.Keyframes))
+                Keyframes = clip.Keyframes.ToArray();
         }
 
         [RelayCommand]

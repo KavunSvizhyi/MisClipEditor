@@ -11,6 +11,7 @@ namespace MisClipEditor.Domain.Projects
     public sealed class Clip : Entity
     {
         private readonly List<ClipEffect> _effects = [];
+        private readonly List<Keyframe> _keyframes = [];
 
         public Clip(
             Guid assetId, 
@@ -44,6 +45,7 @@ namespace MisClipEditor.Domain.Projects
         public TimeSpan TimelineEnd => TimelineStart + Duration;
 
         public IReadOnlyList<ClipEffect> Effects => _effects;
+        public IReadOnlyList<Keyframe> Keyframes => _keyframes;
 
         public ClipTransform Transform { get; private set; } = ClipTransform.Identity;
 
@@ -69,7 +71,21 @@ namespace MisClipEditor.Domain.Projects
             Volume = volume;
         }
 
-        public void SetTransform(ClipTransform transform)
+        public void SetTransform(ClipTransform transform, IReadOnlyList<Keyframe>? keyframes = null)
+        {
+            ValidateTransform(transform);
+            var sorted = keyframes is null ? null : NormalizeKeyframes(keyframes);
+
+            Transform = transform;
+
+            if (sorted is not null)
+            {
+                _keyframes.Clear();
+                _keyframes.AddRange(sorted);
+            }
+        }
+
+        private static void ValidateTransform(ClipTransform transform)
         {
             const double eps = 1e-9;
 
@@ -91,8 +107,37 @@ namespace MisClipEditor.Domain.Projects
 
             if (!valid)
                 throw new DomainException("The clip position, scale, rotation, opacity, or crop is invalid.");
+        }
 
-            Transform = transform;
+        private static List<Keyframe> NormalizeKeyframes(IReadOnlyList<Keyframe> keyframes)
+        {
+            if (keyframes.Count > TransformLimits.MaxKeyframes)
+                throw new DomainException($"A clip cannot have more than {TransformLimits.MaxKeyframes} keyframes.");
+
+            var sorted = keyframes.OrderBy(k => k.Time).ToList();
+
+            for (var i = 0; i < sorted.Count; i++)
+            {
+                var key = sorted[i];
+
+                if (key.Time.Duration() > TransformLimits.MaxKeyframeTime)
+                    throw new DomainException("The keyframe time is invalid.");
+
+                ValidateTransform(new ClipTransform(key.X, key.Y, key.Scale, key.Rotation, key.Opacity));
+
+                if (i > 0 && key.Time == sorted[i - 1].Time)
+                    throw new DomainException("Two keyframes cannot have the same timestamp.");
+            }
+
+            return sorted;
+        }
+
+        private void ShiftKeyframes(TimeSpan delta)
+        {
+            if (delta == TimeSpan.Zero) return;
+
+            for (var i = 0; i < _keyframes.Count; i++)
+                _keyframes[i] = _keyframes[i] with { Time = _keyframes[i].Time + delta };
         }
 
         public void AddEffect(ClipEffect effect) => _effects.Add(effect);
@@ -103,7 +148,7 @@ namespace MisClipEditor.Domain.Projects
         {
             var copy = new Clip(AssetId, timelineStart, SourceIn, SourceOut, content: Content);
             copy.SetVolume(Volume);
-            copy.SetTransform(Transform);
+            copy.SetTransform(Transform, _keyframes);
 
             foreach (var effect in _effects)
                 copy.AddEffect(effect);
@@ -135,6 +180,22 @@ namespace MisClipEditor.Domain.Projects
             right.SetVolume(Volume);
             right.Transform = Transform;
 
+            if (_keyframes.Count > 0)
+            {
+                var boundary = Keyframe.From(offset, KeyframeMath.Evaluate(Transform, _keyframes, offset));
+
+                var leftKeys = _keyframes.Where(k => k.Time < offset).Append(boundary).ToList();
+                var rightKeys = _keyframes
+                    .Where(k => k.Time > offset)
+                    .Select(k => k with { Time = k.Time - offset })
+                    .Prepend(boundary with { Time = TimeSpan.Zero })
+                    .ToList();
+
+                _keyframes.Clear();
+                _keyframes.AddRange(leftKeys);
+                right._keyframes.AddRange(rightKeys);
+            }
+
             foreach (var e in _effects.Where(e => e is not FadeInEffect))
                 right.AddEffect(e);
             _effects.RemoveAll(e => e is FadeOutEffect);
@@ -146,6 +207,7 @@ namespace MisClipEditor.Domain.Projects
         internal void Resize(TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
         {
             ValidateRange(timelineStart, sourceIn, sourceOut);
+            ShiftKeyframes(TimelineStart - timelineStart);
             TimelineStart = timelineStart;
             SourceIn = sourceIn;
             SourceOut = sourceOut;

@@ -101,14 +101,14 @@ namespace MisClipEditor.Domain.Projects
             clip.Trim(sourceIn, sourceOut);
         }
 
-        public void SetClipTransform(Guid clipId, ClipTransform transform)
+        public void SetClipTransform(Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe>? keyframes = null)
         {
             EnsureUnlocked();
 
             if (Kind == TrackKind.Audio)
                 throw new DomainException("Position and scale can only be applied to clips on video and text tracks.");
 
-            GetClip(clipId).SetTransform(transform);
+            GetClip(clipId).SetTransform(transform, keyframes);
         }
 
         public void SetClipVolume(Guid clipId, double volume)

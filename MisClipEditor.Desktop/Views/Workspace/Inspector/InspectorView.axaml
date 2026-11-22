@@ -90,6 +90,52 @@
                         </Button>
                     </Grid>
 
+                    <Border Classes="effect-row">
+                        <StackPanel Spacing="{DynamicResource SpaceS}">
+
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                <TextBlock Text="Keyframes" VerticalAlignment="Center" />
+
+                                <Button Grid.Column="1"
+                                        Classes="icon-button"
+                                        Command="{Binding Transform.PreviousKeyframeCommand}"
+                                        ToolTip.Tip="Previous keyframe">
+                                    <c:Icon Data="{DynamicResource Icon.StepBack}" Size="{DynamicResource IconSizeS}" />
+                                </Button>
+
+                                <Button Grid.Column="2"
+                                        Classes="icon-button icon-toggle"
+                                        Classes.active="{Binding Transform.OnKeyframe}"
+                                        Command="{Binding Transform.ToggleKeyframeCommand}"
+                                        ToolTip.Tip="Add or remove a keyframe at the playhead position (K)">
+                                    <c:Icon Data="{DynamicResource Icon.Keyframe}" Size="{DynamicResource IconSizeS}" />
+                                </Button>
+
+                                <Button Grid.Column="3"
+                                        Classes="icon-button"
+                                        Command="{Binding Transform.NextKeyframeCommand}"
+                                        ToolTip.Tip="Next keyframe">
+                                    <c:Icon Data="{DynamicResource Icon.StepForward}" Size="{DynamicResource IconSizeS}" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{Binding Transform.KeyframeText}"
+                                       Classes="secondary"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       TextWrapping="Wrap" />
+
+                            <TextBlock Text="Move the playhead over the clip to change its values."
+                                       Classes="secondary"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding Transform.ShowOutsideHint}" />
+
+                            <Button Content="Clear Animation"
+                                    Command="{Binding Transform.ClearKeyframesCommand}"
+                                    IsVisible="{Binding Transform.IsAnimated}" />
+                        </StackPanel>
+                    </Border>
+
                     <local:ParameterSliderView DataContext="{Binding TransformX}" />
                     <local:ParameterSliderView DataContext="{Binding TransformY}" />
                     <local:ParameterSliderView DataContext="{Binding TransformScale}" />

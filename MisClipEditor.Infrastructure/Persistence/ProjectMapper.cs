@@ -26,7 +26,8 @@ namespace MisClipEditor.Infrastructure.Persistence
                 c.Id, c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Volume,
                 c.Effects.Select(ToDto).ToList(),
                 TransformToDto(c.Transform),
-                c.Content is { } content ? ContentToDto(content) : null)).ToList());
+                c.Content is { } content ? ContentToDto(content) : null,
+                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList())).ToList());
 
         private static EffectDto ToDto(ClipEffect e) => e switch
         {
@@ -61,8 +62,12 @@ namespace MisClipEditor.Infrastructure.Persistence
                     c.Content is { } contentDto ? ContentFromDto(contentDto) : null);
                 clip.SetVolume(c.Volume);
 
+                var keys = c.Keyframes?.Select(KeyframeFromDto).ToList();
+
                 if (c.Transform is { } transform)
-                    clip.SetTransform(TransformFromDto(transform));
+                    clip.SetTransform(TransformFromDto(transform), keys);
+                else if (keys is { Count: > 0 })
+                    clip.SetTransform(ClipTransform.Identity, keys);
 
                 foreach (var e in c.Effects)
                     clip.AddEffect(ToEffect(e));
@@ -110,5 +115,11 @@ namespace MisClipEditor.Infrastructure.Persistence
                 t.Width, t.Height, t.Text, t.FontFamily, t.FontSize, t.Bold, t.Italic, t.Align, t.Color),
             _ => throw new NotSupportedException($"Unknown object type {c.GetType().Name}.")
         };
+
+        private static KeyframeDto KeyframeToDto(Keyframe k) =>
+            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity);
+
+        private static Keyframe KeyframeFromDto(KeyframeDto k) =>
+            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity);
     }
 }

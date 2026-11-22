@@ -2,6 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:MisClipEditor.Desktop.Controls">
 
+    <!-- Ключі до анімації -->
+    <Style Selector="c|KeyframeStrip">
+        <Setter Property="Fill" Value="{DynamicResource KeyframeBrush}" />
+        <Setter Property="Size" Value="{DynamicResource KeyframeMarkerSize}" />
+        <Setter Property="Height" Value="{DynamicResource KeyframeStripHeight}" />
+    </Style>
+
     <!-- Власні елементи: кольори й розміри з теми -->
     <Style Selector="c|TimelineRuler">
         <Setter Property="TickBrush" Value="{DynamicResource RulerTickBrush}" />

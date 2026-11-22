@@ -97,7 +97,15 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
-                ScrollBy(0, -e.Delta.Y * WheelStep);
+                var viewportX = e.GetPosition(TracksScroll).X;
+                var seconds = (TracksScroll.Offset.X + viewportX) / timeline.PixelsPerSecond;
+
+                if (!timeline.ZoomBySteps(Math.Clamp(e.Delta.Y, -3, 3))) return;
+
+                TracksScroll.UpdateLayout();
+
+                var offsetX = Math.Max(0, seconds * timeline.PixelsPerSecond - viewportX);
+                TracksScroll.Offset = new Vector(offsetX, TracksScroll.Offset.Y);
                 return;
             }
 
@@ -110,15 +118,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
             if (e.Delta.Y == 0) return;
 
-            var viewportX = e.GetPosition(TracksScroll).X;
-            var seconds = (TracksScroll.Offset.X + viewportX) / timeline.PixelsPerSecond;
-
-            if (!timeline.ZoomBySteps(Math.Clamp(e.Delta.Y, -3, 3))) return;
-
-            TracksScroll.UpdateLayout();
-
-            var offsetX = Math.Max(0, seconds * timeline.PixelsPerSecond - viewportX);
-            TracksScroll.Offset = new Vector(offsetX, TracksScroll.Offset.Y);
+            ScrollBy(0, -e.Delta.Y * WheelStep);
         }
 
         private void OnTracksPointerPressed(object? sender, PointerPressedEventArgs e)

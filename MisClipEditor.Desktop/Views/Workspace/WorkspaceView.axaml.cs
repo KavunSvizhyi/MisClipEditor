@@ -59,6 +59,7 @@ namespace MisClipEditor.Desktop.Views.Workspace
                 Key.Right => workspace.Player.StepForwardCommand,
                 Key.Home => workspace.Player.GoToStartCommand,
                 Key.End => workspace.Player.GoToEndCommand,
+                Key.K => workspace.Player.Transform.ToggleKeyframeCommand,
                 _ => null
             };
 

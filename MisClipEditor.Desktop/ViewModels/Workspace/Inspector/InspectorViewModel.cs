@@ -68,6 +68,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
             _timeline.Synced += Refresh;
             transform.Corrected += Refresh;
+            transform.PoseChanged += RefreshTransformSliders;
             Refresh();
         }
 
@@ -188,31 +189,33 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 RebuildEffects(clip);
 
                 ShowTransform = clip is { IsVisual: true };
-                if (clip is { IsVisual: true })
-                {
-                    var t = clip.Transform;
-                    TransformX.SetFromModel(Math.Round(t.X * 100, 1));
-                    TransformY.SetFromModel(Math.Round(t.Y * 100, 1));
-                    TransformScale.SetFromModel(Math.Round(t.Scale * 100, 1));
-                    TransformRotation.SetFromModel(Math.Round(t.Rotation, 1));
-                    TransformOpacity.SetFromModel(Math.Round(t.Opacity * 100));
-                    CropLeftParameter.SetFromModel(Math.Round(t.CropLeft * 100, 1));
-                    CropTopParameter.SetFromModel(Math.Round(t.CropTop * 100, 1));
-                    CropRightParameter.SetFromModel(Math.Round(t.CropRight * 100, 1));
-                    CropBottomParameter.SetFromModel(Math.Round(t.CropBottom * 100, 1));
-
-                    foreach (var parameter in new[]
-                             {
-                                 TransformX, TransformY, TransformScale, TransformRotation, TransformOpacity,
-                                 CropLeftParameter, CropTopParameter, CropRightParameter, CropBottomParameter
-                             })
-                        parameter.IsEditable = IsEditable;
-                }
+                RefreshTransformSliders();
             }
             finally
             {
                 _syncing = false;
             }
+        }
+
+        private void RefreshTransformSliders()
+        {
+            if (!Transform.IsAvailable) return;
+
+            TransformX.SetFromModel(Math.Round(Transform.X * 100, 1));
+            TransformY.SetFromModel(Math.Round(Transform.Y * 100, 1));
+            TransformScale.SetFromModel(Math.Round(Transform.Scale * 100, 1));
+            TransformRotation.SetFromModel(Math.Round(Transform.Rotation, 1));
+            TransformOpacity.SetFromModel(Math.Round(Transform.Opacity * 100));
+            CropLeftParameter.SetFromModel(Math.Round(Transform.CropLeft * 100, 1));
+            CropTopParameter.SetFromModel(Math.Round(Transform.CropTop * 100, 1));
+            CropRightParameter.SetFromModel(Math.Round(Transform.CropRight * 100, 1));
+            CropBottomParameter.SetFromModel(Math.Round(Transform.CropBottom * 100, 1));
+
+            foreach (var parameter in new[] { TransformX, TransformY, TransformScale, TransformRotation, TransformOpacity })
+                parameter.IsEditable = Transform.CanEditPose;
+
+            foreach (var parameter in new[] { CropLeftParameter, CropTopParameter, CropRightParameter, CropBottomParameter })
+                parameter.IsEditable = Transform.IsEditable;
         }
 
         private void RebuildEffects(ClipViewModel? clip)

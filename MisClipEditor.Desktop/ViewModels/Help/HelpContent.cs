@@ -106,9 +106,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Zooming and Scrolling",
                 "Zoom in on the timeline down to individual frames.",
                 [
-                    "Scroll over the tracks to zoom. The time under the pointer stays in place.",
+                    "Scroll over the tracks moves them vertically, just like scrolling over the track headers. The “−” and “+” buttons on the right side of the toolbar also change the zoom.",
                     "Shift + scroll moves the timeline horizontally.",
-                    "Ctrl + scroll over the tracks moves them vertically, just like scrolling over the track headers. The “−” and “+” buttons on the right side of the toolbar also change the zoom."
+                    "Ctrl + scroll over the tracks to zoom. The time under the pointer stays in place."
                 ],
                 "zoom.png"),
 
@@ -132,6 +132,18 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Set exact values with the inspector sliders: Position X, Position Y, Scale, Rotation, Opacity, and the four crop controls. Reset restores the default values; Fill Frame scales the visible area to cover the frame.",
                     "A smaller or transparent clip on an upper video track reveals lower tracks through empty areas, allowing picture-in-picture and overlays.",
                     "These controls are available only for clips on video tracks. The frame is hidden during playback."
+                ],
+                null),
+
+            new("Keyframes",
+                "Position, scale, rotation, and opacity can change over time.",
+                [
+                    "Select a clip and position the playhead over it at the desired time. Click the ◆ diamond in the inspector’s Position and Appearance section or press K. A yellow diamond appears on the clip, indicating that it is animated.",
+                    "Move the playhead to another time and change the position, scale, rotation, or opacity using the frame in the player or the sliders. A new keyframe is created, and values transition smoothly between keyframes.",
+                    "Use ◀ and ▶ to navigate to the previous or next keyframe. Press ◆ or K again while on a keyframe to remove it.",
+                    "Clear Animation stops the animation and keeps the clip at its current position. Reset restores the default values and also removes the animation.",
+                    "Keyframes move with the clip and remain in place when trimming. Splitting a clip creates a keyframe at the split point in both parts. A clip can have up to 30 keyframes.",
+                    "Clip cropping is not animated; it remains the same throughout the clip."
                 ],
                 null),
 
@@ -219,11 +231,12 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("S", "Split the selected clip at the playhead"),
                 new("Ctrl + D", "Duplicate the selected clip to the right of the original"),
                 new("Delete", "Delete the selected clip"),
+                new("K", "Add or remove a keyframe at the playhead position"),
                 new("Double-click a track name", "Rename track"),
                 new("Alt (while dragging)", "Disable snapping"),
-                new("Scroll over tracks", "Change zoom"),
+                new("Scroll over tracks", "Scroll tracks vertically"),
                 new("Shift + scroll", "Scroll through time"),
-                new("Ctrl + scroll", "Scroll tracks vertically"),
+                new("Ctrl + scroll", "Change zoom"),
                 new("Scroll over track headers", "Scroll tracks vertically"),
                 new("Click or drag on the ruler", "Move the playhead"),
                 new("Alt (dragging the player frame)", "Disable snapping")

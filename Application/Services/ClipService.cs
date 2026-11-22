@@ -58,10 +58,18 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged($"volume:{clipId}", "Change volume");
         }
 
-        public void SetTransform(Guid trackId, Guid clipId, ClipTransform transform)
+        public void SetTransform(
+            Guid trackId, Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe>? keyframes = null)
         {
-            GetTrack(trackId).SetClipTransform(clipId, transform);
+            GetTrack(trackId).SetClipTransform(clipId, transform, keyframes);
             session.NotifyChanged($"transform:{clipId}", "Change position and appearance");
+        }
+
+        public void SetAnimation(
+            Guid trackId, Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe> keyframes, string description)
+        {
+            GetTrack(trackId).SetClipTransform(clipId, transform, keyframes);
+            session.NotifyChanged(description: description);
         }
 
         public void AddEffect(Guid trackId, Guid clipId, ClipEffect effect)
