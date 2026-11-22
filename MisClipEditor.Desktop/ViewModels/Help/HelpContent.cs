@@ -106,9 +106,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Zooming and Scrolling",
                 "Zoom in on the timeline down to individual frames.",
                 [
-                    "Scroll over the tracks to zoom. The time under the pointer stays in place.",
+                    "Scroll over the tracks moves them vertically, just like scrolling over the track headers. The “−” and “+” buttons on the right side of the toolbar also change the zoom.",
                     "Shift + scroll moves the timeline horizontally.",
-                    "Ctrl + scroll over the tracks moves them vertically, just like scrolling over the track headers. The “−” and “+” buttons on the right side of the toolbar also change the zoom."
+                    "Ctrl + scroll over the tracks to zoom. The time under the pointer stays in place."
                 ],
                 "zoom.png"),
 
@@ -234,9 +234,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("K", "Add or remove a keyframe at the playhead position"),
                 new("Double-click a track name", "Rename track"),
                 new("Alt (while dragging)", "Disable snapping"),
-                new("Scroll over tracks", "Change zoom"),
+                new("Scroll over tracks", "Scroll tracks vertically"),
                 new("Shift + scroll", "Scroll through time"),
-                new("Ctrl + scroll", "Scroll tracks vertically"),
+                new("Ctrl + scroll", "Change zoom"),
                 new("Scroll over track headers", "Scroll tracks vertically"),
                 new("Click or drag on the ruler", "Move the playhead"),
                 new("Alt (dragging the player frame)", "Disable snapping")
