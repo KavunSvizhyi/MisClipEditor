@@ -2,6 +2,7 @@
 using FFMpegCore.Arguments;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Application.Rendering;
+using System.Text;
 
 namespace MisClipEditor.Infrastructure.Rendering
 {
@@ -31,6 +32,11 @@ namespace MisClipEditor.Infrastructure.Rendering
                 .OutputToFile(outputPath, true, o =>
                 {
                     o.WithCustomArgument($"-filter_complex \"{plan.FilterComplex}\" -map [vout] -map [aout]");
+
+                    o.WithCustomArgument(
+                        "-map_metadata -1 -map_chapters -1 " +
+                        $"-metadata title={Quote(request.Project.Name)} " +
+                        $"-metadata artist={Quote(ExportMetadata.Author)}");
 
                     switch (request.Settings.Format)
                     {
@@ -92,6 +98,32 @@ namespace MisClipEditor.Infrastructure.Rendering
             }
 
             progress?.Report(new RenderProgress(100, plan.TotalDuration));
+        }
+
+        private static string Quote(string value)
+        {
+            var result = new StringBuilder("\"");
+            var backslashes = 0;
+
+            foreach (var c in value.Select(ch => char.IsControl(ch) ? ' ' : ch))
+            {
+                if (c == '\\')
+                {
+                    backslashes++;
+                }
+                else if (c == '"')
+                {
+                    result.Append('\\', backslashes * 2 + 1).Append('"');   
+                    backslashes = 0;
+                }
+                else
+                {
+                    result.Append('\\', backslashes).Append(c);
+                    backslashes = 0;
+                }
+            }
+
+            return result.Append('\\', backslashes * 2).Append('"').ToString();
         }
 
         private static void TryDelete(string path)
