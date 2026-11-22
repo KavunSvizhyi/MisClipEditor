@@ -129,10 +129,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             var ownIndex = IndexOfTrack(clip.TrackId);
             if (ownIndex < 0)
-            {
-                Trace.WriteLine($"[Drag] PreviewMove: clip track {clip.TrackId} not found among {Tracks.Count} tracks");
                 return new ClipPreview(-1, proposedStart, clip.Duration, false);
-            }
 
             var own = Tracks[ownIndex];
 
@@ -151,13 +148,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 targetIndex = ownIndex;
             }
 
-            var free = IsFree(target, start, clip.Duration, clip.Id);
-
-            Trace.WriteLine(
-                $"[Drag] PreviewMove: source={ownIndex}, slot={slot.TrackIndex}/{slot.Gap}, " +
-                $"target={targetIndex}, start={start.TotalSeconds:0.00}s, free={free}");
-
-            return new ClipPreview(targetIndex, start, clip.Duration, free);
+            return new ClipPreview(targetIndex, start, clip.Duration, IsFree(target, start, clip.Duration, clip.Id));
         }
 
         private int IndexOfTrack(Guid id)

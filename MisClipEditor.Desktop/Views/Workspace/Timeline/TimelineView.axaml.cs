@@ -23,8 +23,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private double _grabSeconds;  
         private bool _dragging;
 
-        private string? _lastSummary;
-
         private ClipPreview? _dropPreview;
 
         public TimelineView()
@@ -171,8 +169,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             }
             catch (Exception ex)
             {
-                // Без цього збій лишав кліп затемненим без привида й без жодного повідомлення
-                Trace.WriteLine($"[Drag] error while moving: {ex}");
                 EndDrag();
                 e.Pointer.Capture(null);
                 _ = timeline.ReportErrorAsync("Could not drag clip", ex);
@@ -193,7 +189,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
                 _dragging = true;
                 clip.IsDragging = true;
-                Trace.WriteLine($"[Drag] started: mode={_mode}, clip='{clip.Name}'");
             }
 
             var snap = !e.KeyModifiers.HasFlag(KeyModifiers.Alt);
@@ -217,13 +212,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
                 _preview = timeline.PreviewTrimEnd(clip, pointerTime, snap);
             }
 
-            var summary = $"track={_preview.TrackIndex}, new track={_preview.NewTrackGap}, valid={_preview.IsValid}";
-            if (summary != _lastSummary)
-            {
-                _lastSummary = summary;
-                Trace.WriteLine($"[Drag] preview: {summary}");
-            }
-
             ShowGhost(_preview, timeline.PixelsPerSecond);
         }
 
@@ -234,10 +222,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             var (mode, clip, preview, wasDragging) = (_mode, _clip, _preview, _dragging);
             EndDrag();
             e.Pointer.Capture(null);
-
-            Trace.WriteLine(
-                $"[Drag] released: mode={mode}, was dragging={wasDragging}, " +
-                $"preview={(preview is null ? "none" : $"track={preview.TrackIndex}, valid={preview.IsValid}")}");
 
             if (!wasDragging || preview is null || DataContext is not TimelineViewModel timeline) return;
 
@@ -258,7 +242,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             }
             catch (Exception ex)
             {
-                Trace.WriteLine($"[Drag] error while applying change: {ex}");
                 await timeline.ReportErrorAsync("Could not apply change", ex);
             }
         }
@@ -266,8 +249,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private void OnTracksCaptureLost(object? sender, PointerCaptureLostEventArgs e)
         {
             if (_mode == DragMode.None) return;
-
-            Trace.WriteLine("[Drag] pointer capture lost before button release");
             EndDrag();
         }
 
@@ -279,7 +260,6 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             _clip = null;
             _preview = null;
             _dragging = false;
-            _lastSummary = null;
             HideGhost();
         }
 
