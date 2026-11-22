@@ -85,7 +85,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Splitting, Duplicating and Deleting Clips",
                 "Split a clip at the desired position.",
                 [
-                    "Click the ruler to position the red playhead.",
+                    "Клацніть по лінійці, щоб поставити червоний курсор (playhead) у потрібне місце. Курсор також стає в точку, у яку ви клацнули по кліпу.",
                     "Select a clip and choose ✂ on the timeline toolbar or press S. The right part becomes selected.",
                     "Ctrl+D (or the ⧉ button) duplicates the selected clip. The copy is placed immediately to its right, and later clips on that track shift by the copy’s duration. The copy retains its effects, volume, and transform.",
                     "Delete the selected clip with 🗑 or the Delete key."
