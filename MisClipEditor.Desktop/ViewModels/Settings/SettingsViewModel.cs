@@ -17,14 +17,16 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         private readonly ISettingsService _settings;
         private readonly IFFmpegToolchain _toolchain;
         private readonly IFilePickerService _files;
+        private readonly IProxyService _proxies;
         private bool _syncing; 
 
         public SettingsViewModel(
-            ISettingsService settings, IFFmpegToolchain toolchain, IFilePickerService files)
+            ISettingsService settings, IFFmpegToolchain toolchain, IFilePickerService files, IProxyService proxies)
         {
             _settings = settings;
             _toolchain = toolchain;
             _files = files;
+            _proxies = proxies;
 
             var current = settings.Current;
 
@@ -48,6 +50,15 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             ];
             _accentText = current.AccentColor ?? string.Empty;
             MarkSelectedAccent(current.AccentColor);
+
+            ProxyModes =
+            [
+                new ProxyModeOption(ProxyMode.Off, "Disabled"),
+                new ProxyModeOption(ProxyMode.Auto, "High-resolution videos only (above Full HD)"),
+                new ProxyModeOption(ProxyMode.All, "All videos")
+            ];
+            _selectedProxyMode = ProxyModes.First(m => m.Mode == current.ProxyMode);
+            _ = RefreshProxyCacheAsync();
 
             _ffmpegFolderText = FfmpegFolderDisplay();
             _hasCustomFfmpeg = current.FfmpegFolder is not null;
@@ -223,5 +234,39 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             ExportFolderText = DefaultExportText;
             HasExportFolder = false;
         }
+
+        public IReadOnlyList<ProxyModeOption> ProxyModes { get; }
+
+        [ObservableProperty]
+        private ProxyModeOption? _selectedProxyMode;
+
+        partial void OnSelectedProxyModeChanged(ProxyModeOption? value)
+        {
+            if (value is null) return;
+            _settings.Update(s => s with { ProxyMode = value.Mode });
+        }
+
+        [ObservableProperty]
+        private string _proxyCacheText = "Cache size: calculating…";
+
+        [RelayCommand]
+        private async Task ClearProxyCacheAsync()
+        {
+            await Task.Run(_proxies.ClearCache);
+            await RefreshProxyCacheAsync();
+        }
+
+        private async Task RefreshProxyCacheAsync()
+        {
+            var size = await Task.Run(_proxies.GetCacheSize);
+            ProxyCacheText = $"Proxy cache size: {FormatSize(size)}";
+        }
+
+        private static string FormatSize(long bytes) => bytes switch
+        {
+            < 1024 * 1024 => $"{bytes / 1024.0:0} KB",
+            < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} MB",
+            _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} GB"
+        };
     }
 }

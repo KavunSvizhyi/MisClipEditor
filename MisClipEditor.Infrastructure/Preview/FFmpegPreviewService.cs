@@ -5,7 +5,7 @@ using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure.Preview
 {
-    public sealed class FFmpegPreviewService(IObjectImageProvider objects) : IPreviewService
+    public sealed class FFmpegPreviewService(IObjectImageProvider objects, IProxyService proxies) : IPreviewService
     {
         private const double MaxPreviewFps = 30;
 
@@ -15,7 +15,7 @@ namespace MisClipEditor.Infrastructure.Preview
             VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
-            return RenderCompositeAsync(PreviewPlanner.ClipsAt(project, time, objects), time, size, ct);
+            return RenderCompositeAsync(PreviewPlanner.ClipsAt(project, time, objects, proxies), time, size, ct);
         }
 
         private static async Task<PreviewFrame> RenderCompositeAsync(
@@ -41,7 +41,7 @@ namespace MisClipEditor.Infrastructure.Preview
             VideoProject project, TimeSpan time, Guid clipId, int width, CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
-            var visible = PreviewPlanner.ClipsAt(project, time, objects);
+            var visible = PreviewPlanner.ClipsAt(project, time, objects, proxies);
             var selected = visible.FirstOrDefault(c => c.Id == clipId);
             var others = visible.Where(c => c.Id != clipId).ToList();
 
@@ -85,7 +85,7 @@ namespace MisClipEditor.Infrastructure.Preview
         {
             var size = PreviewSize.For(project.Settings, width);
             var fps = Math.Min(project.Settings.FrameRate, MaxPreviewFps);
-            var segments = PreviewPlanner.Plan(project, from, project.Timeline.Duration, objects);
+            var segments = PreviewPlanner.Plan(project, from, project.Timeline.Duration, objects, proxies);
 
             FFmpegRun? warm = null;
 

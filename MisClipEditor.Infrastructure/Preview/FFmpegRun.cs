@@ -62,6 +62,12 @@ namespace MisClipEditor.Infrastructure.Preview
             return true;
         }
 
+        public void SetLowPriority()
+        {
+            try { _process.PriorityClass = ProcessPriorityClass.BelowNormal; }
+            catch { }
+        }
+
         public Task WaitForExitAsync(CancellationToken ct) => _process.WaitForExitAsync(ct);
 
         public string Describe()

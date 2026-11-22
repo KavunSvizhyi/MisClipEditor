@@ -1,5 +1,7 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
@@ -17,6 +19,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private readonly IDialogService _dialogs;
         private readonly IThumbnailCache _thumbnails;
         private readonly ClipService _clips;
+        private readonly IProxyService _proxies;
 
         public MediaPanelViewModel(
             MediaService media,
@@ -24,7 +27,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             ProjectSession session,
             IFilePickerService files,
             IDialogService dialogs,
-            IThumbnailCache thumbnails)
+            IThumbnailCache thumbnails,
+            IProxyService proxies)
             : base(SidePanelKind.Media, "Imported files")
         {
             _media = media;
@@ -33,7 +37,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             _files = files;
             _dialogs = dialogs;
             _thumbnails = thumbnails;
+            _proxies = proxies;
 
+            _proxies.StatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshProxyStatus);
             Assets.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
 
             _session.Changed += SyncAssets;
@@ -136,13 +142,34 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             {
                 if (Assets.Any(vm => vm.Id == asset.Id)) continue;
 
-                var tile = new MediaAssetViewModel(asset, _thumbnails, RemoveAsync, AddToTimelineAsync);
+                var tile = new MediaAssetViewModel(asset, _thumbnails, RemoveAsync, AddToTimelineAsync)
+                {
+                    ProxyRetry = RetryProxy
+                };
+                tile.UpdateProxy(_proxies.GetStatus(asset));
                 Assets.Add(tile);
-                _ = tile.LoadThumbnailAsync();  
+                _ = tile.LoadThumbnailAsync();
             }
 
             if (SelectedAsset is not null && !Assets.Contains(SelectedAsset))
                 SelectedAsset = null;
+        }
+
+        private void RefreshProxyStatus()
+        {
+            if (_session.Current is not { } project) return;
+
+            foreach (var tile in Assets)
+            {
+                if (project.Assets.FirstOrDefault(a => a.Id == tile.Id) is { } asset)
+                    tile.UpdateProxy(_proxies.GetStatus(asset));
+            }
+        }
+
+        private void RetryProxy(MediaAssetViewModel tile)
+        {
+            if (_session.Current?.Assets.FirstOrDefault(a => a.Id == tile.Id) is { } asset)
+                _proxies.Retry(asset);
         }
     }
 }

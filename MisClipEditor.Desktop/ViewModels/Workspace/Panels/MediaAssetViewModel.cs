@@ -1,6 +1,7 @@
 ﻿using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Media;
@@ -52,5 +53,36 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
         [RelayCommand]
         private Task AddToTimeline() => addToTimeline(this);
+
+        internal Action<MediaAssetViewModel>? ProxyRetry { get; init; }
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ShowProxy))]
+        private string _proxyText = string.Empty;
+
+        [ObservableProperty]
+        private bool _proxyFailed;
+
+        [ObservableProperty]
+        private string? _proxyError;
+
+        public bool ShowProxy => ProxyText.Length > 0;
+
+        public void UpdateProxy(ProxyStatus status)
+        {
+            ProxyFailed = status.State == ProxyState.Failed;
+            ProxyError = status.Error;
+            ProxyText = status.State switch
+            {
+                ProxyState.Queued => "Proxy: queued",
+                ProxyState.Building => $"Proxy: {status.Percent:0}%",
+                ProxyState.Ready => "Proxy ready",
+                ProxyState.Failed => "Proxy: failed",
+                _ => string.Empty
+            };
+        }
+
+        [RelayCommand]
+        private void RetryProxy() => ProxyRetry?.Invoke(this);
     }
 }

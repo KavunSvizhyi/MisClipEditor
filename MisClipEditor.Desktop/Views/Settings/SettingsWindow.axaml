@@ -5,142 +5,171 @@
         x:DataType="vm:SettingsViewModel"
         Title="Settings"
         Width="{DynamicResource SettingsDialogWidth}"
-        SizeToContent="Height"
+        Height="{DynamicResource SettingsDialogHeight}"
         CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBackgroundBrush}">
 
-    <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
 
-        <TextBlock Text="Settings"
-                   FontSize="{DynamicResource FontSizeTitle}"
-                   FontWeight="SemiBold" />
+            <TextBlock Text="Settings"
+                       FontSize="{DynamicResource FontSizeTitle}"
+                       FontWeight="SemiBold" />
 
-        <!-- Вигляд -->
-        <Border Classes="card">
-            <StackPanel Spacing="{DynamicResource SpaceM}">
+            <!-- Вигляд -->
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                <TextBlock Text="Appearance" FontWeight="SemiBold" />
+                    <TextBlock Text="Appearance" FontWeight="SemiBold" />
 
-                <StackPanel Spacing="{DynamicResource SpaceXS}">
-                    <TextBlock Text="Theme" Classes="secondary" />
-                    <ComboBox HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding Themes}"
-                              SelectedItem="{Binding SelectedTheme}" />
+                    <StackPanel Spacing="{DynamicResource SpaceXS}">
+                        <TextBlock Text="Theme" Classes="secondary" />
+                        <ComboBox HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Themes}"
+                                  SelectedItem="{Binding SelectedTheme}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="{DynamicResource SpaceXS}">
+                        <TextBlock Text="Accent color" Classes="secondary" />
+
+                        <ItemsControl ItemsSource="{Binding Accents}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AccentOption">
+                                    <Button Classes="accent-swatch"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).PickAccentCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding Title}">
+                                        <Ellipse Fill="{Binding Brush}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+                            <TextBlock Text="Custom color" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding AccentText, Mode=TwoWay}"
+                                     PlaceholderText="#RRGGBB"
+                                     MaxLength="7" />
+                        </Grid>
+
+                        <TextBlock Text="Enter a color in #RRGGBB format, for example #8B5CF6."
+                                   Classes="danger"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   IsVisible="{Binding HasAccentError}" />
+                        <TextBlock Text="Very light colors may reduce the contrast of white button text."
+                                   Classes="secondary"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
                 </StackPanel>
+            </Border>
 
-                <StackPanel Spacing="{DynamicResource SpaceXS}">
-                    <TextBlock Text="Accent color" Classes="secondary" />
+            <!-- FFmpeg -->
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                    <ItemsControl ItemsSource="{Binding Accents}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:AccentOption">
-                                <Button Classes="accent-swatch"
-                                        Classes.selected="{Binding IsSelected}"
-                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).PickAccentCommand}"
-                                        CommandParameter="{Binding}"
-                                        ToolTip.Tip="{Binding Title}">
-                                    <Ellipse Fill="{Binding Brush}" />
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
-                        <TextBlock Text="Custom color" VerticalAlignment="Center" />
-                        <TextBox Grid.Column="1"
-                                 Text="{Binding AccentText, Mode=TwoWay}"
-                                 PlaceholderText="#RRGGBB"
-                                 MaxLength="7" />
-                    </Grid>
-
-                    <TextBlock Text="Enter a color in #RRGGBB format, for example #8B5CF6."
-                               Classes="danger"
-                               FontSize="{DynamicResource FontSizeCaption}"
-                               IsVisible="{Binding HasAccentError}" />
-                    <TextBlock Text="Very light colors may reduce the contrast of white button text."
+                    <TextBlock Text="FFmpeg" FontWeight="SemiBold" />
+                    <TextBlock Text="Folder containing ffmpeg and ffprobe. If not set, the application uses the bundled folder or the system PATH."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
+
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+                        <TextBox IsReadOnly="True"
+                                 Text="{Binding FfmpegFolderText, Mode=OneWay}"
+                                 ToolTip.Tip="{Binding FfmpegFolderText}" />
+                        <Button Grid.Column="1"
+                                Content="Browse…"
+                                Command="{Binding BrowseFfmpegCommand}" />
+                        <Button Grid.Column="2"
+                                Content="Reset"
+                                Command="{Binding ResetFfmpegCommand}"
+                                IsEnabled="{Binding HasCustomFfmpeg}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+                        <TextBlock Text="{Binding FfmpegStatus}"
+                                   Classes.success="{Binding IsFfmpegOk}"
+                                   Classes.danger="{Binding IsFfmpegFailed}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="Check"
+                                Command="{Binding CheckFfmpegCommand}" />
+                    </Grid>
+
                 </StackPanel>
+            </Border>
 
+            <!-- Експорт -->
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                    <TextBlock Text="Export" FontWeight="SemiBold" />
+                    <TextBlock Text="The folder suggested by the export window by default."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}" />
+
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+                        <TextBox IsReadOnly="True"
+                                 Text="{Binding ExportFolderText, Mode=OneWay}"
+                                 ToolTip.Tip="{Binding ExportFolderText}" />
+                        <Button Grid.Column="1"
+                                Content="Browse…"
+                                Command="{Binding BrowseExportFolderCommand}" />
+                        <Button Grid.Column="2"
+                                Content="Reset"
+                                Command="{Binding ClearExportFolderCommand}"
+                                IsEnabled="{Binding HasExportFolder}" />
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <!-- Проксі -->
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                    <TextBlock Text="Proxies for Preview" FontWeight="SemiBold" />
+                    <TextBlock Text="Smaller copies of demanding videos (such as 4K) make playback smoother. They are created in the background and stored on disk. Exports always use the original files."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                    <ComboBox HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding ProxyModes}"
+                              SelectedItem="{Binding SelectedProxyMode}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+                        <TextBlock Text="{Binding ProxyCacheText}"
+                                   Classes="secondary"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="Clear Cache"
+                                Command="{Binding ClearProxyCacheCommand}"
+                                ToolTip.Tip="Delete all proxies. They will be recreated the next time a project is opened." />
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Close"
+                        Classes="primary"
+                        IsDefault="True"
+                        Click="OnCloseClick" />
             </StackPanel>
-        </Border>
 
-        <!-- FFmpeg -->
-        <Border Classes="card">
-            <StackPanel Spacing="{DynamicResource SpaceM}">
-
-                <TextBlock Text="FFmpeg" FontWeight="SemiBold" />
-                <TextBlock Text="Folder containing ffmpeg and ffprobe. If not set, the application uses the bundled folder or the system PATH."
-                           Classes="secondary"
-                           FontSize="{DynamicResource FontSizeCaption}"
-                           TextWrapping="Wrap" />
-
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-                    <TextBox IsReadOnly="True"
-                             Text="{Binding FfmpegFolderText, Mode=OneWay}"
-                             ToolTip.Tip="{Binding FfmpegFolderText}" />
-                    <Button Grid.Column="1"
-                            Content="Browse…"
-                            Command="{Binding BrowseFfmpegCommand}" />
-                    <Button Grid.Column="2"
-                            Content="Reset"
-                            Command="{Binding ResetFfmpegCommand}"
-                            IsEnabled="{Binding HasCustomFfmpeg}" />
-                </Grid>
-
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
-                    <TextBlock Text="{Binding FfmpegStatus}"
-                               Classes.success="{Binding IsFfmpegOk}"
-                               Classes.danger="{Binding IsFfmpegFailed}"
-                               TextWrapping="Wrap"
-                               VerticalAlignment="Center" />
-                    <Button Grid.Column="1"
-                            Content="Check"
-                            Command="{Binding CheckFfmpegCommand}" />
-                </Grid>
-
-            </StackPanel>
-        </Border>
-
-        <!-- Експорт -->
-        <Border Classes="card">
-            <StackPanel Spacing="{DynamicResource SpaceM}">
-
-                <TextBlock Text="Export" FontWeight="SemiBold" />
-                <TextBlock Text="The folder suggested by the export window by default."
-                           Classes="secondary"
-                           FontSize="{DynamicResource FontSizeCaption}" />
-
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-                    <TextBox IsReadOnly="True"
-                             Text="{Binding ExportFolderText, Mode=OneWay}"
-                             ToolTip.Tip="{Binding ExportFolderText}" />
-                    <Button Grid.Column="1"
-                            Content="Browse…"
-                            Command="{Binding BrowseExportFolderCommand}" />
-                    <Button Grid.Column="2"
-                            Content="Reset"
-                            Command="{Binding ClearExportFolderCommand}"
-                            IsEnabled="{Binding HasExportFolder}" />
-                </Grid>
-
-            </StackPanel>
-        </Border>
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Close"
-                    Classes="primary"
-                    IsDefault="True"
-                    Click="OnCloseClick" />
         </StackPanel>
-
-    </StackPanel>
+    </ScrollViewer>
 </Window>

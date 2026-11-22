@@ -60,6 +60,9 @@
                                     <MenuItem Header="Add to the timeline" Command="{Binding AddToTimelineCommand}" />
                                     <MenuItem Header="Delete from the project"
                                               Command="{Binding RemoveCommand}" />
+                                    <MenuItem Header="Regenerate Proxy"
+                                              Command="{Binding RetryProxyCommand}"
+                                              IsVisible="{Binding ProxyFailed}" />
                                 </ContextMenu>
                             </StackPanel.ContextMenu>
 
@@ -92,6 +95,12 @@
                             <TextBlock Text="{Binding Details}"
                                        Classes="secondary"
                                        FontSize="{DynamicResource FontSizeCaption}" />
+                            <TextBlock Text="{Binding ProxyText}"
+                                       Classes="secondary"
+                                       Classes.danger="{Binding ProxyFailed}"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       ToolTip.Tip="{Binding ProxyError}"
+                                       IsVisible="{Binding ShowProxy}" />
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

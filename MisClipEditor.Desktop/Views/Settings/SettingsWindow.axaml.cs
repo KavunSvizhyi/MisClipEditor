@@ -10,6 +10,12 @@ namespace MisClipEditor.Desktop.Views.Settings
         {
             InitializeComponent();
 
+            Opened += (_, _) =>
+            {
+                if (Screens.ScreenFromWindow(this) is { } screen)
+                    MaxHeight = Math.Max(400, screen.WorkingArea.Height / screen.Scaling - 40);
+            };
+
             KeyDown += (_, e) =>
             {
                 if (e.Key == Key.Escape) Close();
