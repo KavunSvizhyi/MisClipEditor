@@ -25,6 +25,7 @@
         <KeyBinding Gesture="Ctrl+Y" Command="{Binding Header.RedoCommand}" />
         <KeyBinding Gesture="F1" Command="{Binding Header.OpenHelpCommand}" />
         <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding Header.OpenSettingsCommand}" />
+        <KeyBinding Gesture="F2" Command="{Binding Header.BeginRenameCommand}" />
     </Window.KeyBindings>
 
     <DockPanel>

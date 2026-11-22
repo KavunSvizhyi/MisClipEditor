@@ -5,6 +5,8 @@ using System.Text;
 
 namespace MisClipEditor.Application.Projects
 {
+    public sealed record ProjectEdit(string? CoalesceKey, string? Description);
+
     public sealed class ProjectSession
     {
         public VideoProject? Current { get; private set; }
@@ -12,9 +14,7 @@ namespace MisClipEditor.Application.Projects
         public bool IsDirty { get; private set; }
 
         public event Action? Changed;
-
-        public event Action<string?>? Edited;
-
+        public event Action<ProjectEdit>? Edited;
         public event Action? Saved;
 
         public void Open(VideoProject project, string? filePath = null)
@@ -43,10 +43,10 @@ namespace MisClipEditor.Application.Projects
         public VideoProject Require() =>
             Current ?? throw new InvalidOperationException("No project is open.");
 
-        public void NotifyChanged(string? coalesceKey = null)
+        public void NotifyChanged(string? coalesceKey = null, string? description = null)
         {
             IsDirty = true;
-            Edited?.Invoke(coalesceKey); 
+            Edited?.Invoke(new ProjectEdit(coalesceKey, description));  
             Changed?.Invoke();
         }
 

@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services;
@@ -47,12 +48,16 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             {
                 UndoCommand.NotifyCanExecuteChanged();
                 RedoCommand.NotifyCanExecuteChanged();
+                OnPropertyChanged(nameof(UndoLabel));
+                OnPropertyChanged(nameof(RedoLabel));
             };
 
             _navigation.Navigated += () => GoToStartCommand.NotifyCanExecuteChanged();
 
             _session.Changed += () =>
             {
+                if (_session.Current is null) IsRenaming = false;
+
                 OnPropertyChanged(nameof(ProjectName));
                 OnPropertyChanged(nameof(HasProject));
                 OnPropertyChanged(nameof(IsDirty));
@@ -60,15 +65,51 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
                 ExportCommand.NotifyCanExecuteChanged();
                 SaveCommand.NotifyCanExecuteChanged();
                 SaveAsCommand.NotifyCanExecuteChanged();
+                BeginRenameCommand.NotifyCanExecuteChanged();
             };
         }
 
+        public string UndoLabel => Label("Undo", _history.UndoDescription);
+        public string RedoLabel => Label("Redo", _history.RedoDescription);
         public string ProjectName => _session.Current?.Name ?? string.Empty;
         public bool HasProject => _session.Current is not null;
         public bool IsDirty => _session.IsDirty;
 
+        [ObservableProperty]
+        private bool _isRenaming;
+
+        [ObservableProperty]
+        private string _renameText = string.Empty;
+
+        private bool CanRename() => _session.Current is not null;
+
+        [RelayCommand(CanExecute = nameof(CanRename))]
+        private void BeginRename()
+        {
+            RenameText = ProjectName;
+            IsRenaming = true;
+        }
+
+        [RelayCommand]
+        private void CommitRename()
+        {
+            if (!IsRenaming) return;
+            IsRenaming = false;
+
+            var name = RenameText.Trim();
+            if (name.Length == 0 || name == ProjectName) return;
+
+            _projects.Rename(name);
+        }
+
+        [RelayCommand]
+        private void CancelRename() => IsRenaming = false;
+
         public string ExportHint =>
             CanExport() ? "Export video (Ctrl+E)" : "Add clips to the timeline to export";
+
+        private static string Label(string action, string? description) =>
+            string.IsNullOrEmpty(description) ? action : $"{action}: {description}";
 
         private bool CanGoToStart() => _navigation.CurrentPage is not StartViewModel;
 

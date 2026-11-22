@@ -199,8 +199,23 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
         public void PickAt(double fx, double fy) => _timeline.SelectClip(HitTest(fx, fy));
 
-        public bool IsCoveredByOtherObject(double fx, double fy) =>
-            HitTest(fx, fy) is { } top && top.Id != _timeline.SelectedClip?.Id;
+        public bool IsCoveredByOtherObject(double fx, double fy)
+        {
+            if (_timeline.SelectedClip is not { } selected) return false;
+            if (HitTest(fx, fy) is not { } top || top.Id == selected.Id) return false;
+
+            return TrackIndexOf(top.TrackId) < TrackIndexOf(selected.TrackId);
+        }
+
+        private int TrackIndexOf(Guid trackId)
+        {
+            for (var i = 0; i < _timeline.Tracks.Count; i++)
+            {
+                if (_timeline.Tracks[i].Id == trackId) return i;
+            }
+
+            return int.MaxValue;
+        }
 
         private void CommitCrop(ClipTransform from, ClipTransform to)
         {
@@ -215,7 +230,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             Commit(to with { X = from.X + dx, Y = from.Y + dy });
         }
 
-        /// <summary>Єдине місце, де перетворення змінюється: значення обмежуються межами Domain й округлюються.</summary>
         private void Commit(ClipTransform value)
         {
             if (_timeline.SelectedClip is not { IsVisual: true } clip) return;

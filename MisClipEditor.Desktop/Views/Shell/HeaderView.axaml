@@ -34,18 +34,34 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Spacing="{DynamicResource SpaceS}"
-                            IsHitTestVisible="False"
                             IsVisible="{Binding HasProject}">
 
-                    <TextBlock Text="{Binding ProjectName}"
-                               Classes="secondary"
-                               MaxWidth="480"
-                               TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Center" />
+                    <!-- Назва доступна для кліків -->
+                    <Border x:Name="ProjectNameHost"
+                            Background="Transparent"
+                            Padding="8,4"
+                            IsVisible="{Binding !IsRenaming}"
+                            ToolTip.Tip="Double-click to rename (F2)">
+                        <TextBlock Text="{Binding ProjectName}"
+                                   Classes="secondary"
+                                   MaxWidth="480"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Border>
+
+                    <TextBox x:Name="RenameBox"
+                             Width="280"
+                             Height="28"
+                             MinHeight="0"
+                             Padding="8,0"
+                             VerticalContentAlignment="Center"
+                             MaxLength="100"
+                             Text="{Binding RenameText, Mode=TwoWay}"
+                             IsVisible="{Binding IsRenaming}" />
 
                     <StackPanel Orientation="Horizontal"
                                 Spacing="{DynamicResource SpaceXS}"
                                 VerticalAlignment="Center"
+                                IsHitTestVisible="False"
                                 IsVisible="{Binding IsDirty}">
                         <Ellipse Width="{DynamicResource UnsavedIndicatorSize}"
                                  Height="{DynamicResource UnsavedIndicatorSize}"
@@ -84,10 +100,10 @@
                 <c:Icon Data="{DynamicResource Icon.Menu}" />
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedRight">
-                        <MenuItem Header="Undo"
+                        <MenuItem Header="{Binding UndoLabel}"
                                   InputGesture="Ctrl+Z"
                                   Command="{Binding UndoCommand}" />
-                        <MenuItem Header="Redo"
+                        <MenuItem Header="{Binding RedoLabel}"
                                   InputGesture="Ctrl+Shift+Z"
                                   Command="{Binding RedoCommand}" />
                         <Separator />
@@ -97,6 +113,9 @@
                         <MenuItem Header="Save As…"
                                   InputGesture="Ctrl+Shift+S"
                                   Command="{Binding SaveAsCommand}" />
+                        <MenuItem Header="Rename Project"
+                                  InputGesture="F2"
+                                  Command="{Binding BeginRenameCommand}" />
                         <Separator />
                         <MenuItem Header="Export…"
                                   InputGesture="Ctrl+E"

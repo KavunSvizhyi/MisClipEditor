@@ -11,6 +11,10 @@
              x:DataType="vm:WorkspaceViewModel"
              Focusable="True">
 
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+D" Command="{Binding Timeline.DuplicateCommand}" />
+    </UserControl.KeyBindings>
+
     <Grid x:Name="WorkspaceGrid" ColumnDefinitions="Auto,320,Auto,*">
 
         <workspace:NavigationRailView Grid.Column="0" DataContext="{Binding Rail}" />

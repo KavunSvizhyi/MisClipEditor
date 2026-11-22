@@ -9,14 +9,29 @@
 
         <Border.ContextMenu>
             <ContextMenu>
+                <MenuItem Header="Rename Track" Command="{Binding BeginRenameCommand}" />
                 <MenuItem Header="Delete Track" Command="{Binding RemoveCommand}" />
             </ContextMenu>
         </Border.ContextMenu>
 
         <Grid ColumnDefinitions="*,Auto,Auto">
 
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <StackPanel VerticalAlignment="Center"> 
+
+                <TextBlock Text="{Binding Name}"
+                           TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding !IsRenaming}"
+                           ToolTip.Tip="Double-click to rename" />
+
+                <TextBox x:Name="RenameBox"
+                         Height="24"
+                         MinHeight="0"
+                         Padding="6,0"
+                         VerticalContentAlignment="Center"
+                         MaxLength="40"
+                         Text="{Binding RenameText, Mode=TwoWay}"
+                         IsVisible="{Binding IsRenaming}" />
+
                 <TextBlock Text="{Binding KindText}"
                            Classes="secondary"
                            FontSize="{DynamicResource FontSizeCaption}"
@@ -27,7 +42,7 @@
                     Classes="icon-button icon-toggle"
                     Classes.active="{Binding IsMuted}"
                     Command="{Binding ToggleMuteCommand}"
-                    ToolTip.Tip="Mute">
+                    ToolTip.Tip="Mute track">
                 <c:Icon Data="{DynamicResource Icon.Mute}" Size="{DynamicResource IconSizeS}" />
             </Button>
 
@@ -35,7 +50,7 @@
                     Classes="icon-button icon-toggle"
                     Classes.active="{Binding IsLocked}"
                     Command="{Binding ToggleLockCommand}"
-                    ToolTip.Tip="Block">
+                    ToolTip.Tip="Lock track">
                 <c:Icon Data="{DynamicResource Icon.Lock}" Size="{DynamicResource IconSizeS}" />
             </Button>
 

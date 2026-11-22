@@ -47,6 +47,34 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [ObservableProperty]
         private bool _isLocked;
 
+        [ObservableProperty]
+        private bool _isRenaming;
+
+        [ObservableProperty]
+        private string _renameText = string.Empty;
+
+        [RelayCommand]
+        private void BeginRename()
+        {
+            RenameText = Name;
+            IsRenaming = true;
+        }
+
+        [RelayCommand]
+        private void CommitRename()
+        {
+            if (!IsRenaming) return;
+            IsRenaming = false;
+
+            var name = RenameText.Trim();
+            if (name.Length == 0 || name == Name) return;
+
+            _tracks.Update(Id, name: name);   
+        }
+
+        [RelayCommand]
+        private void CancelRename() => IsRenaming = false;
+
         public ObservableCollection<ClipViewModel> Clips { get; } = [];
 
         [RelayCommand]

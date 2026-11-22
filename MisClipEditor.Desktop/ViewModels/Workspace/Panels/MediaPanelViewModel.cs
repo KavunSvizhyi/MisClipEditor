@@ -8,6 +8,7 @@ using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Projects;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
@@ -40,10 +41,118 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             _proxies = proxies;
 
             _proxies.StatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshProxyStatus);
-            Assets.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
+            Assets.CollectionChanged += (_, _) =>
+            {
+                OnPropertyChanged(nameof(IsEmpty));
+                NotifyMissing();
+            };
 
             _session.Changed += SyncAssets;
             SyncAssets();
+        }
+
+        public int MissingCount => Assets.Count(a => a.IsMissing);
+        public bool HasMissing => MissingCount > 0;
+        public string MissingText => $"Missing files: {MissingCount}";
+
+        private void NotifyMissing()
+        {
+            OnPropertyChanged(nameof(MissingCount));
+            OnPropertyChanged(nameof(HasMissing));
+            OnPropertyChanged(nameof(MissingText));
+        }
+
+        private void OnTileChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MediaAssetViewModel.IsMissing))
+                NotifyMissing();
+        }
+
+        [RelayCommand]
+        private Task CheckFilesAsync() =>
+            Task.WhenAll(Assets.ToList().Select(tile => tile.CheckFileAsync()));
+
+        [RelayCommand]
+        private async Task FindInFolderAsync()
+        {
+            var folder = await _files.PickFolderAsync("Folder containing missing files", null);
+            if (folder is null) return;
+
+            var relinked = await RelinkMissingInAsync(folder);
+
+            if (relinked == 0)
+            {
+                await _dialogs.ShowMessageAsync(
+                    "No Files Found", "The selected folder and its subfolders do not contain any of the missing files.");
+            }
+        }
+
+        private async Task RelinkAsync(MediaAssetViewModel tile)
+        {
+            var path = await _files.PickMediaFileAsync(
+                $"Find File “{tile.FileName}”", Path.GetDirectoryName(tile.FilePath));
+            if (path is null) return;
+
+            try
+            {
+                await _media.RelinkAsync(tile.Id, path);
+            }
+            catch (Exception e)
+            {
+                await _dialogs.ShowErrorAsync("Could Not Relink File", e.Message);
+                return;
+            }
+
+            // Файли, що лежали поруч, шукаємо автоматично
+            if (Path.GetDirectoryName(path) is { Length: > 0 } folder)
+                await RelinkMissingInAsync(folder);
+        }
+        
+        private async Task<int> RelinkMissingInAsync(string folder)
+        {
+            if (_session.Current is not { } project) return 0;
+
+            var candidates = project.Assets.Select(a => (a.Id, a.FileName, a.FilePath)).ToList();
+
+            var missing = await Task.Run(() =>
+                candidates.Where(c => !File.Exists(c.FilePath)).ToList());
+
+            var relinked = 0;
+            var errors = new List<string>();
+
+            foreach (var (id, name, _) in missing)
+            {
+                var found = await Task.Run(() => FindFile(folder, name));
+                if (found is null) continue;
+
+                try
+                {
+                    await _media.RelinkAsync(id, found);
+                    relinked++;
+                }
+                catch (Exception e)
+                {
+                    errors.Add($"{name}: {e.Message}");
+                }
+            }
+
+            if (errors.Count > 0)
+                await _dialogs.ShowErrorAsync("Could Not Relink Some Files", string.Join(Environment.NewLine, errors));
+
+            return relinked;
+        }
+
+        private static string? FindFile(string folder, string fileName)
+        {
+            try
+            {
+                var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
+                return Directory.EnumerateFiles(folder, fileName, options).FirstOrDefault();
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         public ObservableCollection<MediaAssetViewModel> Assets { get; } = [];
@@ -140,15 +249,25 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
             foreach (var asset in assets)
             {
-                if (Assets.Any(vm => vm.Id == asset.Id)) continue;
+                var existing = Assets.FirstOrDefault(vm => vm.Id == asset.Id);
 
-                var tile = new MediaAssetViewModel(asset, _thumbnails, RemoveAsync, AddToTimelineAsync)
+                if (existing is not null &&
+                    string.Equals(existing.FilePath, asset.FilePath, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                
+                var index = existing is null ? Assets.Count : Assets.IndexOf(existing);
+                if (existing is not null) Assets.RemoveAt(index);
+
+                var tile = new MediaAssetViewModel(asset, _thumbnails, RemoveAsync, AddToTimelineAsync, RelinkAsync)
                 {
                     ProxyRetry = RetryProxy
                 };
                 tile.UpdateProxy(_proxies.GetStatus(asset));
-                Assets.Add(tile);
-                _ = tile.LoadThumbnailAsync();
+                tile.PropertyChanged += OnTileChanged;
+
+                Assets.Insert(index, tile);
+                _ = tile.LoadThumbnailAsync(); 
+                _ = tile.CheckFileAsync();
             }
 
             if (SelectedAsset is not null && !Assets.Contains(SelectedAsset))

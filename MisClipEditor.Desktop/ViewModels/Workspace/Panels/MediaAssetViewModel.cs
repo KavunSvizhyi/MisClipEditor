@@ -6,6 +6,7 @@ using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Projects;
+using System.Reflection;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
@@ -13,7 +14,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         MediaAsset asset, 
         IThumbnailCache thumbnails, 
         Func<MediaAssetViewModel, Task> remove,
-        Func<MediaAssetViewModel, Task> addToTimeline) : ViewModelBase
+        Func<MediaAssetViewModel, Task> addToTimeline,
+        Func<MediaAssetViewModel, Task> relink) : ViewModelBase
     {
         public Guid Id => asset.Id;
         public string FileName => asset.FileName;
@@ -38,6 +40,19 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             MediaKind.Image => "Icon.Image",
             _ => "Icon.Audio"
         };
+
+        [ObservableProperty]
+        private bool _isMissing;
+
+        [RelayCommand]
+        private Task Relink() => relink(this);
+
+        public async Task CheckFileAsync()
+        {
+            var path = asset.FilePath;
+
+            IsMissing = !await Task.Run(() => File.Exists(path));
+        }
 
         [ObservableProperty]
         private IImage? _thumbnail;

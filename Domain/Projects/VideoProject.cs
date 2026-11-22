@@ -99,6 +99,7 @@ namespace MisClipEditor.Domain.Projects
 
             var originalStart = clip.TimelineStart;
             source.Detach(clipId);
+
             try
             {
                 target.Attach(clip, newStart);
@@ -108,6 +109,9 @@ namespace MisClipEditor.Domain.Projects
                 source.Attach(clip, originalStart);
                 throw;
             }
+
+            if (source.Clips.Count == 0 && !source.IsLocked)
+                Timeline.RemoveTrack(source.Id);
         }
 
         public Clip AddClipOnNewTrack(
@@ -239,6 +243,40 @@ namespace MisClipEditor.Domain.Projects
                 Timeline.RemoveTrack(track.Id);
                 throw;
             }
+        }
+
+        public MediaAsset RelinkAsset(
+            Guid assetId, string filePath, MediaKind kind, TimeSpan duration,
+            int width, int height, double frameRate, bool hasAudio)
+        {
+            var index = _assets.FindIndex(a => a.Id == assetId);
+            if (index < 0)
+                throw new DomainException("Media file was not found in the project.");
+
+            var old = _assets[index];
+
+            if (kind != old.Kind)
+                throw new DomainException("The new file must be the same type as the original.");
+
+            if (_assets.Any(a => a.Id != assetId && string.Equals(a.FilePath, filePath, StringComparison.OrdinalIgnoreCase)))
+                throw new DomainException("This file is already in the project.");
+           
+            var replacement = new MediaAsset(filePath, kind, duration, width, height, frameRate, hasAudio, assetId);
+
+            var clips = Timeline.Tracks.SelectMany(t => t.Clips).Where(c => c.AssetId == assetId).ToList();
+            var usedEnd = clips.Select(c => c.SourceOut).DefaultIfEmpty(TimeSpan.Zero).Max();
+
+            if (usedEnd > replacement.SourceLimit)
+                throw new DomainException("The new file is shorter than the portion used in the project.");
+
+            var audioTrackUsesIt = Timeline.Tracks.Any(t =>
+                t.Kind == TrackKind.Audio && t.Clips.Any(c => c.AssetId == assetId));
+
+            if (audioTrackUsesIt && !hasAudio)
+                throw new DomainException("The new file has no audio, but the project uses it on an audio track.");
+
+            _assets[index] = replacement;
+            return replacement;
         }
 
         private static TrackKind TrackKindFor(MediaAsset asset) =>

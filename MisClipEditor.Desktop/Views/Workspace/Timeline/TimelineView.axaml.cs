@@ -95,6 +95,12 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             
             if (_mode != DragMode.None || AssetDragHub.Asset is not null) return;
 
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                ScrollBy(0, -e.Delta.Y * WheelStep);
+                return;
+            }
+
             if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) || Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y))
             {
                 var delta = e.Delta.X != 0 ? e.Delta.X : e.Delta.Y;
@@ -135,6 +141,9 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             timeline.SelectClip(clip);
             e.Handled = true;
 
+            if (ModeFor(e) == DragMode.Move)
+                MovePlayheadInto(timeline, clip, e.GetPosition(TracksContent).X);
+
             if (!timeline.CanEdit(clip)) return;
 
             _mode = ModeFor(e);
@@ -145,6 +154,17 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             _grabSeconds = _pressPoint.X / timeline.PixelsPerSecond - clip.Start.TotalSeconds;
 
             e.Pointer.Capture(TracksScroll);
+        }
+
+        private static void MovePlayheadInto(TimelineViewModel timeline, ClipViewModel clip, double x)
+        {
+            var position = Time(x / timeline.PixelsPerSecond);
+            var last = clip.End - TimeSpan.FromMilliseconds(1);
+
+            if (position > last) position = last;
+            if (position < clip.Start) position = clip.Start;
+
+            timeline.Playhead = position;
         }
 
         private static DragMode ModeFor(PointerPressedEventArgs e)

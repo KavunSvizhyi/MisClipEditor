@@ -99,6 +99,18 @@ namespace MisClipEditor.Domain.Projects
 
         public void RemoveEffect(ClipEffect effect) => _effects.Remove(effect);
 
+        internal Clip CreateCopy(TimeSpan timelineStart)
+        {
+            var copy = new Clip(AssetId, timelineStart, SourceIn, SourceOut, content: Content);
+            copy.SetVolume(Volume);
+            copy.SetTransform(Transform);
+
+            foreach (var effect in _effects)
+                copy.AddEffect(effect);
+
+            return copy;
+        }
+
         internal void MoveTo(TimeSpan newStart)
         {
             if (newStart < TimeSpan.Zero)

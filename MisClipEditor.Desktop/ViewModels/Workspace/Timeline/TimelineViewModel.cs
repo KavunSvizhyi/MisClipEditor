@@ -64,6 +64,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(SplitCommand))]
         [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+        [NotifyCanExecuteChangedFor(nameof(DuplicateCommand))]
         private ClipViewModel? _selectedClip;
 
         public double ContentWidth =>
@@ -122,6 +123,22 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             SelectedClip is { } clip
                 ? TryAsync("Could not delete clip", () => _clips.Remove(clip.TrackId, clip.Id))
                 : Task.CompletedTask;
+
+        private bool CanDuplicate() => SelectedClip is { } clip && CanEdit(clip);
+
+        [RelayCommand(CanExecute = nameof(CanDuplicate))]
+        private async Task DuplicateAsync()
+        {
+            if (SelectedClip is not { } clip) return;
+
+            Clip? copy = null;
+            var ok = await TryAsync("Could not duplicate clip",
+                () => copy = _clips.Duplicate(clip.TrackId, clip.Id));
+
+            if (ok && copy is not null)
+                SelectedClip = FindClip(copy.Id);
+        }
+
         public bool CanEdit(ClipViewModel clip) =>
             Tracks.FirstOrDefault(t => t.Id == clip.TrackId) is { IsLocked: false };
 
@@ -473,6 +490,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             SplitCommand.NotifyCanExecuteChanged();
             DeleteCommand.NotifyCanExecuteChanged();
+            DuplicateCommand.NotifyCanExecuteChanged();
         }
     }
 }

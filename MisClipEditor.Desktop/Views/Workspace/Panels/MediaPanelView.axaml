@@ -34,6 +34,25 @@
             </Button>
         </Grid>
 
+        <Border DockPanel.Dock="Top"
+                Margin="{DynamicResource PaddingS}"
+                Padding="{DynamicResource PaddingM}"
+                Background="{DynamicResource PanelRaisedBackgroundBrush}"
+                CornerRadius="{DynamicResource RadiusM}"
+                IsVisible="{Binding HasMissing}">
+            <StackPanel Spacing="{DynamicResource SpaceS}">
+                <TextBlock Text="{Binding MissingText}" Classes="danger" TextWrapping="Wrap" />
+                <TextBlock Text="Files were moved or deleted. Choose the folder containing them, or find each file by right-clicking its tile."
+                           Classes="secondary"
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
+                    <Button Content="Choose Folder…" Command="{Binding FindInFolderCommand}" />
+                    <Button Content="Check Again" Command="{Binding CheckFilesCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
         <Panel>
 
             <ListBox x:Name="AssetList"
@@ -57,6 +76,9 @@
 
                             <StackPanel.ContextMenu>
                                 <ContextMenu>
+                                    <MenuItem Header="Find File…"
+                                              Command="{Binding RelinkCommand}"
+                                              IsVisible="{Binding IsMissing}" />
                                     <MenuItem Header="Add to the timeline" Command="{Binding AddToTimelineCommand}" />
                                     <MenuItem Header="Delete from the project"
                                               Command="{Binding RemoveCommand}" />
@@ -101,6 +123,10 @@
                                        FontSize="{DynamicResource FontSizeCaption}"
                                        ToolTip.Tip="{Binding ProxyError}"
                                        IsVisible="{Binding ShowProxy}" />
+                            <TextBlock Text="File Not Found"
+                                       Classes="danger"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       IsVisible="{Binding IsMissing}" />
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

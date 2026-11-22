@@ -105,11 +105,11 @@ namespace MisClipEditor.Desktop.Services
                 list += $"{nl}…and {missing.Count - MaxListedMissingFiles} more";
 
             await dialogs.ShowMessageAsync(
-                "Media files not found",
-                $"The project was opened, but these files are missing from disk (they may have been moved or deleted):{nl}{nl}" +
+                "Media Files Not Found",
+                $"The project opened, but these files are missing from disk (they may have been moved or deleted):{nl}{nl}" +
                 $"{list}{nl}{nl}" +
-                "Missing files will not have thumbnails, and project export will fail " +
-                "until the files are restored.");
+                "You can relink them in the Media tab: select “Choose Folder…” or right-click a tile and select “Find File…”. " +
+                "Export is unavailable until the files are relinked.");
         }
 
         private string SuggestedName()

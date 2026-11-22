@@ -18,6 +18,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             "Get started from the start page.",
             [
                 "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
+                "Rename the project by double-clicking its name at the top, pressing F2, or using the ≡ menu.",
                 "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
                 "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
             ],
@@ -31,6 +32,17 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "To remove a file from the project, select its tile and press Delete or right-click and select “Remove from Project.” Files used on the timeline cannot be removed."
                 ],
                 "media-import.png"),
+
+            new("Missing Files",
+                "If media files are moved or deleted, you can relink them without losing your edits.",
+                [
+                    "When you open a project, the app lists files that are missing from disk. In the Media tab, their tiles are marked “File not found,” and a banner at the top shows the count.",
+                    "Right-click a tile and select “Find File…” to choose its new location. The app also searches for other missing files by name in the same folder and its subfolders.",
+                    "Select “Choose Folder…” in the banner to search one folder for all missing files. Relinking can be undone with Ctrl+Z.",
+                    "The new file must be the same type and at least as long as the portion used in the project. All clips, effects, and positions remain unchanged.",
+                    "Export is unavailable while media used by the project is missing. The export window lists the missing files."
+                ],
+                null),
 
             new("Images",
                 "Photos and images are imported like other files and placed on video tracks.",
@@ -67,7 +79,8 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag a tile or clip to the top or bottom edge of a track, or into the gap between tracks. An insertion line appears.",
                     "Video creates a video track above audio tracks; audio creates an audio track. A red line means a track of that type cannot be created there.",
                     "Video creates a video track below text tracks and above audio tracks; audio creates an audio track, and text creates a text track at the top. A red line means a track of that type cannot be created there.",
-                    "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header."
+                    "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header.",
+                    "Moving a track’s last clip to another track removes the now-empty track. Double-click a track header to rename it."
                 ],
                 "new-track.png"),
 
@@ -80,11 +93,12 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 "move-trim.png"),
 
-            new("Splitting and Deleting Clips",
+            new("Splitting, Duplicating and Deleting Clips",
                 "Split a clip at the desired position.",
                 [
-                    "Click the ruler to position the red playhead.",
+                    "Click the ruler to place the red playhead at the desired position. The playhead also moves to the point where you click a clip.",
                     "Select a clip and choose ✂ on the timeline toolbar or press S. The right part becomes selected.",
+                    "Ctrl+D (or the ⧉ button) duplicates the selected clip. The copy is placed immediately to its right, and later clips on that track shift by the copy’s duration. The copy retains its effects, volume, and transform.",
                     "Delete the selected clip with 🗑 or the Delete key."
                 ],
                 "split.png"),
@@ -94,7 +108,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 [
                     "Scroll over the tracks to zoom. The time under the pointer stays in place.",
                     "Shift + scroll moves the timeline horizontally.",
-                    "Scroll over the track headers to move them vertically. The “−” and “+” buttons on the right side of the toolbar also change the zoom."
+                    "Ctrl + scroll over the tracks moves them vertically, just like scrolling over the track headers. The “−” and “+” buttons on the right side of the toolbar also change the zoom."
                 ],
                 "zoom.png"),
 
@@ -188,6 +202,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Ctrl + Z", "Undo"),
                 new("Ctrl + Shift + Z  or  Ctrl + Y", "Redo"),
                 new("F1", "Open Help"),
+                new("F2", "Rename project"),
                 new("Ctrl + ,", "Open Settings"),
             ]),
 
@@ -202,10 +217,13 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Timeline",
             [
                 new("S", "Split the selected clip at the playhead"),
+                new("Ctrl + D", "Duplicate the selected clip to the right of the original"),
                 new("Delete", "Delete the selected clip"),
+                new("Double-click a track name", "Rename track"),
                 new("Alt (while dragging)", "Disable snapping"),
                 new("Scroll over tracks", "Change zoom"),
                 new("Shift + scroll", "Scroll through time"),
+                new("Ctrl + scroll", "Scroll tracks vertically"),
                 new("Scroll over track headers", "Scroll tracks vertically"),
                 new("Click or drag on the ruler", "Move the playhead"),
                 new("Alt (dragging the player frame)", "Disable snapping")
