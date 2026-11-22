@@ -74,10 +74,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             ProxyError = status.Error;
             ProxyText = status.State switch
             {
-                ProxyState.Queued => "Проксі: у черзі",
-                ProxyState.Building => $"Проксі: {status.Percent:0}%",
-                ProxyState.Ready => "Проксі готове",
-                ProxyState.Failed => "Проксі: помилка",
+                ProxyState.Queued => "Proxy: queued",
+                ProxyState.Building => $"Proxy: {status.Percent:0}%",
+                ProxyState.Ready => "Proxy ready",
+                ProxyState.Failed => "Proxy: failed",
                 _ => string.Empty
             };
         }

@@ -140,8 +140,8 @@
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                    <TextBlock Text="Проксі для перегляду" FontWeight="SemiBold" />
-                    <TextBlock Text="Зменшені копії важких відео (4K тощо) роблять перегляд плавним. Вони створюються у фоні й лежать на диску. Експорт завжди використовує оригінальні файли."
+                    <TextBlock Text="Proxies for Preview" FontWeight="SemiBold" />
+                    <TextBlock Text="Smaller copies of demanding videos (such as 4K) make playback smoother. They are created in the background and stored on disk. Exports always use the original files."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
@@ -155,9 +155,9 @@
                                    Classes="secondary"
                                    VerticalAlignment="Center" />
                         <Button Grid.Column="1"
-                                Content="Очистити кеш"
+                                Content="Clear Cache"
                                 Command="{Binding ClearProxyCacheCommand}"
-                                ToolTip.Tip="Видалити всі проксі. Вони створяться знову при наступному відкритті проєкту." />
+                                ToolTip.Tip="Delete all proxies. They will be recreated the next time a project is opened." />
                     </Grid>
 
                 </StackPanel>

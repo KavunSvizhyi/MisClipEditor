@@ -147,6 +147,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
                     ProxyRetry = RetryProxy
                 };
                 tile.UpdateProxy(_proxies.GetStatus(asset));
+                Assets.Add(tile);
+                _ = tile.LoadThumbnailAsync();
             }
 
             if (SelectedAsset is not null && !Assets.Contains(SelectedAsset))

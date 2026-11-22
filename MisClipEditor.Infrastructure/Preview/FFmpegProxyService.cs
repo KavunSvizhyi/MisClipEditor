@@ -269,7 +269,7 @@ namespace MisClipEditor.Infrastructure.Preview
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Збій черги проксі: {e}");
+                Trace.WriteLine($"Proxy queue failed: {e}");
             }
         }
 
@@ -292,7 +292,7 @@ namespace MisClipEditor.Infrastructure.Preview
             }
             catch (Exception e)
             {
-                Trace.WriteLine($"Не вдалося створити проксі для {entry.SourcePath}: {e.Message}");
+                Trace.WriteLine($"Could not create proxy for {entry.SourcePath}: {e.Message}");
                 result = ProxyState.Failed;
                 error = e.Message;
             }
@@ -365,7 +365,7 @@ namespace MisClipEditor.Infrastructure.Preview
                 throw new InvalidOperationException(run.Describe());
 
             if (!File.Exists(output) || new FileInfo(output).Length == 0)
-                throw new InvalidOperationException("FFmpeg не створив файл проксі.");
+                throw new InvalidOperationException("FFmpeg did not create the proxy file.");
         }
 
         private void Raise(Entry entry) => StatusChanged?.Invoke(entry.SourcePath, entry.State);

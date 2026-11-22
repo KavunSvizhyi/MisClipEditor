@@ -60,7 +60,7 @@
                                     <MenuItem Header="Add to the timeline" Command="{Binding AddToTimelineCommand}" />
                                     <MenuItem Header="Delete from the project"
                                               Command="{Binding RemoveCommand}" />
-                                    <MenuItem Header="Створити проксі знову"
+                                    <MenuItem Header="Regenerate Proxy"
                                               Command="{Binding RetryProxyCommand}"
                                               IsVisible="{Binding ProxyFailed}" />
                                 </ContextMenu>

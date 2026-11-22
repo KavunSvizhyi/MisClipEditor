@@ -53,9 +53,9 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 
             ProxyModes =
             [
-                new ProxyModeOption(ProxyMode.Off, "Вимкнено"),
-                new ProxyModeOption(ProxyMode.Auto, "Лише важкі відео (понад Full HD)"),
-                new ProxyModeOption(ProxyMode.All, "Для всіх відео")
+                new ProxyModeOption(ProxyMode.Off, "Disabled"),
+                new ProxyModeOption(ProxyMode.Auto, "High-resolution videos only (above Full HD)"),
+                new ProxyModeOption(ProxyMode.All, "All videos")
             ];
             _selectedProxyMode = ProxyModes.First(m => m.Mode == current.ProxyMode);
             _ = RefreshProxyCacheAsync();
@@ -247,7 +247,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         }
 
         [ObservableProperty]
-        private string _proxyCacheText = "Розмір кешу: рахується…";
+        private string _proxyCacheText = "Cache size: calculating…";
 
         [RelayCommand]
         private async Task ClearProxyCacheAsync()
@@ -259,14 +259,14 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         private async Task RefreshProxyCacheAsync()
         {
             var size = await Task.Run(_proxies.GetCacheSize);
-            ProxyCacheText = $"Розмір кешу проксі: {FormatSize(size)}";
+            ProxyCacheText = $"Proxy cache size: {FormatSize(size)}";
         }
 
         private static string FormatSize(long bytes) => bytes switch
         {
-            < 1024 * 1024 => $"{bytes / 1024.0:0} КБ",
-            < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} МБ",
-            _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} ГБ"
+            < 1024 * 1024 => $"{bytes / 1024.0:0} KB",
+            < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} MB",
+            _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} GB"
         };
     }
 }

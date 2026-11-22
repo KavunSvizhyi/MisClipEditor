@@ -139,13 +139,13 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 "player.png"),
 
-            new("Проксі для перегляду",
-                "Зменшені копії важких відео роблять перегляд плавним.",
+            new("Proxies for Preview",
+                "Smaller copies of demanding videos make playback smoother.",
                 [
-                    "Якщо відео має роздільну здатність вище Full HD (4K тощо), застосунок у фоні створює його зменшену копію (проксі) й використовує її в плеєрі. На плитці у вкладці «Медіа» видно прогрес: «Проксі: 45%», далі «Проксі готове».",
-                    "Поки проксі не готове, перегляд працює з оригіналом. Створення йде у фоні й не блокує роботу. Проксі лежать на диску й діють у наступних проєктах і запусках.",
-                    "Експорт завжди бере оригінальні файли: якість підсумкового відео від проксі не залежить.",
-                    "У налаштуваннях можна вимкнути проксі, увімкнути їх для всіх відео (корисно для важких кодеків на кшталт HEVC навіть у Full HD) і очистити кеш."
+                    "For video above Full HD resolution (such as 4K), the application creates a smaller copy (proxy) in the background and uses it in the player. The tile in the Media tab shows progress, such as “Proxy: 45%,” followed by “Proxy ready.”",
+                    "Until the proxy is ready, preview uses the original file. Proxy creation runs in the background and does not block your work. Proxies are stored on disk and reused in future projects and sessions.",
+                    "Exports always use the original files, so proxies do not affect the quality of the finished video.",
+                    "In Settings, you can disable proxies, enable them for all videos (useful for demanding codecs such as HEVC, even at Full HD), and clear the cache."
                 ],
                 null),
 
