@@ -47,6 +47,8 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             {
                 UndoCommand.NotifyCanExecuteChanged();
                 RedoCommand.NotifyCanExecuteChanged();
+                OnPropertyChanged(nameof(UndoLabel));
+                OnPropertyChanged(nameof(RedoLabel));
             };
 
             _navigation.Navigated += () => GoToStartCommand.NotifyCanExecuteChanged();
@@ -63,12 +65,17 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             };
         }
 
+        public string UndoLabel => Label("Скасувати", _history.UndoDescription);
+        public string RedoLabel => Label("Повторити", _history.RedoDescription);
         public string ProjectName => _session.Current?.Name ?? string.Empty;
         public bool HasProject => _session.Current is not null;
         public bool IsDirty => _session.IsDirty;
 
         public string ExportHint =>
             CanExport() ? "Export video (Ctrl+E)" : "Add clips to the timeline to export";
+
+        private static string Label(string action, string? description) =>
+            string.IsNullOrEmpty(description) ? action : $"{action}: {description}";
 
         private bool CanGoToStart() => _navigation.CurrentPage is not StartViewModel;
 

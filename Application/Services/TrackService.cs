@@ -11,14 +11,14 @@ namespace MisClipEditor.Application.Services
         public Track Add(TrackKind kind, string? name = null)
         {
             var track = session.Require().Timeline.AddTrack(kind, name);
-            session.NotifyChanged();
+            session.NotifyChanged(description: "Додати доріжку");
             return track;
         }
 
         public void Remove(Guid trackId)
         {
             session.Require().Timeline.RemoveTrack(trackId);
-            session.NotifyChanged();
+            session.NotifyChanged(description: "Видалити доріжку");
         }
 
         public void Update(Guid trackId, string? name = null, bool? isMuted = null, bool? isLocked = null)
@@ -34,7 +34,16 @@ namespace MisClipEditor.Application.Services
             if (isLocked is not null)
                 track.IsLocked = isLocked.Value;
 
-            session.NotifyChanged();
+            var description = (isMuted, isLocked) switch
+            {
+                (true, _) => "Вимкнути звук доріжки",
+                (false, _) => "Увімкнути звук доріжки",
+                (_, true) => "Заблокувати доріжку",
+                (_, false) => "Розблокувати доріжку",
+                _ => "Перейменувати доріжку"
+            };
+
+            session.NotifyChanged(description: description);
         }
     }
 }

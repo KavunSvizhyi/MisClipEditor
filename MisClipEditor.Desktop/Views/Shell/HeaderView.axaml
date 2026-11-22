@@ -84,10 +84,10 @@
                 <c:Icon Data="{DynamicResource Icon.Menu}" />
                 <Button.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedRight">
-                        <MenuItem Header="Undo"
+                        <MenuItem Header="{Binding UndoLabel}"
                                   InputGesture="Ctrl+Z"
                                   Command="{Binding UndoCommand}" />
-                        <MenuItem Header="Redo"
+                        <MenuItem Header="{Binding RedoLabel}"
                                   InputGesture="Ctrl+Shift+Z"
                                   Command="{Binding RedoCommand}" />
                         <Separator />

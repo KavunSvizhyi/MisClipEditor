@@ -13,18 +13,20 @@ namespace MisClipEditor.Application.Projects
 
         private sealed record Entry(ProjectSnapshot Snapshot, long Version);
 
+        private sealed record Step(Entry Target, string? Description);
+
         private readonly ProjectSession _session;
         private readonly IProjectSnapshotter _snapshotter;
-        private readonly List<Entry> _undo = [];
-        private readonly List<Entry> _redo = [];
+        private readonly List<Step> _undo = [];
+        private readonly List<Step> _redo = [];
 
         private VideoProject? _project;
-        private Entry? _current;      
-        private long _version;    
+        private Entry? _current;
+        private long _version;
         private long _savedVersion = -1;
         private string? _lastKey;
         private long _lastEditTick;
-        private bool _restoring;   
+        private bool _restoring;
 
         public ProjectHistory(ProjectSession session, IProjectSnapshotter snapshotter)
         {
@@ -41,17 +43,21 @@ namespace MisClipEditor.Application.Projects
         public bool CanUndo => _undo.Count > 0;
         public bool CanRedo => _redo.Count > 0;
 
+        public string? UndoDescription => _undo.Count > 0 ? _undo[^1].Description : null;
+        public string? RedoDescription => _redo.Count > 0 ? _redo[^1].Description : null;
+
         public event Action? Changed;
 
         public void Undo()
         {
             if (_undo.Count == 0 || _current is null) return;
 
+            var step = _undo[^1];
             var previous = _current;
-            Apply(_undo[^1]);  
+            Apply(step.Target);  
 
             _undo.RemoveAt(_undo.Count - 1);
-            _redo.Add(previous);
+            _redo.Add(new Step(previous, step.Description));
             Changed?.Invoke();
         }
 
@@ -59,11 +65,12 @@ namespace MisClipEditor.Application.Projects
         {
             if (_redo.Count == 0 || _current is null) return;
 
+            var step = _redo[^1];
             var previous = _current;
-            Apply(_redo[^1]);
+            Apply(step.Target);
 
             _redo.RemoveAt(_redo.Count - 1);
-            _undo.Add(previous);
+            _undo.Add(new Step(previous, step.Description));
             Changed?.Invoke();
         }
 
@@ -75,7 +82,7 @@ namespace MisClipEditor.Application.Projects
                 Reset();
         }
 
-        private void OnEdited(string? key)
+        private void OnEdited(ProjectEdit edit)
         {
             if (_restoring || _current is null) return;
 
@@ -86,14 +93,14 @@ namespace MisClipEditor.Application.Projects
             }
 
             var now = Environment.TickCount64;
-            var merge = key is not null
-                        && key == _lastKey
+            var merge = edit.CoalesceKey is not null
+                        && edit.CoalesceKey == _lastKey
                         && now - _lastEditTick <= CoalesceWindowMs
                         && _undo.Count > 0;
 
             if (!merge)
             {
-                _undo.Add(_current);
+                _undo.Add(new Step(_current, edit.Description));
                 if (_undo.Count > MaxEntries)
                     _undo.RemoveAt(0);
 
@@ -101,7 +108,7 @@ namespace MisClipEditor.Application.Projects
             }
 
             _current = new Entry(_snapshotter.Capture(_project!), ++_version);
-            _lastKey = key;
+            _lastKey = edit.CoalesceKey;
             _lastEditTick = now;
 
             Changed?.Invoke();
@@ -112,7 +119,7 @@ namespace MisClipEditor.Application.Projects
             if (_current is null) return;
 
             _savedVersion = _current.Version;
-            _lastKey = null; 
+            _lastKey = null;
         }
 
         private void Apply(Entry entry)
