@@ -1,0 +1,137 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:MisClipEditor.Desktop.Controls">
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    </Style>
+
+    <Style Selector="c|Icon">
+        <Setter Property="Stroke" Value="{DynamicResource IconBrush}" />
+        <Setter Property="Size" Value="{DynamicResource IconSizeM}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Основна кнопка -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+    </Style>
+
+    <!-- Текст -->
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.secondary">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+
+    <!-- Розділювачі -->
+    <Style Selector="GridSplitter">
+        <Setter Property="Background" Value="{DynamicResource SplitterBrush}" />
+    </Style>
+    <Style Selector="GridSplitter:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SplitterHoverBrush}" />
+    </Style>
+    <Style Selector="GridSplitter.vertical">
+        <Setter Property="Width" Value="{DynamicResource SplitterSize}" />
+    </Style>
+    <Style Selector="GridSplitter.horizontal">
+        <Setter Property="Height" Value="{DynamicResource SplitterSize}" />
+    </Style>
+
+    <!-- Вимкнена кнопка -->
+    <Style Selector="Button:disabled c|Icon">
+        <Setter Property="Stroke" Value="{DynamicResource IconMutedBrush}" />
+    </Style>
+
+    <!-- Кнопка-іконка -->
+    <Style Selector="Button.icon-button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingXS}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.icon-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}" />
+    </Style>
+
+    <!-- Перемикач на основі кнопки-іконки -->
+    <Style Selector="Button.icon-toggle c|Icon">
+        <Setter Property="Stroke" Value="{DynamicResource IconMutedBrush}" />
+    </Style>
+    <Style Selector="Button.icon-toggle.active c|Icon">
+        <Setter Property="Stroke" Value="{DynamicResource IconActiveBrush}" />
+    </Style>
+
+    <!-- Повзунок -->
+    <Style Selector="Slider">
+        <Style.Resources>
+            <SolidColorBrush x:Key="SliderTrackFill"                    Color="{DynamicResource ColorGray600}" />
+            <SolidColorBrush x:Key="SliderTrackFillPointerOver"         Color="{DynamicResource ColorGray500}" />
+            <SolidColorBrush x:Key="SliderTrackFillPressed"             Color="{DynamicResource ColorGray500}" />
+            <SolidColorBrush x:Key="SliderTrackValueFill"               Color="{DynamicResource ColorAccent}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver"    Color="{DynamicResource ColorAccentHover}" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed"        Color="{DynamicResource ColorAccentPressed}" />
+            <SolidColorBrush x:Key="SliderThumbBackground"              Color="{DynamicResource ColorAccent}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver"   Color="{DynamicResource ColorAccentHover}" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed"       Color="{DynamicResource ColorAccentPressed}" />
+        </Style.Resources>
+    </Style>
+
+    <!-- Індикатор прогресу -->
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PanelRaisedBackgroundBrush}" />
+    </Style>
+
+    <!-- Текст зі станом -->
+    <Style Selector="TextBlock.success">
+        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.danger">
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
+    <!-- Меню й контекстні меню -->
+    <Style Selector="MenuFlyoutPresenter">
+        <Style.Resources>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground"  Color="{DynamicResource ColorGray800}" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="{DynamicResource ColorGray700}" />
+        </Style.Resources>
+    </Style>
+    <Style Selector="ContextMenu">
+        <Style.Resources>
+            <SolidColorBrush x:Key="ContextMenuBackground"  Color="{DynamicResource ColorGray800}" />
+            <SolidColorBrush x:Key="ContextMenuBorderBrush" Color="{DynamicResource ColorGray700}" />
+        </Style.Resources>
+    </Style>
+    <Style Selector="MenuItem">
+        <Style.Resources>
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="{DynamicResource ColorGray700}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed"     Color="{DynamicResource ColorGray600}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForeground"            Color="{DynamicResource ColorGray100}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="{DynamicResource ColorGray100}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed"     Color="{DynamicResource ColorGray100}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled"    Color="{DynamicResource ColorGray500}" />
+            <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" Color="{DynamicResource ColorGray400}" />
+        </Style.Resources>
+    </Style>
+
+</Styles>

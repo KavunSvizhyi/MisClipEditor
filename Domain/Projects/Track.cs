@@ -1,12 +1,13 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Objects;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace MisClipEditor.Domain.Projects
 {
-    public enum TrackKind { Video, Audio }
+    public enum TrackKind { Video, Audio, Text }
 
     public sealed class Track : Entity
     {
@@ -25,6 +26,12 @@ namespace MisClipEditor.Domain.Projects
 
         public IReadOnlyList<Clip> Clips => _clips;
         public TimeSpan Duration => _clips.Count == 0 ? TimeSpan.Zero : _clips.Max(c => c.TimelineEnd);
+
+        public void SetClipContent(Guid clipId, ObjectContent content)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).SetContent(content);
+        }
 
         public void AddClip(Clip clip)
         {
@@ -77,6 +84,16 @@ namespace MisClipEditor.Domain.Projects
             clip.Trim(sourceIn, sourceOut);
         }
 
+        public void SetClipTransform(Guid clipId, ClipTransform transform)
+        {
+            EnsureUnlocked();
+
+            if (Kind == TrackKind.Audio)
+                throw new DomainException("Position and scale can only be applied to clips on video and text tracks.");
+
+            GetClip(clipId).SetTransform(transform);
+        }
+
         public void SetClipVolume(Guid clipId, double volume)
         {
             EnsureUnlocked();
@@ -98,6 +115,53 @@ namespace MisClipEditor.Domain.Projects
         public Clip GetClip(Guid clipId) =>
             _clips.FirstOrDefault(c => c.Id == clipId)
             ?? throw new DomainException("Clip was not found.");
+
+        public void TrimClip(Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+
+            if (timelineStart < TimeSpan.Zero)
+                throw new DomainException("The position on the timeline cannot be a negative value.");
+            if (sourceIn < TimeSpan.Zero || sourceOut <= sourceIn)
+                throw new DomainException("Invalid range for a clip.");
+
+            var newEnd = timelineStart + (sourceOut - sourceIn);
+            if (Overlaps(timelineStart, newEnd, ignore: clip))
+                throw new DomainException("The trim leads to overlap.");
+
+            clip.Resize(timelineStart, sourceIn, sourceOut);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
+
+        public void ApplyEffect(Guid clipId, ClipEffect effect)
+        {
+            EnsureUnlocked();
+
+            if (Kind != TrackKind.Video && effect is ColorAdjustEffect)
+                throw new DomainException("Color adjustment can only be applied to clips on video tracks.");
+
+            GetClip(clipId).ApplyEffect(effect);
+        }
+
+        internal Clip Detach(Guid clipId)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+            _clips.Remove(clip);
+            return clip;
+        }
+
+        internal void Attach(Clip clip, TimeSpan start)
+        {
+            EnsureUnlocked();
+            if (Overlaps(start, start + clip.Duration, ignore: null))
+                throw new DomainException("New position overlap the other clip.");
+
+            clip.MoveTo(start);
+            _clips.Add(clip);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
 
         private bool Overlaps(TimeSpan start, TimeSpan end, Clip? ignore) =>
             _clips.Any(c => c != ignore && start < c.TimelineEnd && c.TimelineStart < end);

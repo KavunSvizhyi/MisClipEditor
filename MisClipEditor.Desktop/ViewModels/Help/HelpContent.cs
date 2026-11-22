@@ -1,0 +1,217 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace MisClipEditor.Desktop.ViewModels.Help
+{
+    public sealed record HelpTopic(string Title, string Summary, string[] Steps, string? Image);
+
+    public sealed record ShortcutItem(string Gesture, string Description);
+
+    public sealed record ShortcutGroup(string Title, IReadOnlyList<ShortcutItem> Items);
+
+    public static class HelpContent
+    {
+        public static IReadOnlyList<HelpTopic> Topics { get; } =
+        [
+            new("Creating and Opening a Project",
+            "Get started from the start page.",
+            [
+                "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
+                "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
+                "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
+            ],
+            "start-page.png"),
+
+            new("Importing Files",
+                "Import video and audio into the project before adding them to the timeline.",
+                [
+                    "Open the Media tab on the left and select Import. You can choose multiple files at once.",
+                    "Video files display a thumbnail, while audio files display a music-note icon. The tile shows the duration.",
+                    "To remove a file from the project, select its tile and press Delete or right-click and select “Remove from Project.” Files used on the timeline cannot be removed."
+                ],
+                "media-import.png"),
+
+            new("Images",
+                "Photos and images are imported like other files and placed on video tracks.",
+                [
+                    "In the Media tab, select Import and choose a PNG, JPG, BMP, WebP, or TIFF file. Its tile shows a thumbnail and the label “Photo.”",
+                    "Drag an image onto a video track. Images are 5 seconds long by default; adjust the duration by trimming either edge of the clip.",
+                    "You can move, scale, rotate, crop, and adjust the opacity of an image. You can also apply fade-in and fade-out effects, just like with video."
+                ],
+                null),
+
+            new("Text and Shapes",
+                "Use the Objects tab to add text, rectangles, and ellipses.",
+                [
+                    "Move the playhead to the desired position on the timeline and select an object card. The object is added there for 5 seconds and selected. Text is placed on a separate text track above video; shapes are placed on a video track.",
+                    "In the inspector’s Object section, configure text, font, size, bold and italic styles, alignment, and colors. For shapes, configure fill, stroke (clear its color field to disable it), stroke width, and corner radius.",
+                    "Canvas Width and Canvas Height set the object’s dimensions. You can then move, scale, rotate, and crop it in the player, just like video.",
+                    "Upper tracks are layered above lower tracks. To select a smaller object layered over a larger one, click it in the player."
+                ],
+                null),
+
+            new("Adding Clips to the Timeline",
+                "Video goes on video tracks; audio goes on audio tracks.",
+                [
+                    "Drag a tile from the Media tab onto a track. A preview of the clip appears under the pointer.",
+                    "A red preview means the clip cannot be placed there: the track type is wrong, or the track is occupied or locked.",
+                    "Alternatively, right-click a tile and select “Add to Timeline.” The clip is added to the end of the first available track.",
+                    "Hold Alt to disable snapping to nearby clips and the playhead."
+                ],
+                "add-to-timeline.png"),
+
+            new("Creating Tracks",
+                "Create additional tracks by dragging.",
+                [
+                    "Drag a tile or clip to the top or bottom edge of a track, or into the gap between tracks. An insertion line appears.",
+                    "Video creates a video track above audio tracks; audio creates an audio track. A red line means a track of that type cannot be created there.",
+                    "Video creates a video track below text tracks and above audio tracks; audio creates an audio track, and text creates a text track at the top. A red line means a track of that type cannot be created there.",
+                    "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header."
+                ],
+                "new-track.png"),
+
+            new("Moving and Trimming Clips",
+                "Move and shorten clips with the mouse.",
+                [
+                    "Drag a clip to move it along its track or between tracks of the same type.",
+                    "Point to either edge of a clip (↔ appears) and drag to trim it. A clip cannot be longer than its source file.",
+                    "If a clip is very narrow, its trim handles are hidden. Zoom in on the timeline."
+                ],
+                "move-trim.png"),
+
+            new("Splitting and Deleting Clips",
+                "Split a clip at the desired position.",
+                [
+                    "Click the ruler to position the red playhead.",
+                    "Select a clip and choose ✂ on the timeline toolbar or press S. The right part becomes selected.",
+                    "Delete the selected clip with 🗑 or the Delete key."
+                ],
+                "split.png"),
+
+            new("Zooming and Scrolling",
+                "Zoom in on the timeline down to individual frames.",
+                [
+                    "Scroll over the tracks to zoom. The time under the pointer stays in place.",
+                    "Shift + scroll moves the timeline horizontally.",
+                    "Scroll over the track headers to move them vertically. The “−” and “+” buttons on the right side of the toolbar also change the zoom."
+                ],
+                "zoom.png"),
+
+            new("Effects",
+                "Apply effects to the selected clip.",
+                [
+                    "Select a clip, open the Effects tab, and select a card: Fade In, Fade Out, or Color Adjustment.",
+                    "The inspector opens to the right of the player. Use its sliders to set the duration (up to 4 s), brightness, contrast, and saturation.",
+                    "The button beside a slider resets it to its default value. Select ✕ next to an effect to remove it.",
+                    "Color Adjustment is available for video only, and each effect can be added to a clip once."
+                ],
+                "effects.png"),
+
+            new("Position, Scale, Rotation, Opacity, and Cropping",
+                "A video clip is an object in the frame that you can move, scale, rotate, crop, and make transparent.",
+                [
+                    "Click a video in the player to select it. The clip is selected on the timeline, and the inspector opens on the right. Click an empty area of the frame to clear the selection.",
+                    "Drag the object inside its frame to move it. Drag a corner handle to scale it; the opposite corner stays in place. Drag the handle above the top edge to rotate the object in 15° increments.",
+                    "The handles in the middle of each side crop the object. Drag a handle inward to crop that side or outward to restore the cropped area. The visible content stays in place.",
+                    "Hold Alt while dragging to disable snapping to the center, frame edges, 100% scale, and angle increments.",
+                    "Set exact values with the inspector sliders: Position X, Position Y, Scale, Rotation, Opacity, and the four crop controls. Reset restores the default values; Fill Frame scales the visible area to cover the frame.",
+                    "A smaller or transparent clip on an upper video track reveals lower tracks through empty areas, allowing picture-in-picture and overlays.",
+                    "These controls are available only for clips on video tracks. The frame is hidden during playback."
+                ],
+                null),
+
+            new("Volume and Tracks",
+                "Adjust audio for an individual clip or an entire track.",
+                [
+                    "Adjust a clip’s volume with the inspector slider (0–400%). The “100%” button restores the default.",
+                    "🔇 in a track header mutes its audio, including audio from video clips on that track.",
+                    "🔒 locks a track so its clips cannot be moved, trimmed, or changed."
+                ],
+                "volume.png"),
+
+            new("Preview",
+                "The player shows how the finished video will look.",
+                [
+                    "Press Space to start or stop playback. Click the ruler to seek, or use ← and → to change frames.",
+                    "The audio button below the player mutes preview audio only. It does not affect exports.",
+                    "Preview quality is reduced and playback may stutter with demanding sources (such as 4K). This does not affect exports."
+                ],
+                "player.png"),
+
+            new("Saving and Undoing Changes",
+                "You can undo changes at any time.",
+                [
+                    "Select ≡ → Save (Ctrl+S) or Save As… (Ctrl+Shift+S). The “Unsaved” indicator appears at the top when there are unsaved changes.",
+                    "Ctrl+Z undoes the last change; Ctrl+Shift+Z or Ctrl+Y redoes it. Dragging a slider counts as one change.",
+                    "The “Unsaved” indicator disappears when you undo all changes made since the last save."
+                ],
+                "save-undo.png"),
+
+            new("Export",
+                "Create a finished video from the entire timeline.",
+                [
+                    "Select Export at the top or press Ctrl+E. The button is enabled when the timeline contains clips.",
+                    "Choose the format, resolution, frame rate, and quality. Use Browse… to choose where to save the file.",
+                    "Export progress and the estimated remaining time are displayed. Cancel Export stops the process and removes the incomplete output.",
+                    "When the export finishes, Show in Folder opens the file in your file manager."
+                ],
+                "export.png"),
+            new("Settings",
+                "Configure the appearance and FFmpeg location in one window.",
+                [
+                    "Open Settings with the ⚙ button at the top or press Ctrl+,. Changes take effect immediately.",
+                    "Choose the Dark, Light, or System theme. Select a preset accent color or enter a custom value in #RRGGBB format.",
+                    "FFmpeg folder: if ffmpeg and ffprobe are in a different location, select it with Browse…. The application checks that both tools can start.",
+                    "Export folder: this location is suggested first. If it is not set, the project folder is used."
+                ],
+                null)
+        ];
+
+        public static IReadOnlyList<ShortcutGroup> ShortcutGroups { get; } =
+        [
+            new("Project",
+            [
+                new("Ctrl + S", "Save"),
+                new("Ctrl + Shift + S", "Save As…"),
+                new("Ctrl + E", "Export video"),
+                new("Ctrl + Z", "Undo"),
+                new("Ctrl + Shift + Z  or  Ctrl + Y", "Redo"),
+                new("F1", "Open Help"),
+                new("Ctrl + ,", "Open Settings"),
+            ]),
+
+            new("Preview (when the workspace has focus)",
+            [
+                new("Space", "Play / pause"),
+                new("←  /  →", "Previous / next frame"),
+                new("Home", "Go to start"),
+                new("End", "Go to end")
+            ]),
+
+            new("Timeline",
+            [
+                new("S", "Split the selected clip at the playhead"),
+                new("Delete", "Delete the selected clip"),
+                new("Alt (while dragging)", "Disable snapping"),
+                new("Scroll over tracks", "Change zoom"),
+                new("Shift + scroll", "Scroll through time"),
+                new("Scroll over track headers", "Scroll tracks vertically"),
+                new("Click or drag on the ruler", "Move the playhead"),
+                new("Alt (dragging the player frame)", "Disable snapping")
+            ]),
+
+            new("Media",
+            [
+                new("Delete (selected tile)", "Remove the file from the project"),
+                new("Drag a tile", "Add it to a track or create a new track")
+            ]),
+
+            new("Windows",
+            [
+                new("Enter (project name field)", "Create a project"),
+                new("Esc", "Close Help, a dialog, or the export window (when not rendering)")
+            ])
+        ];
+    }
+}

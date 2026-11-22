@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:conv="using:MisClipEditor.Desktop.Converters"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Panels"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Panels.MediaPanelView"
+             x:DataType="vm:MediaPanelViewModel">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Delete" Command="{Binding RemoveSelectedCommand}" />
+    </UserControl.KeyBindings>
+
+    <DockPanel>
+
+        <!-- Заголовок і кнопка імпорту -->
+        <Grid DockPanel.Dock="Top"
+              ColumnDefinitions="*,Auto"
+              Margin="{DynamicResource PaddingL}">
+            <TextBlock Text="{Binding Title}"
+                       FontSize="{DynamicResource FontSizeTitle}"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+
+            <Button Grid.Column="1"
+                    Classes="primary"
+                    Command="{Binding ImportCommand}"
+                    ToolTip.Tip="Import media file">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                    <c:Icon Data="{DynamicResource Icon.Plus}"
+                            Stroke="{DynamicResource TextOnAccentBrush}"
+                            Size="{DynamicResource IconSizeS}" />
+                    <TextBlock Text="Import" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Panel>
+
+            <ListBox x:Name="AssetList"
+                     Classes="media-grid"
+                     ItemsSource="{Binding Assets}"
+                     SelectedItem="{Binding SelectedAsset}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MediaAssetViewModel">
+                        <StackPanel Width="{DynamicResource MediaTileWidth}"
+                                    Spacing="{DynamicResource SpaceXS}"
+                                    Background="Transparent"
+                                    ToolTip.Tip="{Binding FilePath}">
+
+                            <StackPanel.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Add to the timeline" Command="{Binding AddToTimelineCommand}" />
+                                    <MenuItem Header="Delete from the project"
+                                              Command="{Binding RemoveCommand}" />
+                                </ContextMenu>
+                            </StackPanel.ContextMenu>
+
+                            <Border Height="{DynamicResource MediaTileThumbnailHeight}"
+                                    Background="{DynamicResource MediaThumbnailBackgroundBrush}"
+                                    CornerRadius="{DynamicResource RadiusS}"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <!-- Іконка, якщо немає мініатюри -->
+                                    <c:Icon Size="{DynamicResource IconSizeL}"
+                                            Stroke="{DynamicResource IconMutedBrush}"
+                                            Data="{Binding PlaceholderIconKey,
+                                                   Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}"
+                                            IsVisible="{Binding Thumbnail,
+                                                        Converter={x:Static ObjectConverters.IsNull}}" />
+
+                                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+
+                                    <Border Classes="media-badge"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom">
+                                        <TextBlock Text="{Binding Duration}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="{Binding FileName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontSize="{DynamicResource FontSizeBody}" />
+                            <TextBlock Text="{Binding Details}"
+                                       Classes="secondary"
+                                       FontSize="{DynamicResource FontSizeCaption}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Порожній стан -->
+            <TextBlock Text="Use the button to import files"
+                       Classes="secondary"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       Margin="{DynamicResource PaddingL}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding IsEmpty}" />
+        </Panel>
+
+    </DockPanel>
+</UserControl>

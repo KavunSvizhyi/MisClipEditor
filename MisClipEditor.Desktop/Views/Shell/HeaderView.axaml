@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:MisClipEditor.Desktop"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Shell"
+             xmlns:shell="using:MisClipEditor.Desktop.Views.Shell"
+             x:Class="MisClipEditor.Desktop.Views.Shell.HeaderView"
+             x:DataType="vm:HeaderViewModel"
+             Height="{DynamicResource HeaderHeight}">
+
+    <Border Background="{DynamicResource HeaderBackgroundBrush}"
+            BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="0,0,0,1">
+
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
+
+            <!-- Логотип і назва: повернення на початкову сторінку -->
+            <Button Grid.Column="0"
+                    Classes="header-logo"
+                    Command="{Binding GoToStartCommand}"
+                    ToolTip.Tip="Go to start page">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
+                    <c:Icon Data="{DynamicResource Icon.Logo}"
+                            Stroke="{DynamicResource IconActiveBrush}" />
+                    <TextBlock Text="{x:Static app:AppInfo.Name}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <!-- Зона перетягування вікна. Вміст має IsHitTestVisible="False", тому натискання
+                 все одно потрапляють у Border і перетягування не ламається. -->
+            <Border x:Name="DragZone" Grid.Column="1" Background="Transparent">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="{DynamicResource SpaceS}"
+                            IsHitTestVisible="False"
+                            IsVisible="{Binding HasProject}">
+
+                    <TextBlock Text="{Binding ProjectName}"
+                               Classes="secondary"
+                               MaxWidth="480"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="{DynamicResource SpaceXS}"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding IsDirty}">
+                        <Ellipse Width="{DynamicResource UnsavedIndicatorSize}"
+                                 Height="{DynamicResource UnsavedIndicatorSize}"
+                                 Fill="{DynamicResource UnsavedIndicatorBrush}"
+                                 VerticalAlignment="Center" />
+                        <TextBlock Text="Unsaved"
+                                   FontSize="{DynamicResource FontSizeCaption}"
+                                   Foreground="{DynamicResource UnsavedIndicatorBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+
+            <!-- Експорт -->
+            <Button Grid.Column="2"
+                    Classes="primary"
+                    Margin="{DynamicResource MarginHeaderAction}"
+                    VerticalAlignment="Center"
+                    Command="{Binding ExportCommand}"
+                    IsVisible="{Binding HasProject}"
+                    ToolTip.Tip="{Binding ExportHint}">
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                    <c:Icon Data="{DynamicResource Icon.Export}"
+                            Stroke="{DynamicResource TextOnAccentBrush}"
+                            Size="{DynamicResource IconSizeS}" />
+                    <TextBlock Text="Export" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <!-- Меню дій над проєктом -->
+            <Button Grid.Column="3"
+                    Classes="header-button"
+                    IsVisible="{Binding HasProject}"
+                    ToolTip.Tip="Menu">
+                <c:Icon Data="{DynamicResource Icon.Menu}" />
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="Undo"
+                                  InputGesture="Ctrl+Z"
+                                  Command="{Binding UndoCommand}" />
+                        <MenuItem Header="Redo"
+                                  InputGesture="Ctrl+Shift+Z"
+                                  Command="{Binding RedoCommand}" />
+                        <Separator />
+                        <MenuItem Header="Save"
+                                  InputGesture="Ctrl+S"
+                                  Command="{Binding SaveCommand}" />
+                        <MenuItem Header="Save As…"
+                                  InputGesture="Ctrl+Shift+S"
+                                  Command="{Binding SaveAsCommand}" />
+                        <Separator />
+                        <MenuItem Header="Export…"
+                                  InputGesture="Ctrl+E"
+                                  Command="{Binding ExportCommand}" />
+                        <Separator />
+                        <MenuItem Header="Go to Start Page"
+                                  Command="{Binding GoToStartCommand}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+
+            <!-- Довідка -->
+            <Button Grid.Column="4"
+                    Classes="header-button"
+                    Command="{Binding OpenHelpCommand}"
+                    ToolTip.Tip="Help (F1)">
+                <c:Icon Data="{DynamicResource Icon.Help}" />
+            </Button>
+
+            <Button Grid.Column="5"
+                    Classes="header-button"
+                    Command="{Binding OpenSettingsCommand}"
+                    ToolTip.Tip="Settings">
+                <c:Icon Data="{DynamicResource Icon.Settings}" />
+            </Button>
+
+            <shell:WindowControlButtons Grid.Column="6" />
+
+        </Grid>
+    </Border>
+</UserControl>

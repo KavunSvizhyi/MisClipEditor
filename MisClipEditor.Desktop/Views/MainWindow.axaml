@@ -1,0 +1,46 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MisClipEditor.Desktop.ViewModels"
+        xmlns:vmstart="using:MisClipEditor.Desktop.ViewModels.Start"
+        xmlns:vmworkspace="using:MisClipEditor.Desktop.ViewModels.Workspace"
+        xmlns:shell="using:MisClipEditor.Desktop.Views.Shell"
+        xmlns:start="using:MisClipEditor.Desktop.Views.Start"
+        xmlns:workspace="using:MisClipEditor.Desktop.Views.Workspace"
+        x:Class="MisClipEditor.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="None"
+        ExtendClientAreaTitleBarHeightHint="-1">
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+E" Command="{Binding Header.ExportCommand}" />
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding Header.SaveCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Header.SaveAsCommand}" />
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding Header.UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding Header.RedoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding Header.RedoCommand}" />
+        <KeyBinding Gesture="F1" Command="{Binding Header.OpenHelpCommand}" />
+        <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding Header.OpenSettingsCommand}" />
+    </Window.KeyBindings>
+
+    <DockPanel>
+
+        <shell:HeaderView DockPanel.Dock="Top" DataContext="{Binding Header}" />
+
+        <ContentControl Content="{Binding CurrentPage}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vmstart:StartViewModel">
+                    <start:StartView />
+                </DataTemplate>
+                <DataTemplate DataType="vmworkspace:WorkspaceViewModel">
+                    <workspace:WorkspaceView />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+
+    </DockPanel>
+</Window>

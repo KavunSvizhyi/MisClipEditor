@@ -1,0 +1,129 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Export"
+        x:Class="MisClipEditor.Desktop.Views.Export.ExportWindow"
+        x:DataType="vm:ExportViewModel"
+        Title="Export Video"
+        Width="{DynamicResource ExportDialogWidth}"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelBackgroundBrush}">
+
+    <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
+
+        <!-- Заголовок -->
+        <StackPanel Spacing="{DynamicResource SpaceXS}">
+            <TextBlock Text="Export Video"
+                       FontSize="{DynamicResource FontSizeTitle}"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Summary}"
+                       Classes="secondary"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <!-- Налаштування -->
+        <Grid ColumnDefinitions="Auto,*"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+              ColumnSpacing="{DynamicResource SpaceL}"
+              RowSpacing="{DynamicResource SpaceM}"
+              IsEnabled="{Binding CanEditSettings}">
+
+            <TextBlock Grid.Row="0" Text="Format" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="0" Grid.Column="1"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Formats}"
+                      SelectedItem="{Binding SelectedFormat}" />
+
+            <TextBlock Grid.Row="1" Text="Resolution" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="1" Grid.Column="1"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Resolutions}"
+                      SelectedItem="{Binding SelectedResolution}" />
+
+            <TextBlock Grid.Row="2" Text="Frame rate" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="2" Grid.Column="1"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding FrameRates}"
+                      SelectedItem="{Binding SelectedFrameRate}" />
+
+            <TextBlock Grid.Row="3" Text="Quality" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="3" Grid.Column="1"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Qualities}"
+                      SelectedItem="{Binding SelectedQuality}" />
+
+            <TextBlock Grid.Row="4" Text="File" VerticalAlignment="Center" />
+            <Grid Grid.Row="4" Grid.Column="1"
+                  ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{DynamicResource SpaceS}">
+                <TextBox IsReadOnly="True"
+                         Text="{Binding OutputPath, Mode=OneWay}"
+                         ToolTip.Tip="{Binding OutputPath}" />
+                <Button Grid.Column="1"
+                        Content="Browse…"
+                        Command="{Binding BrowseCommand}" />
+            </Grid>
+
+        </Grid>
+
+        <!-- Прогрес -->
+        <StackPanel Spacing="{DynamicResource SpaceXS}" IsVisible="{Binding ShowProgress}">
+            <ProgressBar Minimum="0"
+                         Maximum="100"
+                         Value="{Binding Percent, Mode=OneWay}"
+                         IsIndeterminate="{Binding IsIndeterminate}" />
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="{Binding ProgressText}" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding TimingText}"
+                           Classes="secondary"
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           IsVisible="{Binding IsRendering}" />
+            </Grid>
+        </StackPanel>
+
+        <!-- Результат -->
+        <TextBlock Text="{Binding ResultText}"
+                   Classes.success="{Binding IsSucceeded}"
+                   Classes.danger="{Binding IsFailed}"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding HasResult}" />
+
+        <TextBox Text="{Binding ErrorDetails, Mode=OneWay}"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 MaxHeight="140"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 IsVisible="{Binding HasError}" />
+
+        <!-- Кнопки -->
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="{DynamicResource SpaceS}">
+
+            <Button Content="Show in Folder"
+                    Command="{Binding RevealCommand}"
+                    IsVisible="{Binding IsSucceeded}" />
+
+            <Button Content="Cancel Export"
+                    Command="{Binding CancelCommand}"
+                    IsVisible="{Binding IsRendering}" />
+
+            <Button Content="Close"
+                    Click="OnCloseClick"
+                    IsVisible="{Binding !IsRendering}" />
+
+            <Button Content="Export"
+                    Classes="primary"
+                    IsDefault="True"
+                    Command="{Binding StartCommand}"
+                    IsVisible="{Binding !IsRendering}" />
+        </StackPanel>
+
+    </StackPanel>
+</Window>

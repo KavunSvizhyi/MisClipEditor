@@ -18,10 +18,14 @@ namespace MisClipEditor.Infrastructure.Rendering
 
             var first = plan.Inputs[0];
             var arguments = FFMpegArguments.FromFileInput(first.Path, true, o =>
-                o.WithCustomArgument($"-ss {FFmpegFormat.Sec(first.Start)} -t {FFmpegFormat.Sec(first.Duration)}"));
+                o.WithCustomArgument(first.Loop
+                    ? $"-loop 1 -t {FFmpegFormat.Sec(first.Duration)}"
+                    : $"-ss {FFmpegFormat.Sec(first.Start)} -t {FFmpegFormat.Sec(first.Duration)}"));
             foreach (var input in plan.Inputs.Skip(1))
                 arguments = arguments.AddFileInput(input.Path, true, o =>
-                    o.WithCustomArgument($"-ss {FFmpegFormat.Sec(input.Start)} -t {FFmpegFormat.Sec(input.Duration)}"));
+                    o.WithCustomArgument(input.Loop
+                    ? $"-loop 1 -t {FFmpegFormat.Sec(input.Duration)}"
+                    : $"-ss {FFmpegFormat.Sec(input.Start)} -t {FFmpegFormat.Sec(input.Duration)}"));
 
             var processor = arguments
                 .OutputToFile(outputPath, true, o =>

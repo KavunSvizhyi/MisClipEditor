@@ -1,0 +1,124 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Каркас вікна -->
+    <x:Double x:Key="HeaderHeight">40</x:Double>
+    <x:Double x:Key="WindowButtonWidth">46</x:Double>
+    <x:Double x:Key="NavRailWidth">72</x:Double>
+    <x:Double x:Key="NavItemHeight">64</x:Double>
+    <x:Double x:Key="SidePanelDefaultWidth">320</x:Double>
+    <x:Double x:Key="SidePanelMinWidth">220</x:Double>
+    <x:Double x:Key="SidePanelMaxWidth">560</x:Double>
+    <x:Double x:Key="PlayerMinHeight">240</x:Double>
+    <x:Double x:Key="TimelineDefaultHeight">300</x:Double>
+    <x:Double x:Key="TimelineMinHeight">180</x:Double>
+    <x:Double x:Key="SplitterSize">4</x:Double>
+
+    <!-- Таймлайн -->
+    <x:Double x:Key="RulerHeight">28</x:Double>
+    <x:Double x:Key="TrackHeight">56</x:Double>
+    <x:Double x:Key="TrackHeaderWidth">160</x:Double>
+    <x:Double x:Key="TimelineToolbarHeight">40</x:Double>
+
+    <!-- Відступи -->
+    <x:Double x:Key="SpaceXS">4</x:Double>
+    <x:Double x:Key="SpaceS">8</x:Double>
+    <x:Double x:Key="SpaceM">12</x:Double>
+    <x:Double x:Key="SpaceL">16</x:Double>
+    <Thickness x:Key="PaddingS">8</Thickness>
+    <Thickness x:Key="PaddingM">12</Thickness>
+    <Thickness x:Key="PaddingL">16</Thickness>
+
+    <!-- Заокруглення -->
+    <CornerRadius x:Key="RadiusS">4</CornerRadius>
+    <CornerRadius x:Key="RadiusM">8</CornerRadius>
+
+    <!-- Іконки -->
+    <x:Double x:Key="IconSizeS">16</x:Double>
+    <x:Double x:Key="IconSizeM">20</x:Double>
+    <x:Double x:Key="IconSizeL">24</x:Double>
+
+    <!-- Шрифти -->
+    <x:Double x:Key="FontSizeCaption">11</x:Double>
+    <x:Double x:Key="FontSizeBody">13</x:Double>
+    <x:Double x:Key="FontSizeTitle">15</x:Double>
+    <x:Double x:Key="FontSizeHeading">20</x:Double>
+
+    <!-- Хедер -->
+    <Thickness x:Key="PaddingHeaderButton">12,0</Thickness>
+    <x:Double x:Key="DialogWidth">420</x:Double>
+
+    <!-- Навігація та плеєр -->
+    <x:Double x:Key="NavIndicatorWidth">3</x:Double>
+    <Thickness x:Key="NavIndicatorMargin">0,12</Thickness>
+    <x:Double x:Key="PlayerPreviewWidth">640</x:Double>
+    <x:Double x:Key="PlayerPreviewHeight">360</x:Double>
+
+    <!-- Медіа -->
+    <x:Double x:Key="MediaTileWidth">140</x:Double>
+    <x:Double x:Key="MediaTileThumbnailHeight">80</x:Double>
+    <Thickness x:Key="PaddingTile">4</Thickness>
+    <Thickness x:Key="PaddingBadge">4,1</Thickness>
+    <Thickness x:Key="MarginBadge">0,0,4,4</Thickness>
+
+    <!-- Таймлайн -->
+    <Thickness x:Key="PaddingXS">4</Thickness>
+    <x:Double x:Key="UnsavedIndicatorSize">8</x:Double>
+
+    <!-- Кліпи -->
+    <x:Double x:Key="ClipTop">4</x:Double>
+    <x:Double x:Key="ClipHeight">48</x:Double>
+    <Thickness x:Key="ClipBorderThickness">2</Thickness>
+
+    <!-- Лінійка та playhead -->
+    <x:Double x:Key="RulerMajorTickHeight">14</x:Double>
+    <x:Double x:Key="RulerMinorTickHeight">7</x:Double>
+    <x:Double x:Key="PlayheadMarkerSize">10</x:Double>
+    <x:Double x:Key="PlayheadThickness">1</x:Double>
+
+    <!-- Перетягування та обрізка-->
+    <x:Double x:Key="TrimGripWidth">6</x:Double>
+    <x:Double x:Key="DragThreshold">4</x:Double>
+    <Thickness x:Key="PaddingClipText">8,0</Thickness>
+
+    <!-- Інспектор -->
+    <x:Double x:Key="InspectorWidth">280</x:Double>
+    <x:Double x:Key="EffectTileWidth">96</x:Double>
+    <x:Double x:Key="EffectTileHeight">48</x:Double>
+
+    <!-- Експорт -->
+    <x:Double x:Key="ExportDialogWidth">520</x:Double>
+    <Thickness x:Key="MarginHeaderAction">0,4,8,4</Thickness>
+
+    <!-- Домашня сторінка -->
+    <x:Double x:Key="StartContentMaxWidth">960</x:Double>
+    <Thickness x:Key="PaddingStartPage">24,56,24,24</Thickness>
+    <Thickness x:Key="PaddingCard">20</Thickness>
+
+    <!-- Новий трек при перенесені -->
+    <x:Double x:Key="NewTrackEdgeZone">10</x:Double>
+    <x:Double x:Key="NewTrackLineThickness">3</x:Double>
+    <x:Double x:Key="NewTrackVerticalThreshold">12</x:Double>
+
+    <!-- Довідник -->
+    <x:Double x:Key="HelpWindowWidth">920</x:Double>
+    <x:Double x:Key="HelpWindowHeight">640</x:Double>
+    <x:Double x:Key="HelpTopicsWidth">250</x:Double>
+    <x:Double x:Key="HelpImageMaxHeight">380</x:Double>
+    <x:Double x:Key="HelpShortcutKeyColumn">240</x:Double>
+    <Thickness x:Key="PaddingKeycap">8,2</Thickness>
+
+    <!-- Налаштування -->
+    <x:Double x:Key="SettingsDialogWidth">580</x:Double>
+    <x:Double x:Key="AccentSwatchSize">28</x:Double>
+
+    <!-- Об'єкт -->
+    <x:Double x:Key="TransformHandleSize">10</x:Double>
+    <x:Double x:Key="TransformSnapDistance">6</x:Double>
+
+    <!-- Текстові доріжки -->
+    <x:Double x:Key="TextTrackHeight">32</x:Double>
+    <x:Double x:Key="TextClipHeight">24</x:Double>
+    <x:Double x:Key="SwatchCompactSize">22</x:Double>
+
+</ResourceDictionary>

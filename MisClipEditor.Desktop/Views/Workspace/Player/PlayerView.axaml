@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Player"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Player.PlayerView"
+             x:DataType="vm:PlayerViewModel">
+
+    <Grid RowDefinitions="*,Auto" Background="{DynamicResource PlayerBackgroundBrush}">
+
+        <!-- Кадр -->
+        <Panel Grid.Row="0" Margin="{DynamicResource PaddingM}">
+
+            <Image Source="{Binding Frame}" Stretch="Uniform" />
+
+            <!-- Рамка перетворення кліпа -->
+            <c:TransformOverlay x:Name="TransformBox"
+                    FrameAspect="{Binding Transform.FrameAspect}"
+                    PositionX="{Binding Transform.X}"
+                    PositionY="{Binding Transform.Y}"
+                    ScaleFactor="{Binding Transform.Scale}"
+                    Rotation="{Binding Transform.Rotation}"
+                    ClipOpacity="{Binding Transform.Opacity}"
+                    FullWidth="{Binding Transform.FullWidth}"
+                    FullHeight="{Binding Transform.FullHeight}"
+                    CropLeft="{Binding Transform.CropLeft}"
+                    CropTop="{Binding Transform.CropTop}"
+                    CropRight="{Binding Transform.CropRight}"
+                    CropBottom="{Binding Transform.CropBottom}"
+                    IsEditable="{Binding Transform.IsEditable}"
+                    BoxVisible="{Binding Transform.IsVisible}"
+                    LiveBackground="{Binding LiveBackground}"
+                    LiveClip="{Binding LiveClip}"
+                    IsVisible="{Binding ShowOverlay}" />
+
+            <TextBlock Text="Add video to the timeline to see the preview"
+                       Classes="secondary"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding !HasContent}" />
+
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    MaxWidth="560"
+                    Background="{DynamicResource PanelRaisedBackgroundBrush}"
+                    CornerRadius="{DynamicResource RadiusM}"
+                    Padding="{DynamicResource PaddingM}"
+                    IsVisible="{Binding HasMessage}">
+                <TextBlock Text="{Binding Message}"
+                           Classes="danger"
+                           TextWrapping="Wrap" />
+            </Border>
+
+        </Panel>
+
+        <!-- Керування відтворенням -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,Auto,*"
+              Margin="{DynamicResource PaddingM}">
+
+            <TextBlock Grid.Column="0"
+                       Text="{Binding TimeText}"
+                       Classes="secondary"
+                       VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="{DynamicResource SpaceS}">
+
+                <Button Classes="icon-button"
+                        Command="{Binding GoToStartCommand}"
+                        ToolTip.Tip="Go to start (Home)">
+                    <c:Icon Data="{DynamicResource Icon.SkipStart}" />
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding StepBackCommand}"
+                        ToolTip.Tip="Previous frame (←)">
+                    <c:Icon Data="{DynamicResource Icon.StepBack}" />
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding TogglePlayCommand}"
+                        ToolTip.Tip="Play / pause (Space)">
+                    <Panel>
+                        <c:Icon Data="{DynamicResource Icon.Play}"
+                                Size="{DynamicResource IconSizeL}"
+                                IsVisible="{Binding !IsPlaying}" />
+                        <c:Icon Data="{DynamicResource Icon.Pause}"
+                                Size="{DynamicResource IconSizeL}"
+                                IsVisible="{Binding IsPlaying}" />
+                    </Panel>
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding StepForwardCommand}"
+                        ToolTip.Tip="Next frame (→)">
+                    <c:Icon Data="{DynamicResource Icon.StepForward}" />
+                </Button>
+
+                <Button Classes="icon-button"
+                        Command="{Binding GoToEndCommand}"
+                        ToolTip.Tip="Go to end (End)">
+                    <c:Icon Data="{DynamicResource Icon.SkipEnd}" />
+                </Button>
+
+            </StackPanel>
+
+            <Button Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    Classes="icon-button icon-toggle"
+                    Classes.active="{Binding IsSoundMuted}"
+                    Command="{Binding ToggleSoundCommand}"
+                    ToolTip.Tip="Mute preview audio (does not affect export)">
+                <c:Icon Data="{DynamicResource Icon.Mute}" />
+            </Button>
+        </Grid>
+
+    </Grid>
+</UserControl>

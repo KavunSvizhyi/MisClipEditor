@@ -1,0 +1,15 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Common.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Header.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/NavigationRail.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/MediaPanel.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Timeline.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Effects.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Start.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Help.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Settings.axaml" />
+    <StyleInclude Source="avares://MisClipEditor.Desktop/Styles/Controls/Player.axaml" />
+
+</Styles>

@@ -1,0 +1,84 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Dark">
+
+            <!-- Нейтральна шкала -->
+            <Color x:Key="ColorGray950">#0F1115</Color>
+            <Color x:Key="ColorGray900">#15181D</Color>
+            <Color x:Key="ColorGray850">#1B1F26</Color>
+            <Color x:Key="ColorGray800">#222730</Color>
+            <Color x:Key="ColorGray700">#2C323D</Color>
+            <Color x:Key="ColorGray600">#3A4150</Color>
+            <Color x:Key="ColorGray500">#566074</Color>
+            <Color x:Key="ColorGray400">#7C879B</Color>
+            <Color x:Key="ColorGray300">#A3ACBD</Color>
+            <Color x:Key="ColorGray200">#C9CFDA</Color>
+            <Color x:Key="ColorGray100">#E6E9EF</Color>
+            <Color x:Key="ColorWhite">#FFFFFF</Color>
+
+            <!-- Акцент -->
+            <Color x:Key="ColorAccent">#4C8DFF</Color>
+            <Color x:Key="ColorAccentHover">#6AA0FF</Color>
+            <Color x:Key="ColorAccentPressed">#3A76E0</Color>
+
+            <!-- Стани -->
+            <Color x:Key="ColorDanger">#E5484D</Color>
+            <Color x:Key="ColorSuccess">#30A46C</Color>
+            <Color x:Key="ColorWarning">#F5A524</Color>
+
+            <!-- Кліпи на таймлайні -->
+            <Color x:Key="ColorClipVideo">#3B6FD4</Color>
+            <Color x:Key="ColorClipAudio">#2E9E7A</Color>
+
+            <!-- До медіа -->
+            <Color x:Key="ColorScrim">#B3000000</Color>
+
+            <!-- Перетягування -->
+            <Color x:Key="ColorGhost">#554C8DFF</Color>
+            <Color x:Key="ColorGhostInvalid">#55E5484D</Color>
+            <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+
+            <Color x:Key="ColorClipText">#8E5BD9</Color>
+
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+
+            <Color x:Key="ColorGray950">#F5F6F8</Color>
+            <Color x:Key="ColorGray900">#ECEEF2</Color>
+            <Color x:Key="ColorGray850">#E3E6EB</Color>
+            <Color x:Key="ColorGray800">#D9DDE4</Color>
+            <Color x:Key="ColorGray700">#C6CBD5</Color>
+            <Color x:Key="ColorGray600">#B0B7C4</Color>
+            <Color x:Key="ColorGray500">#8D96A7</Color>
+            <Color x:Key="ColorGray400">#6B7587</Color>
+            <Color x:Key="ColorGray300">#4D5668</Color>
+            <Color x:Key="ColorGray200">#333B4A</Color>
+            <Color x:Key="ColorGray100">#1A1F29</Color>
+            <Color x:Key="ColorWhite">#FFFFFF</Color>
+
+            <Color x:Key="ColorAccent">#2F6FE4</Color>
+            <Color x:Key="ColorAccentHover">#4C85F0</Color>
+            <Color x:Key="ColorAccentPressed">#2559BD</Color>
+
+            <Color x:Key="ColorDanger">#D93036</Color>
+            <Color x:Key="ColorSuccess">#1F8A5B</Color>
+            <Color x:Key="ColorWarning">#D98A00</Color>
+
+            <Color x:Key="ColorClipVideo">#3B6FD4</Color>
+            <Color x:Key="ColorClipAudio">#2E9E7A</Color>
+
+            <Color x:Key="ColorScrim">#B3000000</Color>
+            <Color x:Key="ColorGhost">#552F6FE4</Color>
+            <Color x:Key="ColorGhostInvalid">#55D93036</Color>
+            <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+
+            <Color x:Key="ColorClipText">#7B4BC4</Color> 
+
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

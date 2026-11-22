@@ -54,5 +54,7 @@ namespace MisClipEditor.Application.Services
 
             return renderer.RenderAsync(new RenderRequest(project, outputPath, settings), progress, ct);
         }
+
+        public void Close() => session.Close();
     }
 }

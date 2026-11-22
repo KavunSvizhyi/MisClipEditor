@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:conv="using:MisClipEditor.Desktop.Converters"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Panels"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Panels.ObjectsPanelView"
+             x:DataType="vm:ObjectsPanelViewModel">
+
+    <DockPanel>
+
+        <StackPanel DockPanel.Dock="Top"
+                    Margin="{DynamicResource PaddingL}"
+                    Spacing="{DynamicResource SpaceXS}">
+            <TextBlock Text="{Binding Title}"
+                       FontSize="{DynamicResource FontSizeTitle}"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="The object is added for 5 seconds at the playhead position."
+                       Classes="secondary"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Items}" Margin="{DynamicResource PaddingS}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ObjectCardViewModel">
+                        <Button Classes="effect-card" Command="{Binding AddCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+                                <c:Icon Size="{DynamicResource IconSizeL}"
+                                        VerticalAlignment="Top"
+                                        Data="{Binding IconKey,
+                                               Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Description}"
+                                               Classes="secondary"
+                                               FontSize="{DynamicResource FontSizeCaption}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+    </DockPanel>
+</UserControl>

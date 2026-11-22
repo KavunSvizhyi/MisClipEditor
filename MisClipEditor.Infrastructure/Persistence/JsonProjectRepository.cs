@@ -42,16 +42,16 @@ namespace MisClipEditor.Infrastructure.Persistence
             {
                 await using var stream = File.OpenRead(filePath);
                 var dto = await JsonSerializer.DeserializeAsync<ProjectFileDto>(stream, Options, ct)
-                          ?? throw new InvalidDataException("Файл проєкту порожній.");
+                          ?? throw new InvalidDataException("The project file is empty.");
 
                 if (dto.Version != ProjectFileDto.CurrentVersion)
-                    throw new InvalidDataException($"Непідтримувана версія файлу проєкту: {dto.Version}.");
+                    throw new InvalidDataException($"Unsupported project file version: {dto.Version}.");
 
                 return ProjectMapper.ToDomain(dto);
             }
             catch (Exception e) when (e is JsonException or DomainException)
             {
-                throw new InvalidDataException($"Файл проєкту пошкоджено: {e.Message}", e);
+                throw new InvalidDataException($"The project file is corrupted: {e.Message}", e);
             }
         }
     }

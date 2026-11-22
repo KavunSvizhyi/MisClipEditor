@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Panels"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Panels.PanelPlaceholderView"
+             x:DataType="vm:SidePanelViewModel">
+
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top"
+                   Text="{Binding Title}"
+                   FontSize="{DynamicResource FontSizeTitle}"
+                   FontWeight="SemiBold"
+                   Margin="{DynamicResource PaddingL}" />
+
+        <TextBlock Text="Soon"
+                   Classes="secondary"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+    </DockPanel>
+</UserControl>

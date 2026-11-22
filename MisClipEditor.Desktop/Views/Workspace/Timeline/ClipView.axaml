@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.ClipView"
+             x:DataType="vm:ClipViewModel"
+             Width="{Binding Width}">
+
+    <Border Classes="clip"
+            Classes.video="{Binding IsVideo}"
+            Classes.audio="{Binding IsAudio}"
+            Classes.text="{Binding IsText}"
+            Classes.selected="{Binding IsSelected}"
+            Classes.dragging="{Binding IsDragging}"
+            ToolTip.Tip="{Binding Name}">
+        <Grid>
+            <StackPanel VerticalAlignment="Center" Margin="{DynamicResource PaddingClipText}">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Classes="clip-duration"
+                           Text="{Binding DurationText}"
+                           IsVisible="{Binding !IsText}" />
+            </StackPanel>
+
+            <TextBlock Classes="clip-duration"
+                       Text="fx"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Top"
+                       Margin="0,2,8,0"
+                       IsHitTestVisible="False"
+                       IsVisible="{Binding HasEffects}" />
+
+            <!-- Смужки обрізки; клас trim-left/trim-right розпізнає TimelineView -->
+            <Border Classes="trim-grip trim-left"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding ShowGrips}" />
+            <Border Classes="trim-grip trim-right"
+                    HorizontalAlignment="Right"
+                    IsVisible="{Binding ShowGrips}" />
+        </Grid>
+    </Border>
+</UserControl>

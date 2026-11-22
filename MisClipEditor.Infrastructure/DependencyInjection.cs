@@ -1,8 +1,8 @@
-﻿using FFMpegCore;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Infrastructure.Media;
 using MisClipEditor.Infrastructure.Persistence;
+using MisClipEditor.Infrastructure.Preview;
 using MisClipEditor.Infrastructure.Rendering;
 using System;
 using System.Collections.Generic;
@@ -16,13 +16,17 @@ namespace MisClipEditor.Infrastructure
             this IServiceCollection services, string? ffmpegBinaryFolder = null)
         {
             if (!string.IsNullOrWhiteSpace(ffmpegBinaryFolder))
-                GlobalFFOptions.Configure(new FFOptions { BinaryFolder = ffmpegBinaryFolder });
+                FFmpegLocation.Apply(ffmpegBinaryFolder);
 
             services.AddSingleton<IMediaAnalyzer, FFMpegCoreMediaAnalyzer>();
             services.AddSingleton<IThumbnailGenerator, FFMpegCoreThumbnailGenerator>();
             services.AddSingleton<FFmpegFilterGraphBuilder>();
             services.AddSingleton<IVideoRenderer, FFMpegCoreVideoRenderer>();
             services.AddSingleton<IProjectRepository, JsonProjectRepository>();
+            services.AddSingleton<IPreviewService, FFmpegPreviewService>();
+            services.AddSingleton<IAudioPreviewService, NAudioPreviewService>();
+            services.AddSingleton<IProjectSnapshotter, JsonProjectSnapshotter>();
+            services.AddSingleton<IFFmpegToolchain, FFmpegToolchain>();
 
             return services;
         }

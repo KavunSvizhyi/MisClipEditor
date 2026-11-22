@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Inspector"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Inspector.ColorFieldView"
+             x:DataType="vm:ColorFieldViewModel">
+
+    <StackPanel Spacing="{DynamicResource SpaceXS}" IsEnabled="{Binding IsEditable}">
+
+        <TextBlock Text="{Binding Label}" />
+
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+            <Border Width="{DynamicResource IconSizeL}"
+                    Height="{DynamicResource IconSizeL}"
+                    CornerRadius="{DynamicResource RadiusS}"
+                    Background="{Binding Preview}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="1"
+                    VerticalAlignment="Center" />
+
+            <TextBox Grid.Column="1"
+                     Text="{Binding Text, Mode=TwoWay}"
+                     Watermark="#RRGGBB"
+                     MaxLength="7" />
+
+            <Button Grid.Column="2"
+                    Content="None"
+                    Command="{Binding ClearCommand}"
+                    IsVisible="{Binding AllowEmpty}"
+                    ToolTip.Tip="Clear color" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Swatches}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ColorSwatch">
+                    <Button Classes="accent-swatch compact"
+                            Command="{Binding $parent[ItemsControl].((vm:ColorFieldViewModel)DataContext).PickCommand}"
+                            CommandParameter="{Binding Hex}">
+                        <Ellipse Fill="{Binding Brush}" />
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="Enter a color in #RRGGBB format."
+                   Classes="danger"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   IsVisible="{Binding HasError}" />
+    </StackPanel>
+</UserControl>

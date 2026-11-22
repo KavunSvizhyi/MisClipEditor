@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Timeline"
+             xmlns:local="using:MisClipEditor.Desktop.Views.Workspace.Timeline"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.TimelineView"
+             x:DataType="vm:TimelineViewModel"
+             Focusable="True">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="S" Command="{Binding SplitCommand}" />
+        <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}" />
+    </UserControl.KeyBindings>
+
+    <Grid RowDefinitions="Auto,*" Background="{DynamicResource TimelineBackgroundBrush}">
+
+        <!-- Панель інструментів -->
+        <Border Grid.Row="0"
+                Height="{DynamicResource TimelineToolbarHeight}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,*" Margin="{DynamicResource PaddingS}">
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="{DynamicResource SpaceXS}">
+                    <Button Classes="icon-button"
+                            Command="{Binding SplitCommand}"
+                            ToolTip.Tip="Split at playhead (S)">
+                        <c:Icon Data="{DynamicResource Icon.Scissors}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                    <Button Classes="icon-button"
+                            Command="{Binding DeleteCommand}"
+                            ToolTip.Tip="Delete clip (Delete)">
+                        <c:Icon Data="{DynamicResource Icon.Trash}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="{DynamicResource SpaceXS}">
+                    <Button Classes="icon-button"
+                            Command="{Binding ZoomOutCommand}"
+                            ToolTip.Tip="Zoom out">
+                        <c:Icon Data="{DynamicResource Icon.Minus}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                    <TextBlock Text="{Binding ZoomText}"
+                               Classes="secondary"
+                               VerticalAlignment="Center" />
+                    <Button Classes="icon-button"
+                            Command="{Binding ZoomInCommand}"
+                            ToolTip.Tip="Zoom in">
+                        <c:Icon Data="{DynamicResource Icon.Plus}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+        <!-- Лінійка | заголовки доріжок | доріжки -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
+
+            <!-- Кут -->
+            <Border Grid.Row="0" Grid.Column="0"
+                    Width="{DynamicResource TrackHeaderWidth}"
+                    Height="{DynamicResource RulerHeight}"
+                    Background="{DynamicResource RulerBackgroundBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="0,0,1,1" />
+
+            <!-- Лінійка: прокручується лише синхронно з доріжками -->
+            <ScrollViewer x:Name="RulerScroll"
+                          Grid.Row="0" Grid.Column="1"
+                          Background="{DynamicResource RulerBackgroundBrush}"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Disabled">
+                <c:TimelineRuler Width="{Binding ContentWidth}"
+                                 Height="{DynamicResource RulerHeight}"
+                                 PixelsPerSecond="{Binding PixelsPerSecond}"
+                                 Playhead="{Binding Playhead, Mode=TwoWay}" />
+            </ScrollViewer>
+
+            <!-- Заголовки доріжок -->
+            <ScrollViewer x:Name="HeadersScroll"
+                          Grid.Row="1" Grid.Column="0"
+                          Width="{DynamicResource TrackHeaderWidth}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Hidden">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Tracks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TrackViewModel">
+                                <local:TrackHeaderView />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Height="{DynamicResource TrackHeight}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Доріжки з кліпами -->
+            <ScrollViewer x:Name="TracksScroll"
+                          Grid.Row="1" Grid.Column="1"
+                          Background="Transparent"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+                <Panel x:Name="TracksContent" Width="{Binding ContentWidth}">
+
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Tracks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TrackViewModel">
+                                    <Border Classes="track-lane"
+                                            Classes.locked="{Binding IsLocked}"
+                                            Classes.text="{Binding IsText}">
+                                        <ItemsControl Classes="clip-lane" ItemsSource="{Binding Clips}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <Canvas />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ClipViewModel">
+                                                    <local:ClipView />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Порожній рядок -->
+                        <Border Height="{DynamicResource TrackHeight}">
+                            <TextBlock Text="Drag a file to the edge of a track or between tracks to create a new track"
+                                       Classes="secondary"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       Margin="{DynamicResource PaddingM}"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- «Привид» кліпа -->
+                    <Border x:Name="DragGhost"
+                            Classes="drag-ghost"
+                            ZIndex="100"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Height="{DynamicResource ClipHeight}" />
+
+                    <!-- Лінія вставки нової доріжки -->
+                    <Border x:Name="NewTrackLine"
+                            Classes="new-track-line"
+                            ZIndex="100"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Top" />
+
+                    <c:PlayheadControl PixelsPerSecond="{Binding PixelsPerSecond}"
+                                       Position="{Binding Playhead}" />
+                </Panel>
+            </ScrollViewer>
+
+        </Grid>
+    </Grid>
+</UserControl>

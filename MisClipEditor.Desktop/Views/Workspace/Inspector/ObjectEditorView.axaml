@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Inspector"
+             xmlns:local="using:MisClipEditor.Desktop.Views.Workspace.Inspector"
+             x:Class="MisClipEditor.Desktop.Views.Workspace.Inspector.ObjectEditorView"
+             x:DataType="vm:ObjectInspectorViewModel">
+
+    <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding HasObject}">
+
+        <TextBlock Text="{Binding Title, StringFormat='Object: {0}'}" />
+
+        <!-- Текст -->
+        <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding IsText}">
+
+            <TextBox Text="{Binding TextValue, Mode=TwoWay}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="72"
+                     MaxHeight="160"
+                     Watermark="Enter text"
+                     IsEnabled="{Binding IsEditable}" />
+
+            <ComboBox HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Fonts}"
+                      SelectedItem="{Binding SelectedFont}"
+                      IsEnabled="{Binding IsEditable}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceL}">
+                <CheckBox Content="Bold"
+                          IsChecked="{Binding IsBold, Mode=TwoWay}"
+                          IsEnabled="{Binding IsEditable}" />
+                <CheckBox Content="Italic"
+                          IsChecked="{Binding IsItalic, Mode=TwoWay}"
+                          IsEnabled="{Binding IsEditable}" />
+            </StackPanel>
+
+            <ComboBox HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Aligns}"
+                      SelectedItem="{Binding SelectedAlign}"
+                      IsEnabled="{Binding IsEditable}" />
+
+            <local:ParameterSliderView DataContext="{Binding FontSizeParameter}" />
+            <local:ColorFieldView DataContext="{Binding TextColor}" />
+        </StackPanel>
+
+        <!-- Фігура -->
+        <StackPanel Spacing="{DynamicResource SpaceS}" IsVisible="{Binding IsShape}">
+            <local:ColorFieldView DataContext="{Binding FillColor}" />
+            <local:ColorFieldView DataContext="{Binding StrokeColor}" />
+            <local:ParameterSliderView DataContext="{Binding StrokeWidthParameter}" />
+            <local:ParameterSliderView DataContext="{Binding CornerRadiusParameter}"
+                                       IsVisible="{Binding $parent[UserControl].((vm:ObjectInspectorViewModel)DataContext).IsRectangle}" />
+        </StackPanel>
+
+        <local:ParameterSliderView DataContext="{Binding WidthParameter}" />
+        <local:ParameterSliderView DataContext="{Binding HeightParameter}" />
+
+        <TextBlock Text="Dimensions are in object canvas pixels. On screen, the object is fitted to the frame and multiplied by its scale."
+                   Classes="secondary"
+                   FontSize="{DynamicResource FontSizeCaption}"
+                   TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

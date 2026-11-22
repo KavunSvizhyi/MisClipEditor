@@ -1,0 +1,146 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Settings"
+        x:Class="MisClipEditor.Desktop.Views.Settings.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="Settings"
+        Width="{DynamicResource SettingsDialogWidth}"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelBackgroundBrush}">
+
+    <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
+
+        <TextBlock Text="Settings"
+                   FontSize="{DynamicResource FontSizeTitle}"
+                   FontWeight="SemiBold" />
+
+        <!-- Вигляд -->
+        <Border Classes="card">
+            <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                <TextBlock Text="Appearance" FontWeight="SemiBold" />
+
+                <StackPanel Spacing="{DynamicResource SpaceXS}">
+                    <TextBlock Text="Theme" Classes="secondary" />
+                    <ComboBox HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding Themes}"
+                              SelectedItem="{Binding SelectedTheme}" />
+                </StackPanel>
+
+                <StackPanel Spacing="{DynamicResource SpaceXS}">
+                    <TextBlock Text="Accent color" Classes="secondary" />
+
+                    <ItemsControl ItemsSource="{Binding Accents}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AccentOption">
+                                <Button Classes="accent-swatch"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).PickAccentCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{Binding Title}">
+                                    <Ellipse Fill="{Binding Brush}" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+                        <TextBlock Text="Custom color" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding AccentText, Mode=TwoWay}"
+                                 PlaceholderText="#RRGGBB"
+                                 MaxLength="7" />
+                    </Grid>
+
+                    <TextBlock Text="Enter a color in #RRGGBB format, for example #8B5CF6."
+                               Classes="danger"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               IsVisible="{Binding HasAccentError}" />
+                    <TextBlock Text="Very light colors may reduce the contrast of white button text."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+
+        <!-- FFmpeg -->
+        <Border Classes="card">
+            <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                <TextBlock Text="FFmpeg" FontWeight="SemiBold" />
+                <TextBlock Text="Folder containing ffmpeg and ffprobe. If not set, the application uses the bundled folder or the system PATH."
+                           Classes="secondary"
+                           FontSize="{DynamicResource FontSizeCaption}"
+                           TextWrapping="Wrap" />
+
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+                    <TextBox IsReadOnly="True"
+                             Text="{Binding FfmpegFolderText, Mode=OneWay}"
+                             ToolTip.Tip="{Binding FfmpegFolderText}" />
+                    <Button Grid.Column="1"
+                            Content="Browse…"
+                            Command="{Binding BrowseFfmpegCommand}" />
+                    <Button Grid.Column="2"
+                            Content="Reset"
+                            Command="{Binding ResetFfmpegCommand}"
+                            IsEnabled="{Binding HasCustomFfmpeg}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+                    <TextBlock Text="{Binding FfmpegStatus}"
+                               Classes.success="{Binding IsFfmpegOk}"
+                               Classes.danger="{Binding IsFfmpegFailed}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Content="Check"
+                            Command="{Binding CheckFfmpegCommand}" />
+                </Grid>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Експорт -->
+        <Border Classes="card">
+            <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                <TextBlock Text="Export" FontWeight="SemiBold" />
+                <TextBlock Text="The folder suggested by the export window by default."
+                           Classes="secondary"
+                           FontSize="{DynamicResource FontSizeCaption}" />
+
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+                    <TextBox IsReadOnly="True"
+                             Text="{Binding ExportFolderText, Mode=OneWay}"
+                             ToolTip.Tip="{Binding ExportFolderText}" />
+                    <Button Grid.Column="1"
+                            Content="Browse…"
+                            Command="{Binding BrowseExportFolderCommand}" />
+                    <Button Grid.Column="2"
+                            Content="Reset"
+                            Command="{Binding ClearExportFolderCommand}"
+                            IsEnabled="{Binding HasExportFolder}" />
+                </Grid>
+
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Close"
+                    Classes="primary"
+                    IsDefault="True"
+                    Click="OnCloseClick" />
+        </StackPanel>
+
+    </StackPanel>
+</Window>

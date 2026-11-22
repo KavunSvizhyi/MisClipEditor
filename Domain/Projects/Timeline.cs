@@ -12,12 +12,26 @@ namespace MisClipEditor.Domain.Projects
         public IReadOnlyList<Track> Tracks => _tracks;
         public TimeSpan Duration => _tracks.Count == 0 ? TimeSpan.Zero : _tracks.Max(t => t.Duration);
 
-        public Track AddTrack(TrackKind kind, string? name = null)
+        public Track AddTrack(TrackKind kind, string? name = null) =>
+            InsertTrack(kind, kind == TrackKind.Audio ? int.MaxValue : 0, name);
+
+        public Track InsertTrack(TrackKind kind, int index, string? name = null)
         {
-            var count = _tracks.Count(t => t.Kind == kind) + 1;
-            var track = new Track(kind, name ?? $"{kind} {count}");
-            _tracks.Add(track);
+            var min = _tracks.Count(t => Rank(t.Kind) < Rank(kind));
+            var max = min + _tracks.Count(t => t.Kind == kind);
+
+            var track = new Track(kind, name ?? NextName(kind));
+            _tracks.Insert(Math.Clamp(index, min, max), track);
             return track;
+        }
+
+        private string NextName(TrackKind kind)
+        {
+            var number = _tracks.Count(t => t.Kind == kind) + 1;
+            while (_tracks.Any(t => t.Name == $"{kind} {number}"))
+                number++;
+
+            return $"{kind} {number}";
         }
 
         public void AttachTrack(Track track)
@@ -32,5 +46,12 @@ namespace MisClipEditor.Domain.Projects
         public Track GetTrack(Guid trackId) =>
             _tracks.FirstOrDefault(t => t.Id == trackId)
             ?? throw new DomainException("Track was not found.");
+
+        private static int Rank(TrackKind kind) => kind switch
+        {
+            TrackKind.Text => 0,
+            TrackKind.Video => 1,
+            _ => 2
+        };
     }
 }

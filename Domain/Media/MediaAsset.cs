@@ -5,6 +5,7 @@ using System.Text;
 
 namespace MisClipEditor.Domain.Media
 {
+    public enum MediaKind { Video, Audio, Image }
     public sealed class MediaAsset : Entity
     {
         public MediaAsset(
@@ -39,5 +40,10 @@ namespace MisClipEditor.Domain.Media
         public int Height { get; }
         public double FrameRate { get; }
         public bool HasAudio { get; }
+
+        public static readonly TimeSpan DefaultStillDuration = TimeSpan.FromSeconds(5);
+        public static readonly TimeSpan MaxStillDuration = TimeSpan.FromHours(24);
+        public bool IsStill => Kind == MediaKind.Image;
+        public TimeSpan SourceLimit => IsStill ? MaxStillDuration : Duration;
     }
 }

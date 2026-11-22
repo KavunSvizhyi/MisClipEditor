@@ -1,0 +1,47 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Сітка плиток -->
+    <Style Selector="ListBox.media-grid">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
+    </Style>
+
+    <Style Selector="ListBox.media-grid ListBoxItem">
+        <Setter Property="Padding" Value="{DynamicResource PaddingTile}" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+    </Style>
+
+    <!-- Стани плитки -->
+    <Style Selector="ListBox.media-grid ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.media-grid ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource MediaTileHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.media-grid ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource MediaTileHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MediaTileSelectedBorderBrush}" />
+    </Style>
+    <Style Selector="ListBox.media-grid ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource MediaTileHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MediaTileSelectedBorderBrush}" />
+    </Style>
+
+    <!-- Бейдж тривалості -->
+    <Style Selector="Border.media-badge">
+        <Setter Property="Background" Value="{DynamicResource BadgeBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingBadge}" />
+        <Setter Property="Margin" Value="{DynamicResource MarginBadge}" />
+    </Style>
+    <Style Selector="Border.media-badge > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+    </Style>
+
+</Styles>

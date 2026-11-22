@@ -1,0 +1,121 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:MisClipEditor.Desktop.Controls">
+
+    <!-- Власні елементи: кольори й розміри з теми -->
+    <Style Selector="c|TimelineRuler">
+        <Setter Property="TickBrush" Value="{DynamicResource RulerTickBrush}" />
+        <Setter Property="LabelBrush" Value="{DynamicResource RulerLabelBrush}" />
+        <Setter Property="PlayheadBrush" Value="{DynamicResource PlayheadBrush}" />
+        <Setter Property="MajorTickHeight" Value="{DynamicResource RulerMajorTickHeight}" />
+        <Setter Property="MinorTickHeight" Value="{DynamicResource RulerMinorTickHeight}" />
+        <Setter Property="MarkerSize" Value="{DynamicResource PlayheadMarkerSize}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+    </Style>
+
+    <Style Selector="c|PlayheadControl">
+        <Setter Property="Stroke" Value="{DynamicResource PlayheadBrush}" />
+        <Setter Property="StrokeThickness" Value="{DynamicResource PlayheadThickness}" />
+    </Style>
+
+    <!-- Доріжки -->
+    <Style Selector="Border.track-lane">
+        <Setter Property="Background" Value="{DynamicResource TrackBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Height" Value="{DynamicResource TrackHeight}" />
+    </Style>
+    <Style Selector="Border.track-lane.text">
+        <Setter Property="Height" Value="{DynamicResource TextTrackHeight}" />
+    </Style>
+    <Style Selector="Border.track-lane.locked">
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+
+    <Style Selector="Border.track-header">
+        <Setter Property="Background" Value="{DynamicResource TrackHeaderBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
+        <Setter Property="Height" Value="{DynamicResource TrackHeight}" />
+    </Style>
+
+    <Style Selector="Border.track-header.text">
+        <Setter Property="Height" Value="{DynamicResource TextTrackHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingXS}" />
+    </Style>
+
+    <!-- Позиція кліпа на доріжці -->
+    <Style Selector="ItemsControl.clip-lane > ContentPresenter">
+        <Setter Property="Canvas.Left" Value="{ReflectionBinding Left}" />
+        <Setter Property="Canvas.Top" Value="{DynamicResource ClipTop}" />
+    </Style>
+
+    <!-- Кліпи -->
+    <Style Selector="Border.clip">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ClipBorderThickness}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Height" Value="{DynamicResource ClipHeight}" />
+    </Style>
+    <Style Selector="Border.clip.text">
+        <Setter Property="Height" Value="{DynamicResource TextClipHeight}" />
+        <Setter Property="Background" Value="{DynamicResource ClipTextBrush}" />
+    </Style>
+    <Style Selector="Border.clip.video">
+        <Setter Property="Background" Value="{DynamicResource ClipVideoBrush}" />
+    </Style>
+    <Style Selector="Border.clip.audio">
+        <Setter Property="Background" Value="{DynamicResource ClipAudioBrush}" />
+    </Style>
+    <Style Selector="Border.clip.selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource ClipSelectedBorderBrush}" />
+    </Style>
+    <Style Selector="Border.clip TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Border.clip TextBlock.clip-duration">
+        <Setter Property="Opacity" Value="0.75" />
+    </Style>
+
+    <!-- Кліп, який зараз перетягують -->
+    <Style Selector="Border.clip.dragging">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- Смужки обрізки на краях кліпа -->
+    <Style Selector="Border.trim-grip">
+        <Setter Property="Width" Value="{DynamicResource TrimGripWidth}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+    </Style>
+    <Style Selector="Border.trim-grip:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ClipGripHoverBrush}" />
+    </Style>
+
+    <!-- «Привид» кліпа під час перетягування -->
+    <Style Selector="Border.drag-ghost">
+        <Setter Property="Background" Value="{DynamicResource DragGhostBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DragGhostBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ClipBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+    </Style>
+    <Style Selector="Border.drag-ghost.invalid">
+        <Setter Property="Background" Value="{DynamicResource DragGhostInvalidBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
+    </Style>
+
+    <!-- Лінія вставки нової доріжки -->
+    <Style Selector="Border.new-track-line">
+        <Setter Property="Height" Value="{DynamicResource NewTrackLineThickness}" />
+        <Setter Property="Background" Value="{DynamicResource DragGhostBorderBrush}" />
+    </Style>
+    <Style Selector="Border.new-track-line.invalid">
+        <Setter Property="Background" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
+    </Style>
+
+</Styles>

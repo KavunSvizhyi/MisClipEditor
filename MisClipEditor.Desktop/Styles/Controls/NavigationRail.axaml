@@ -1,0 +1,45 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:MisClipEditor.Desktop.Controls">
+
+    <Style Selector="Button.nav-item">
+        <Setter Property="Height" Value="{DynamicResource NavItemHeight}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="Button.nav-item TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Індикатор активної кнопки -->
+    <Style Selector="Button.nav-item Border.nav-indicator">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+    </Style>
+
+    <!-- Активна кнопка -->
+    <Style Selector="Button.nav-item.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NavItemActiveBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.nav-item.active TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.nav-item.active c|Icon">
+        <Setter Property="Stroke" Value="{DynamicResource IconActiveBrush}" />
+    </Style>
+    <Style Selector="Button.nav-item.active Border.nav-indicator">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+</Styles>

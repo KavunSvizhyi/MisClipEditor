@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MisClipEditor.Desktop.Views.Dialogs.MessageDialog"
+        Width="{DynamicResource DialogWidth}"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelBackgroundBrush}">
+
+    <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
+        <TextBlock x:Name="TitleText"
+                   FontSize="{DynamicResource FontSizeTitle}"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+        <TextBlock x:Name="MessageText" Classes="secondary" TextWrapping="Wrap" />
+        <StackPanel x:Name="ButtonsPanel"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="{DynamicResource SpaceS}" />
+    </StackPanel>
+</Window>

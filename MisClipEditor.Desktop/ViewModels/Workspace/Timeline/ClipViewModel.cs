@@ -1,0 +1,165 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MisClipEditor.Desktop.Formatting;
+using MisClipEditor.Domain.Effects;
+using MisClipEditor.Domain.Media;
+using MisClipEditor.Domain.Objects;
+using MisClipEditor.Domain.Projects;
+using System.Reflection.Metadata;
+using System.Xml.Linq;
+
+namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
+{
+    public sealed record ClipSource(
+    string Name, TimeSpan Limit, bool HasAudio, bool IsStill, int Width, int Height)
+    {
+        public static ClipSource Describe(Clip clip, VideoProject project)
+        {
+            if (clip.Content is { } content)
+            {
+                return new ClipSource(
+                    ObjectFormat.Name(content), MediaAsset.MaxStillDuration, false, true, content.Width, content.Height);
+            }
+
+            var asset = project.GetAsset(clip.AssetId);
+            return new ClipSource(asset.FileName, asset.SourceLimit, asset.HasAudio, asset.IsStill, asset.Width, asset.Height);
+        }
+    }
+
+    public sealed partial class ClipViewModel : ViewModelBase
+    {
+        private const double MinWidth = 2;
+        private const double MinWidthForGrips = 16;
+
+        private readonly Action<ClipViewModel> _select;
+
+        public ClipViewModel(
+            Clip clip, Guid trackId, TrackKind kind, ClipSource source,
+            double pixelsPerSecond, Action<ClipViewModel> select)
+        {
+            Id = clip.Id;
+            TrackId = trackId;
+            Kind = kind;
+            _pixelsPerSecond = pixelsPerSecond;
+            _select = select;
+
+            Refresh(clip, source);
+        }
+
+        public Guid Id { get; }
+        public Guid TrackId { get; }
+        public TrackKind Kind { get; }
+
+        public bool IsVideo => Kind == TrackKind.Video;
+        public bool IsAudio => Kind == TrackKind.Audio;
+        public bool IsText => Kind == TrackKind.Text;
+
+        public bool IsVisual => Kind != TrackKind.Audio;
+
+        public bool IsObject => Content is not null;
+
+        public string KindText => Content switch
+        {
+            TextContent => "Text",
+            ShapeContent => "Shape",
+            _ => IsStill ? "Image" : IsVideo ? "Video" : "Audio"
+        };
+
+        [ObservableProperty]
+        private string _name = string.Empty;
+
+        [ObservableProperty]
+        private TimeSpan _assetDuration;
+
+        [ObservableProperty]
+        private bool _hasAudio;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(KindText))]
+        private bool _isStill;
+
+        [ObservableProperty]
+        private int _sourceWidth;
+
+        [ObservableProperty]
+        private int _sourceHeight;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsObject))]
+        [NotifyPropertyChangedFor(nameof(KindText))]
+        private ObjectContent? _content;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Left))]
+        [NotifyPropertyChangedFor(nameof(End))]
+        private TimeSpan _start;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Width))]
+        [NotifyPropertyChangedFor(nameof(ShowGrips))]
+        [NotifyPropertyChangedFor(nameof(DurationText))]
+        [NotifyPropertyChangedFor(nameof(End))]
+        private TimeSpan _duration;
+
+        [ObservableProperty]
+        private TimeSpan _sourceIn;
+
+        [ObservableProperty]
+        private TimeSpan _sourceOut;
+
+        [ObservableProperty]
+        private double _volume = 1;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasEffects))]
+        private IReadOnlyList<ClipEffect> _effects = [];
+
+        [ObservableProperty]
+        private ClipTransform _transform = ClipTransform.Identity;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Left))]
+        [NotifyPropertyChangedFor(nameof(Width))]
+        [NotifyPropertyChangedFor(nameof(ShowGrips))]
+        private double _pixelsPerSecond;
+
+        [ObservableProperty]
+        private bool _isSelected;
+
+        [ObservableProperty]
+        private bool _isDragging;
+
+        public TimeSpan End => Start + Duration;
+        public double Left => Start.TotalSeconds * PixelsPerSecond;
+        public double Width => Math.Max(Duration.TotalSeconds * PixelsPerSecond, MinWidth);
+        public bool HasEffects => Effects.Count > 0;
+
+        public bool ShowGrips => Width >= MinWidthForGrips;
+
+        public string DurationText => TimeFormat.Short(Duration);
+
+        public void Refresh(Clip clip, ClipSource source)
+        {
+            Name = source.Name;
+            AssetDuration = source.Limit;
+            HasAudio = source.HasAudio;
+            IsStill = source.IsStill;
+            SourceWidth = source.Width;
+            SourceHeight = source.Height;
+            Content = clip.Content;
+
+            Start = clip.TimelineStart;
+            Duration = clip.Duration;
+            SourceIn = clip.SourceIn;
+            SourceOut = clip.SourceOut;
+            Volume = clip.Volume;
+            Transform = clip.Transform;
+
+            if (!Effects.SequenceEqual(clip.Effects))
+                Effects = clip.Effects.ToArray();
+        }
+
+        [RelayCommand]
+        private void Select() => _select(this);
+    }
+}
