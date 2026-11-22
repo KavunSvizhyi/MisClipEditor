@@ -28,8 +28,7 @@
                 </StackPanel>
             </Button>
 
-            <!-- Зона перетягування вікна. Вміст має IsHitTestVisible="False", тому натискання
-                 все одно потрапляють у Border і перетягування не ламається. -->
+            <!-- Зона перетягування вікна -->
             <Border x:Name="DragZone" Grid.Column="1" Background="Transparent">
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
@@ -117,10 +116,12 @@
                 <c:Icon Data="{DynamicResource Icon.Help}" />
             </Button>
 
+            <!-- Налаштування -->
             <Button Grid.Column="5"
                     Classes="header-button"
                     Command="{Binding OpenSettingsCommand}"
-                    ToolTip.Tip="Settings">
+                    ToolTip.Tip="Settings"
+                    Margin="0 0 10 0">
                 <c:Icon Data="{DynamicResource Icon.Settings}" />
             </Button>
 

@@ -101,8 +101,8 @@
     <x:Double x:Key="NewTrackVerticalThreshold">12</x:Double>
 
     <!-- Довідник -->
-    <x:Double x:Key="HelpWindowWidth">920</x:Double>
-    <x:Double x:Key="HelpWindowHeight">640</x:Double>
+    <x:Double x:Key="HelpWindowWidth">720</x:Double>
+    <x:Double x:Key="HelpWindowHeight">480</x:Double>
     <x:Double x:Key="HelpTopicsWidth">250</x:Double>
     <x:Double x:Key="HelpImageMaxHeight">380</x:Double>
     <x:Double x:Key="HelpShortcutKeyColumn">240</x:Double>
@@ -110,6 +110,7 @@
 
     <!-- Налаштування -->
     <x:Double x:Key="SettingsDialogWidth">580</x:Double>
+    <x:Double x:Key="SettingsDialogHeight">720</x:Double>
     <x:Double x:Key="AccentSwatchSize">28</x:Double>
 
     <!-- Об'єкт -->

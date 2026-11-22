@@ -5,7 +5,7 @@
         x:DataType="vm:SettingsViewModel"
         Title="Settings"
         Width="{DynamicResource SettingsDialogWidth}"
-        SizeToContent="Height"
+        Height="{DynamicResource SettingsDialogHeight}"
         CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
