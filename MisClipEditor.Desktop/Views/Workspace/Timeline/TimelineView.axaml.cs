@@ -95,6 +95,12 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             
             if (_mode != DragMode.None || AssetDragHub.Asset is not null) return;
 
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                ScrollBy(0, -e.Delta.Y * WheelStep);
+                return;
+            }
+
             if (e.KeyModifiers.HasFlag(KeyModifiers.Shift) || Math.Abs(e.Delta.X) > Math.Abs(e.Delta.Y))
             {
                 var delta = e.Delta.X != 0 ? e.Delta.X : e.Delta.Y;

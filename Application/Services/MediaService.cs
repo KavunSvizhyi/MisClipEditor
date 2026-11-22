@@ -22,14 +22,14 @@ namespace MisClipEditor.Application.Services
                 info.HasAudio);
 
             var result = session.Require().ImportAsset(asset);
-            session.NotifyChanged(description: "Імпортувати файл");
+            session.NotifyChanged(description: "Import file");
             return result;
         }
 
         public void Remove(Guid assetId)
         {
             session.Require().RemoveAsset(assetId);
-            session.NotifyChanged(description: "Видалити файл з проєкту");
+            session.NotifyChanged(description: "Remove file from project");
         }
     }
 }

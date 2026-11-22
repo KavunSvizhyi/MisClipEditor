@@ -23,7 +23,7 @@ namespace MisClipEditor.Application.Services
         public void Rename(string name)
         {
             session.Require().Rename(name);
-            session.NotifyChanged(description: "Перейменувати проєкт");
+            session.NotifyChanged(description: "Rename project");
         }
 
         public async Task SaveAsync(string? filePath = null, CancellationToken ct = default)

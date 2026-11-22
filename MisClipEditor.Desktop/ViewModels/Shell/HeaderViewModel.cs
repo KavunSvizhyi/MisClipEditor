@@ -65,8 +65,8 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
             };
         }
 
-        public string UndoLabel => Label("Скасувати", _history.UndoDescription);
-        public string RedoLabel => Label("Повторити", _history.RedoDescription);
+        public string UndoLabel => Label("Undo", _history.UndoDescription);
+        public string RedoLabel => Label("Redo", _history.RedoDescription);
         public string ProjectName => _session.Current?.Name ?? string.Empty;
         public bool HasProject => _session.Current is not null;
         public bool IsDirty => _session.IsDirty;
