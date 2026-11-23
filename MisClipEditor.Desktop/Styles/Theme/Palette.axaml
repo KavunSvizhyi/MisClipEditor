@@ -33,6 +33,7 @@
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
             <Color x:Key="ColorClipAudio">#2E9E7A</Color>
             <Color x:Key="ColorClipText">#8E5BD9</Color>
+            <Color x:Key="ColorGapHover">#26FFFFFF</Color>
 
             <!-- До медіа -->
             <Color x:Key="ColorScrim">#B3000000</Color>
@@ -76,6 +77,7 @@
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
             <Color x:Key="ColorClipAudio">#2E9E7A</Color>
             <Color x:Key="ColorClipText">#7B4BC4</Color> 
+            <Color x:Key="ColorGapHover">#1A000000</Color>
 
             <!-- До медіа -->
             <Color x:Key="ColorScrim">#B3000000</Color>

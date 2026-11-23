@@ -63,10 +63,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
-            _timeline.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(TimelineViewModel.SelectedClip)) Refresh();
-            };
+            _timeline.SelectionChanged += Refresh;
             _timeline.Synced += Refresh;
             transform.Corrected += Refresh;
             transform.PoseChanged += RefreshTransformSliders;
@@ -150,21 +147,27 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         [RelayCommand]
         private void ClosePanel() => IsPanelOpen = false;
 
-        private static bool IsAvailable(InspectorSectionKind kind, ClipViewModel? clip) =>
-            clip is not null && kind switch
+        private static bool IsAvailable(InspectorSectionKind kind, IReadOnlyList<ClipViewModel> clips)
+        {
+            if (clips.Count == 0) return false;
+
+            var single = clips.Count == 1 ? clips[0] : null;
+
+            return kind switch
             {
-                InspectorSectionKind.Object => clip.IsObject,
-                InspectorSectionKind.Transform or InspectorSectionKind.Crop or InspectorSectionKind.Animation => clip.IsVisual,
-                InspectorSectionKind.Audio => clip.HasAudio,
-                _ => true
+                InspectorSectionKind.Object => single is { IsObject: true },
+                InspectorSectionKind.Transform or InspectorSectionKind.Crop or InspectorSectionKind.Animation => single is { IsVisual: true },
+                InspectorSectionKind.Audio => clips.All(c => c.HasAudio),
+                _ => single is not null
             };
+        }
 
         private void UpdateSections()
         {
-            var clip = _timeline.SelectedClip;
+            var clips = _timeline.SelectedClips;
 
             foreach (var item in Items)
-                item.IsAvailable = IsAvailable(item.Kind, clip);
+                item.IsAvailable = IsAvailable(item.Kind, clips);
 
             var current = Items.FirstOrDefault(i => i.Kind == _preferred && i.IsAvailable)
                           ?? Items.FirstOrDefault(i => i.IsAvailable);
@@ -182,25 +185,25 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         partial void OnVolumePercentChanged(double value)
         {
-            if (_syncing || _timeline.SelectedClip is not { } clip) return;
-            _ = SetVolumeAsync(clip, Math.Round(value) / 100);
+            if (_syncing || _timeline.SelectedClips.Count == 0) return;
+            _ = SetVolumeAsync(_timeline.SelectedClips.ToList(), Math.Round(value) / 100);
         }
 
         [RelayCommand]
         private void ResetVolume() => VolumePercent = 100;
 
-        private async Task SetVolumeAsync(ClipViewModel clip, double volume)
+        private async Task SetVolumeAsync(IReadOnlyList<ClipViewModel> clips, double volume)
         {
-            if (Math.Abs(clip.Volume - volume) < 1e-9) return;
+            if (clips.All(c => Math.Abs(c.Volume - volume) < 1e-9)) return;
 
             try
             {
-                _clips.SetVolume(clip.TrackId, clip.Id, volume);
+                _clips.SetVolumeMany(clips.Select(c => new ClipRef(c.TrackId, c.Id)).ToList(), volume);
             }
             catch (DomainException e)
             {
                 await _dialogs.ShowErrorAsync("Could not change volume", e.Message);
-                Refresh(); 
+                Refresh();   
             }
         }
 
@@ -235,23 +238,27 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         private void Refresh()
         {
-            var clip = _timeline.SelectedClip;
+            var clips = _timeline.SelectedClips;
+            var single = _timeline.SelectedClip;
 
             _syncing = true;
             try
             {
-                HasClip = clip is not null;
-                ClipName = clip?.Name ?? string.Empty;
-                ClipInfo = clip is null
-                    ? string.Empty
-                    : $"{clip.KindText} · start {TimeFormat.Short(clip.Start)} · {clip.DurationText}";
-                IsEditable = clip is not null && _timeline.CanEdit(clip);
+                HasClip = clips.Count > 0;
 
-                var percent = Math.Round((clip?.Volume ?? 1) * 100);
+                ClipName = single?.Name ?? (clips.Count > 1 ? $"{clips.Count} clips selected" : string.Empty);
+                ClipInfo = single is not null
+                    ? $"{single.KindText} · start {TimeFormat.Short(single.Start)} · {single.DurationText}"
+                    : string.Join(" · ", clips.GroupBy(c => c.KindText).Select(g => $"{g.Count()} {g.Key.ToLowerInvariant()}"));
+
+                IsEditable = clips.Count > 0 && clips.All(_timeline.CanEdit);
+
+                var volume = clips.FirstOrDefault(c => c.HasAudio)?.Volume ?? 1;
+                var percent = Math.Round(volume * 100);
                 if (Math.Abs(VolumePercent - percent) > 0.01)
                     VolumePercent = percent;
 
-                RebuildEffects(clip);
+                RebuildEffects(single);
                 RefreshTransformSliders();
                 UpdateSections();
             }

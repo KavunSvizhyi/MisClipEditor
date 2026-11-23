@@ -12,7 +12,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 {
     public partial class TimelineView : UserControl
     {
-        private enum DragMode { None, Move, TrimStart, TrimEnd }
+        private enum DragMode { None, Move, TrimStart, TrimEnd, Marquee }
 
         private const double WheelStep = 48;
 
@@ -22,6 +22,8 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private Point _pressPoint;
         private double _grabSeconds;  
         private bool _dragging;
+        private bool _marqueeAdditive;
+        private List<ClipViewModel> _marqueeBase = [];
 
         private ClipPreview? _dropPreview;
 
@@ -129,12 +131,28 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (!e.GetCurrentPoint(TracksContent).Properties.IsLeftButtonPressed) return;
             if (DataContext is not TimelineViewModel timeline) return;
 
-            Focus(); 
+            Focus();  
+
+            if (source?.FindAncestorOfType<Button>(includeSelf: true) is not null) return;
 
             var clipView = source?.FindAncestorOfType<ClipView>(includeSelf: true);
             if (clipView?.DataContext is not ClipViewModel clip)
             {
-                timeline.ClearSelectionCommand.Execute(null);
+                BeginMarquee(e, timeline);
+                return;
+            }
+
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                timeline.ToggleClipSelection(clip);
+                e.Handled = true;
+                return;
+            }
+
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                timeline.SelectRangeTo(clip);
+                e.Handled = true;
                 return;
             }
 
@@ -152,6 +170,20 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             _dragging = false;
             _pressPoint = e.GetPosition(TracksContent);
             _grabSeconds = _pressPoint.X / timeline.PixelsPerSecond - clip.Start.TotalSeconds;
+
+            e.Pointer.Capture(TracksScroll);
+        }
+
+        private void BeginMarquee(PointerPressedEventArgs e, TimelineViewModel timeline)
+        {
+            _mode = DragMode.Marquee;
+            _clip = null;
+            _dragging = false;
+            _pressPoint = e.GetPosition(TracksContent);
+
+            // З Ctrl чи Shift рамка додає кліпи до наявного вибору
+            _marqueeAdditive = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            _marqueeBase = _marqueeAdditive ? timeline.SelectedClips.ToList() : [];
 
             e.Pointer.Capture(TracksScroll);
         }
@@ -180,19 +212,68 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
         private void OnTracksPointerMoved(object? sender, PointerEventArgs e)
         {
-            if (_mode == DragMode.None || _clip is null || DataContext is not TimelineViewModel timeline)
-                return;
+            if (_mode == DragMode.None || DataContext is not TimelineViewModel timeline) return;
 
             try
             {
-                UpdateDrag(e, timeline);
+                if (_mode == DragMode.Marquee) UpdateMarquee(e, timeline);
+                else if (_clip is not null) UpdateDrag(e, timeline);
             }
             catch (Exception ex)
             {
                 EndDrag();
                 e.Pointer.Capture(null);
-                _ = timeline.ReportErrorAsync("Could not drag clip", ex);
+                _ = timeline.ReportErrorAsync("Could not drag the clip", ex);
             }
+        }
+
+        private void UpdateMarquee(PointerEventArgs e, TimelineViewModel timeline)
+        {
+            var point = e.GetPosition(TracksContent);
+
+            if (!_dragging)
+            {
+                var threshold = ThemeResources.Metric("DragThreshold", 4);
+                if (Math.Abs(point.X - _pressPoint.X) < threshold && Math.Abs(point.Y - _pressPoint.Y) < threshold)
+                    return;
+
+                _dragging = true;
+            }
+
+            var rect = new Rect(
+                new Point(Math.Min(_pressPoint.X, point.X), Math.Min(_pressPoint.Y, point.Y)),
+                new Point(Math.Max(_pressPoint.X, point.X), Math.Max(_pressPoint.Y, point.Y)));
+
+            SelectionBox.Margin = new Thickness(rect.X, rect.Y, 0, 0);
+            SelectionBox.Width = rect.Width;
+            SelectionBox.Height = rect.Height;
+            SelectionBox.IsVisible = true;
+
+            var pixelsPerSecond = timeline.PixelsPerSecond;
+            var hits = new List<ClipViewModel>(_marqueeBase);
+            var top = 0.0;
+
+            foreach (var track in timeline.Tracks)
+            {
+                var clipTop = top + ThemeResources.Metric("ClipTop", 4);
+                var clipBottom = clipTop + ClipHeightOf(track.Kind);
+
+                if (rect.Bottom >= clipTop && rect.Top <= clipBottom)
+                {
+                    foreach (var clip in track.Clips)
+                    {
+                        var intersects = rect.Right >= clip.Start.TotalSeconds * pixelsPerSecond
+                                         && rect.Left <= clip.End.TotalSeconds * pixelsPerSecond;
+
+                        if (intersects && !hits.Contains(clip))
+                            hits.Add(clip);
+                    }
+                }
+
+                top += HeightOf(track);
+            }
+
+            timeline.SelectClips(hits);
         }
 
         private void UpdateDrag(PointerEventArgs e, TimelineViewModel timeline)
@@ -237,6 +318,20 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
         private async void OnTracksPointerReleased(object? sender, PointerReleasedEventArgs e)
         {
+            if (_mode == DragMode.Marquee)
+            {
+                var moved = _dragging;
+                var additive = _marqueeAdditive;
+
+                EndDrag();
+                e.Pointer.Capture(null);
+
+                if (!moved && !additive && DataContext is TimelineViewModel selectionOwner)
+                    selectionOwner.ClearSelectionCommand.Execute(null);
+
+                return;
+            }
+
             if (_mode == DragMode.None || _clip is null) return;
 
             var (mode, clip, preview, wasDragging) = (_mode, _clip, _preview, _dragging);
@@ -280,6 +375,8 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             _clip = null;
             _preview = null;
             _dragging = false;
+            _marqueeBase = [];
+            SelectionBox.IsVisible = false;
             HideGhost();
         }
 

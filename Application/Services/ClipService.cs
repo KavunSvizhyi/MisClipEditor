@@ -1,4 +1,5 @@
 ﻿using MisClipEditor.Application.Projects;
+using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
@@ -8,7 +9,7 @@ using System.Text;
 
 namespace MisClipEditor.Application.Services
 {
-    public sealed class ClipService(ProjectSession session)
+    public sealed class ClipService(ProjectSession session, ClipClipboard clipboard)
     {
         public Clip Add(
             Guid trackId, Guid assetId, TimeSpan timelineStart,
@@ -18,6 +19,132 @@ namespace MisClipEditor.Application.Services
                 .AddClip(trackId, assetId, timelineStart, sourceIn, sourceOut);
             session.NotifyChanged(description: "Add clip");
             return clip;
+        }
+
+        private void EnsureUnlocked(IReadOnlyList<ClipRef> targets)
+        {
+            if (targets.Any(t => GetTrack(t.TrackId).IsLocked))
+                throw new DomainException("Some of the selected clips are on locked tracks.");
+        }
+
+        public void RemoveMany(IReadOnlyList<ClipRef> targets)
+        {
+            EnsureUnlocked(targets);
+
+            foreach (var target in targets)
+                GetTrack(target.TrackId).RemoveClip(target.ClipId);
+
+            session.NotifyChanged(description: targets.Count == 1 ? "Delete clip" : "Delete clips");
+        }
+
+        public IReadOnlyList<Clip> SplitMany(IReadOnlyList<ClipRef> targets, TimeSpan position)
+        {
+            EnsureUnlocked(targets);
+
+            var rights = targets.Select(t => GetTrack(t.TrackId).SplitClip(t.ClipId, position)).ToList();
+
+            session.NotifyChanged(description: targets.Count == 1 ? "Split clip" : "Split clips");
+            return rights;
+        }
+
+        public IReadOnlyList<Clip> DuplicateMany(IReadOnlyList<ClipRef> targets)
+        {
+            EnsureUnlocked(targets);
+
+            var copies = new List<Clip>();
+
+            foreach (var group in targets.GroupBy(t => t.TrackId))
+            {
+                var track = GetTrack(group.Key);
+
+                foreach (var target in group.OrderByDescending(t => track.GetClip(t.ClipId).TimelineStart))
+                    copies.Add(track.DuplicateClip(target.ClipId));
+            }
+
+            session.NotifyChanged(description: targets.Count == 1 ? "Duplicate clip" : "Duplicate clips");
+            return copies;
+        }
+
+        public void ApplyEffectToMany(IReadOnlyList<ClipRef> targets, ClipEffect effect)
+        {
+            EnsureUnlocked(targets);
+
+            foreach (var target in targets)
+                GetTrack(target.TrackId).ApplyEffect(target.ClipId, effect);
+
+            session.NotifyChanged(description: "Add effect");
+        }
+
+        public void SetVolumeMany(IReadOnlyList<ClipRef> targets, double volume)
+        {
+            EnsureUnlocked(targets);
+
+            foreach (var target in targets)
+                GetTrack(target.TrackId).SetClipVolume(target.ClipId, volume);
+
+            session.NotifyChanged("volume:" + string.Join(',', targets.Select(t => t.ClipId)), "Change volume");
+        }
+
+        public void RemoveGap(Guid trackId, TimeSpan start, TimeSpan end)
+        {
+            GetTrack(trackId).CloseGap(start, end);
+            session.NotifyChanged(description: "Remove gap");
+        }
+
+        public int RemoveAllGaps()
+        {
+            var changed = session.Require().CloseAllGaps();
+
+            if (changed > 0)
+                session.NotifyChanged(description: "Remove all gaps");
+
+            return changed;
+        }
+
+        public void Copy(IReadOnlyList<ClipRef> targets)
+        {
+            if (targets.Count == 0) return;
+
+            var project = session.Require();
+
+            var items = targets
+                .Select(t =>
+                {
+                    var track = project.Timeline.GetTrack(t.TrackId);
+                    return (Track: track, Clip: track.GetClip(t.ClipId));
+                })
+                .ToList();
+
+            var origin = items.Min(i => i.Clip.TimelineStart);
+            var templates = items
+                .Select(i => i.Clip.ToTemplate(i.Track.Id, i.Track.Kind, i.Clip.TimelineStart - origin))
+                .ToList();
+
+            clipboard.Set(project.Id, templates);
+        }
+
+        public void Cut(IReadOnlyList<ClipRef> targets)
+        {
+            EnsureUnlocked(targets);
+            Copy(targets);
+
+            foreach (var target in targets)
+                GetTrack(target.TrackId).RemoveClip(target.ClipId);
+
+            session.NotifyChanged(description: targets.Count == 1 ? "Cut clip" : "Cut clips");
+        }
+
+        public IReadOnlyList<Clip> Paste(TimeSpan at)
+        {
+            var project = session.Require();
+
+            if (!clipboard.HasItemsFor(project.Id))
+                throw new DomainException("There is nothing to paste in this project.");
+
+            var clips = project.PasteClips(clipboard.Items, at);
+
+            session.NotifyChanged(description: clips.Count == 1 ? "Paste clip" : "Paste clips");
+            return clips;
         }
 
         public Clip Duplicate(Guid trackId, Guid clipId)

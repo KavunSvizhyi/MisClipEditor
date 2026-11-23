@@ -15,17 +15,22 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private readonly TrackService _tracks;
         private readonly Action<ClipViewModel> _selectClip;
         private readonly Func<TrackViewModel, Task> _remove;
+        private static readonly TimeSpan MinGap = TimeSpan.FromMilliseconds(1);
+
+        private readonly Func<GapViewModel, Task> _removeGap;
 
         public TrackViewModel(
             Track track, TrackService tracks, 
             Action<ClipViewModel> selectClip,
-            Func<TrackViewModel, Task> remove)
+            Func<TrackViewModel, Task> remove, 
+            Func<GapViewModel, Task> removeGap)
         {
             Id = track.Id;
             Kind = track.Kind;
             _tracks = tracks;
             _selectClip = selectClip;
             _remove = remove;
+            _removeGap = removeGap;
         }
 
         public Guid Id { get; }
@@ -37,6 +42,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             TrackKind.Text => "Text",
             _ => "Audio"
         };
+        public ObservableCollection<GapViewModel> Gaps { get; } = [];
+        public bool HasGaps => Gaps.Count > 0;
 
         [ObservableProperty]
         private string _name = string.Empty;
@@ -86,6 +93,33 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [RelayCommand]
         private Task Remove() => _remove(this);
 
+        private void RebuildGaps(double pixelsPerSecond)
+        {
+            var found = new List<(TimeSpan Start, TimeSpan End)>();
+            var cursor = TimeSpan.Zero;
+
+            foreach (var clip in Clips.OrderBy(c => c.Start))
+            {
+                if (clip.Start - cursor > MinGap)
+                    found.Add((cursor, clip.Start));
+
+                if (clip.End > cursor)
+                    cursor = clip.End;
+            }
+
+            var canRemove = !IsLocked;
+            var unchanged = found.Count == Gaps.Count
+                            && found.Select((g, i) =>
+                                g.Start == Gaps[i].Start && g.End == Gaps[i].End && Gaps[i].CanRemove == canRemove)
+                                .All(same => same);
+
+            if (unchanged) return;
+
+            Gaps.Clear();
+            foreach (var (start, end) in found)
+                Gaps.Add(new GapViewModel(Id, start, end, canRemove, pixelsPerSecond, _removeGap));
+        }
+
         public void Sync(Track track, VideoProject project, double pixelsPerSecond)
         {
             Name = track.Name;
@@ -112,12 +146,16 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
                 Clips.Add(new ClipViewModel(clip, Id, Kind, source, pixelsPerSecond, _selectClip));
             }
+            RebuildGaps(pixelsPerSecond);
         }
 
         public void SetPixelsPerSecond(double pixelsPerSecond)
         {
             foreach (var clip in Clips)
                 clip.PixelsPerSecond = pixelsPerSecond;
+
+            foreach (var gap in Gaps)
+                gap.PixelsPerSecond = pixelsPerSecond;
         }
     }
 }

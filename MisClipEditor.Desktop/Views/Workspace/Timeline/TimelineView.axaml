@@ -21,25 +21,52 @@
                 BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto,*" Margin="{DynamicResource PaddingS}">
 
+                <TextBlock Grid.Column="0"
+                           Text="{Binding SelectionText}"
+                           Classes="secondary"
+                           VerticalAlignment="Center" />
+
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             HorizontalAlignment="Center"
                             Spacing="{DynamicResource SpaceXS}">
+
+                    <Button Classes="icon-button"
+                            Command="{Binding RemoveAllGapsCommand}"
+                            ToolTip.Tip="Remove all gaps (on unlocked tracks)">
+                        <c:Icon Data="{DynamicResource Icon.Gaps}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
                     <Button Classes="icon-button"
                             Command="{Binding SplitCommand}"
-                            ToolTip.Tip="Split at playhead (S)">
+                            ToolTip.Tip="Split at the playhead (S)">
                         <c:Icon Data="{DynamicResource Icon.Scissors}" Size="{DynamicResource IconSizeS}" />
                     </Button>
-                    <Button Classes="icon-button"
-                            Command="{Binding DuplicateCommand}"
-                            ToolTip.Tip="Duplicate clip (Ctrl+D)">
-                        <c:Icon Data="{DynamicResource Icon.Duplicate}" Size="{DynamicResource IconSizeS}" />
-                    </Button>
+
                     <Button Classes="icon-button"
                             Command="{Binding DeleteCommand}"
-                            ToolTip.Tip="Delete clip (Delete)">
+                            ToolTip.Tip="Delete (Delete)">
                         <c:Icon Data="{DynamicResource Icon.Trash}" Size="{DynamicResource IconSizeS}" />
                     </Button>
+
+                    <Button Classes="icon-button"
+                            Command="{Binding DuplicateCommand}"
+                            ToolTip.Tip="Duplicate (Ctrl+D)">
+                        <c:Icon Data="{DynamicResource Icon.Duplicate}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
+                    <Button Classes="icon-button"
+                            Command="{Binding CopyCommand}"
+                            ToolTip.Tip="Copy (Ctrl+C)">
+                        <c:Icon Data="{DynamicResource Icon.Copy}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
+                    <Button Classes="icon-button"
+                            Command="{Binding PasteCommand}"
+                            ToolTip.Tip="Paste at the playhead (Ctrl+V)">
+                        <c:Icon Data="{DynamicResource Icon.Paste}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
                 </StackPanel>
 
                 <StackPanel Grid.Column="2"
@@ -112,7 +139,6 @@
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto">
                 <Panel x:Name="TracksContent" Width="{Binding ContentWidth}">
-
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding Tracks}">
                             <ItemsControl.ItemTemplate>
@@ -120,18 +146,45 @@
                                     <Border Classes="track-lane"
                                             Classes.locked="{Binding IsLocked}"
                                             Classes.text="{Binding IsText}">
-                                        <ItemsControl Classes="clip-lane" ItemsSource="{Binding Clips}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <Canvas />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:ClipViewModel">
-                                                    <local:ClipView />
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <Panel>
+                                            <ItemsControl Classes="gap-lane" ItemsSource="{Binding Gaps}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Canvas />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:GapViewModel">
+                                                        <Border Classes="gap"
+                                                                Classes.fits="{Binding FitsButton}"
+                                                                Width="{Binding Width}"
+                                                                Height="{Binding $parent[ItemsControl].Bounds.Height}">
+                                                            <Button Classes="icon-button gap-button"
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"
+                                                                    Command="{Binding RemoveCommand}"
+                                                                    IsEnabled="{Binding CanRemove}"
+                                                                    ToolTip.Tip="Remove gap (the following clips on this track move left)">
+                                                                <c:Icon Data="{DynamicResource Icon.Trash}" Size="{DynamicResource IconSizeS}" />
+                                                            </Button>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <ItemsControl Classes="clip-lane" ItemsSource="{Binding Clips}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <Canvas />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ClipViewModel">
+                                                        <local:ClipView />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Panel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -148,6 +201,14 @@
                                        IsHitTestVisible="False" />
                         </Border>
                     </StackPanel>
+
+                    <Border x:Name="SelectionBox"
+                            Classes="selection-box"
+                            ZIndex="98"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top" />
 
                     <!-- «Привид» кліпа -->
                     <Border x:Name="DragGhost"

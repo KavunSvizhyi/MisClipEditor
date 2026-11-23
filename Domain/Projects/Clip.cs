@@ -52,6 +52,22 @@ namespace MisClipEditor.Domain.Projects
         public ObjectContent? Content { get; private set; }
         public bool IsObject => Content is not null;
 
+        public ClipTemplate ToTemplate(Guid trackId, TrackKind trackKind, TimeSpan offset) =>
+            new(trackId, trackKind, AssetId, offset, SourceIn, SourceOut, Volume,
+            _effects.ToArray(), Transform, _keyframes.ToArray(), Content);
+
+        internal static Clip FromTemplate(ClipTemplate template, TimeSpan start)
+        {
+            var clip = new Clip(template.AssetId, start, template.SourceIn, template.SourceOut, content: template.Content);
+            clip.SetVolume(template.Volume);
+            clip.SetTransform(template.Transform, template.Keyframes);
+
+            foreach (var effect in template.Effects)
+                clip.AddEffect(effect);
+
+            return clip;
+        }
+
         public static Clip CreateObject(ObjectContent content, TimeSpan timelineStart, TimeSpan duration) =>
             new(Guid.Empty, timelineStart, TimeSpan.Zero, duration, null, content);
 
