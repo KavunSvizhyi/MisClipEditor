@@ -4,6 +4,8 @@ using System.Text;
 
 namespace MisClipEditor.Domain.Projects
 {
+    public enum Easing { Linear, EaseIn, EaseOut, EaseInOut, Hold }
+
     public sealed record ClipTransform(
         double X = 0, double Y = 0, double Scale = 1, double Rotation = 0, double Opacity = 1,
         double CropLeft = 0, double CropTop = 0, double CropRight = 0, double CropBottom = 0)
@@ -31,10 +33,12 @@ namespace MisClipEditor.Domain.Projects
         public static readonly TimeSpan MaxKeyframeTime = TimeSpan.FromHours(24);
     }
 
-    public sealed record Keyframe(TimeSpan Time, double X, double Y, double Scale, double Rotation, double Opacity)
+    public sealed record Keyframe(
+    TimeSpan Time, double X, double Y, double Scale, double Rotation, double Opacity,
+    Easing Easing = Easing.Linear)
     {
-        public static Keyframe From(TimeSpan time, ClipTransform pose) =>
-            new(time, pose.X, pose.Y, pose.Scale, pose.Rotation, pose.Opacity);
+        public static Keyframe From(TimeSpan time, ClipTransform pose, Easing easing = Easing.Linear) =>
+            new(time, pose.X, pose.Y, pose.Scale, pose.Rotation, pose.Opacity, easing);
 
         public ClipTransform ApplyTo(ClipTransform fixedPart) =>
             fixedPart with { X = X, Y = Y, Scale = Scale, Rotation = Rotation, Opacity = Opacity };
@@ -53,7 +57,9 @@ namespace MisClipEditor.Domain.Projects
                 var b = keys[i + 1];
                 if (time >= b.Time) continue;
 
-                var p = (time - a.Time).TotalSeconds / (b.Time - a.Time).TotalSeconds;
+                var linear = (time - a.Time).TotalSeconds / (b.Time - a.Time).TotalSeconds;
+                var p = Ease(a.Easing, linear);
+
                 return fixedPart with
                 {
                     X = Lerp(a.X, b.X, p),
@@ -66,6 +72,15 @@ namespace MisClipEditor.Domain.Projects
 
             return keys[^1].ApplyTo(fixedPart);
         }
+
+        public static double Ease(Easing easing, double p) => easing switch
+        {
+            Easing.EaseIn => 1 - Math.Cos(Math.PI / 2 * p),
+            Easing.EaseOut => Math.Sin(Math.PI / 2 * p),
+            Easing.EaseInOut => 0.5 - 0.5 * Math.Cos(Math.PI * p),
+            Easing.Hold => 0,
+            _ => p
+        };
 
         private static double Lerp(double a, double b, double p) => a + (b - a) * p;
     }

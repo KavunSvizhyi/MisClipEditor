@@ -19,12 +19,25 @@ namespace MisClipEditor.Infrastructure
                 var delta = value(keys[i + 1]) - from;
                 var rate = 1 / Math.Max(end - start, 0.001);
 
-                expression =
-                    $"if(lt({variable},{Sign(end)}),{Sign(from)}+{Sign(delta)}*clip(({variable}-{Sign(start)})*{Num(rate)},0,1),{expression})";
+                var progress = $"clip(({variable}-{Sign(start)})*{Num(rate)},0,1)";
+
+                var segment = Math.Abs(delta) < 1e-9 || keys[i].Easing == Easing.Hold
+                    ? Sign(from)
+                    : $"{Sign(from)}+{Sign(delta)}*{Eased(keys[i].Easing, progress)}";
+
+                expression = $"if(lt({variable},{Sign(end)}),{segment},{expression})";
             }
 
             return expression;
         }
+
+        private static string Eased(Easing easing, string progress) => easing switch
+        {
+            Easing.EaseIn => $"(1-cos(PI/2*{progress}))",
+            Easing.EaseOut => $"sin(PI/2*{progress})",
+            Easing.EaseInOut => $"(0.5-0.5*cos(PI*{progress}))",
+            _ => progress
+        };
 
         private static string Sign(double value) => value < 0 ? $"({Num(value)})" : Num(value);
     }

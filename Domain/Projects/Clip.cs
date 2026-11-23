@@ -139,6 +139,9 @@ namespace MisClipEditor.Domain.Projects
                 if (key.Time.Duration() > TransformLimits.MaxKeyframeTime)
                     throw new DomainException("The keyframe time is invalid.");
 
+                if (!Enum.IsDefined(key.Easing))
+                    throw new DomainException("Unknown keyframe easing.");
+
                 ValidateTransform(new ClipTransform(key.X, key.Y, key.Scale, key.Rotation, key.Opacity));
 
                 if (i > 0 && key.Time == sorted[i - 1].Time)
@@ -198,7 +201,9 @@ namespace MisClipEditor.Domain.Projects
 
             if (_keyframes.Count > 0)
             {
-                var boundary = Keyframe.From(offset, KeyframeMath.Evaluate(Transform, _keyframes, offset));
+                var previous = _keyframes.LastOrDefault(k => k.Time <= offset);
+                var boundaryEasing = previous?.Easing == Easing.Hold ? Easing.Hold : Easing.Linear;
+                var boundary = Keyframe.From(offset, KeyframeMath.Evaluate(Transform, _keyframes, offset), boundaryEasing);
 
                 var leftKeys = _keyframes.Where(k => k.Time < offset).Append(boundary).ToList();
                 var rightKeys = _keyframes

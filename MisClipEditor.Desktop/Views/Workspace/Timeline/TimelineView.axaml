@@ -213,6 +213,15 @@
                             ZIndex="100"
                             IsHitTestVisible="False" />
 
+                    <Border x:Name="KeyframeGuide"
+                            Classes="keyframe-guide"
+                            ZIndex="101"
+                            Width="2"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top" />
+
                     <!-- «Привид» кліпа -->
                     <Border x:Name="DragGhost"
                             Classes="drag-ghost"

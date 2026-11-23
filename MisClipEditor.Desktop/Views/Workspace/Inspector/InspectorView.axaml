@@ -130,6 +130,20 @@
                                        FontSize="{DynamicResource FontSizeCaption}"
                                        TextWrapping="Wrap" />
 
+                            <StackPanel Spacing="{DynamicResource SpaceXS}"
+                                        IsVisible="{Binding Transform.CanSetEasing}">
+                                <TextBlock Text="Easing to the next keyframe" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding Transform.EasingOptions}"
+                                          SelectedItem="{Binding Transform.SelectedEasing}" />
+                            </StackPanel>
+
+                            <Button Content="Apply easing to all keyframes"
+                                    Command="{Binding Transform.ApplyEasingToAllCommand}"
+                                    IsVisible="{Binding Transform.CanSetEasing}"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" />
+
                             <TextBlock Text="Move the playhead over the clip to change the values."
                                        Classes="secondary"
                                        FontSize="{DynamicResource FontSizeCaption}"

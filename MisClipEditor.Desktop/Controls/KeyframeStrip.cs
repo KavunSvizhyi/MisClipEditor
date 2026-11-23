@@ -57,5 +57,26 @@ namespace MisClipEditor.Desktop.Controls
                 context.DrawGeometry(Fill, null, diamond);
             }
         }
+
+        public int IndexAt(Point point)
+        {
+            if (Keyframes is not { Count: > 0 } keys) return -1;
+            if (point.Y < -3 || point.Y > Bounds.Height + 3) return -1;
+
+            var reach = Size / 2 + 3;
+            var best = -1;
+            var bestDistance = double.MaxValue;
+
+            for (var i = 0; i < keys.Count; i++)
+            {
+                var distance = Math.Abs(point.X - keys[i].Time.TotalSeconds * PixelsPerSecond);
+                if (distance > reach || distance >= bestDistance) continue;
+
+                best = i;
+                bestDistance = distance;
+            }
+
+            return best;
+        }
     }
 }

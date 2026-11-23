@@ -9,5 +9,8 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
     public partial class ClipView : UserControl
     {
         public ClipView() => InitializeComponent();
+
+        public int KeyframeIndexAt(PointerEventArgs e) =>
+            KeyframeStripControl.IsVisible ? KeyframeStripControl.IndexAt(e.GetPosition(KeyframeStripControl)) : -1;
     }
 }

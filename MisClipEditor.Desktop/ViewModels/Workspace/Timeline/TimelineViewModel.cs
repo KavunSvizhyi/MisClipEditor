@@ -624,6 +624,60 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return true;
         }
 
+        public TimeSpan PreviewKeyframeTime(ClipViewModel clip, int index, TimeSpan proposed, bool snap)
+        {
+            var keys = clip.Keyframes;
+            if (index < 0 || index >= keys.Count) return proposed;
+
+            var fps = _session.Current?.Settings.FrameRate ?? 30;
+            var gap = TimeSpan.FromSeconds(1.0 / Math.Max(1, fps));
+
+            var low = index > 0 ? Later(keys[index - 1].Time + gap, TimeSpan.Zero) : TimeSpan.Zero;
+            var high = index < keys.Count - 1 ? Earlier(keys[index + 1].Time - gap, clip.Duration) : clip.Duration;
+            if (low > high) return keys[index].Time;
+
+            var time = proposed;
+
+            if (snap)
+            {
+                var tolerance = TimeSpan.FromSeconds(SnapPixels / PixelsPerSecond);
+                TimeSpan[] points = [TimeSpan.Zero, clip.Duration, Playhead - clip.Start];
+
+                foreach (var point in points)
+                {
+                    if ((point - time).Duration() >= tolerance) continue;
+
+                    time = point;
+                    break;
+                }
+            }
+
+            time = Clamp(time, low, high);
+            return TimeSpan.FromMilliseconds(Math.Round(time.TotalMilliseconds));
+        }
+
+        public Task CommitKeyframeMoveAsync(ClipViewModel clip, int index, TimeSpan time)
+        {
+            if (index < 0 || index >= clip.Keyframes.Count || clip.Keyframes[index].Time == time)
+                return Task.CompletedTask;
+
+            var updated = clip.Keyframes.ToList();
+            updated[index] = updated[index] with { Time = time };
+
+            return TryAsync("Could not move the keyframe", () =>
+                _clips.SetAnimation(clip.TrackId, clip.Id, clip.Transform, updated, "Move keyframe"));
+        }
+
+        public void SeekToKeyframe(ClipViewModel clip, int index)
+        {
+            if (index < 0 || index >= clip.Keyframes.Count) return;
+
+            var position = clip.Start + clip.Keyframes[index].Time;
+            var last = clip.End - TimeSpan.FromMilliseconds(1);
+
+            Playhead = Clamp(position, clip.Start, last);
+        }
+
         private async Task<bool> TryAsync(string title, Action action)
         {
             try
