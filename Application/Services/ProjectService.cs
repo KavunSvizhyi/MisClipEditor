@@ -9,9 +9,9 @@ using System.Text;
 namespace MisClipEditor.Application.Services
 {
     public sealed class ProjectService(
-    IProjectRepository repository,
-    IVideoRenderer renderer,
-    ProjectSession session)
+        IProjectRepository repository,
+        IVideoRenderer renderer,
+        ProjectSession session)
     {
         public VideoProject Create(string name, ProjectSettings? settings = null)
         {

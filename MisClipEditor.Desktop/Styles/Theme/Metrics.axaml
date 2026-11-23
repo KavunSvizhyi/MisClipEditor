@@ -19,6 +19,8 @@
     <x:Double x:Key="TrackHeight">56</x:Double>
     <x:Double x:Key="TrackHeaderWidth">160</x:Double>
     <x:Double x:Key="TimelineToolbarHeight">40</x:Double>
+    <Thickness x:Key="PaddingXS">4</Thickness>
+    <x:Double x:Key="UnsavedIndicatorSize">8</x:Double>
 
     <!-- Відступи -->
     <x:Double x:Key="SpaceXS">4</x:Double>
@@ -61,10 +63,6 @@
     <Thickness x:Key="PaddingTile">4</Thickness>
     <Thickness x:Key="PaddingBadge">4,1</Thickness>
     <Thickness x:Key="MarginBadge">0,0,4,4</Thickness>
-
-    <!-- Таймлайн -->
-    <Thickness x:Key="PaddingXS">4</Thickness>
-    <x:Double x:Key="UnsavedIndicatorSize">8</x:Double>
 
     <!-- Кліпи -->
     <x:Double x:Key="ClipTop">4</x:Double>
