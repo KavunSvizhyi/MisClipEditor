@@ -17,7 +17,7 @@
                      TextWrapping="Wrap"
                      MinHeight="72"
                      MaxHeight="160"
-                     Watermark="Enter text"
+                     PlaceholderText="Enter text"
                      IsEnabled="{Binding IsEditable}" />
 
             <ComboBox HorizontalAlignment="Stretch"

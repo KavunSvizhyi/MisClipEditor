@@ -19,7 +19,7 @@
 
             <TextBox Grid.Column="1"
                      Text="{Binding Text, Mode=TwoWay}"
-                     Watermark="#RRGGBB"
+                     PlaceholderText="#RRGGBB"
                      MaxLength="7" />
 
             <Button Grid.Column="2"
