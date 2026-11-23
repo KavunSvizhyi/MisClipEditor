@@ -334,6 +334,110 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return new ClipPreview(targetIndex, start, clip.Duration, IsFree(target, start, clip.Duration, clip.Id));
         }
 
+        public GroupPreview PreviewMoveGroup(
+            IReadOnlyList<ClipViewModel> group, TimeSpan proposedDelta, int rowDelta, bool snap)
+        {
+            var ids = group.Select(c => c.Id).ToHashSet();
+            var minStart = group.Min(c => c.Start);
+
+            var delta = Later(proposedDelta, -minStart);
+            if (snap) delta = SnapGroupDelta(group, delta, ids);
+
+            var rows = TargetRows(group, rowDelta) ?? TargetRows(group, 0);
+            if (rows is null) return new GroupPreview([], false);
+
+            var items = new List<GroupItemPreview>();
+            var valid = true;
+
+            for (var i = 0; i < group.Count; i++)
+            {
+                var start = group[i].Start + delta;
+                items.Add(new GroupItemPreview(group[i], rows[i], start));
+                valid &= IsFreeIgnoring(Tracks[rows[i]], start, group[i].Duration, ids);
+            }
+
+            return new GroupPreview(items, valid);
+        }
+
+        public async Task CommitGroupMoveAsync(GroupPreview preview)
+        {
+            if (!preview.IsValid || preview.Items.Count == 0) return;
+
+            var unchanged = preview.Items.All(i =>
+                i.TargetTrackIndex == IndexOfTrack(i.Clip.TrackId) && i.Start == i.Clip.Start);
+            if (unchanged) return;
+
+            var moves = preview.Items
+                .Select(i => new ClipMove(i.Clip.TrackId, i.Clip.Id, Tracks[i.TargetTrackIndex].Id, i.Start))
+                .ToList();
+
+            await TryAsync("Could not move the clips", () => _clips.MoveMany(moves));
+        }
+
+        private int[]? TargetRows(IReadOnlyList<ClipViewModel> group, int rowDelta)
+        {
+            var result = new int[group.Count];
+
+            for (var i = 0; i < group.Count; i++)
+            {
+                var own = IndexOfTrack(group[i].TrackId);
+                var targetIndex = own + rowDelta;
+
+                if (own < 0 || targetIndex < 0 || targetIndex >= Tracks.Count) return null;
+
+                var target = Tracks[targetIndex];
+                if (target.Kind != Tracks[own].Kind || (rowDelta != 0 && target.IsLocked)) return null;
+
+                result[i] = targetIndex;
+            }
+
+            return result;
+        }
+
+        private static bool IsFreeIgnoring(TrackViewModel track, TimeSpan start, TimeSpan duration, HashSet<Guid> ignore) =>
+            start >= TimeSpan.Zero
+            && track.Clips.All(c => ignore.Contains(c.Id) || start >= c.End || start + duration <= c.Start);
+
+        private TimeSpan SnapGroupDelta(IReadOnlyList<ClipViewModel> group, TimeSpan delta, HashSet<Guid> ignore)
+        {
+            var points = SnapPointsExcept(ignore).ToList();
+            var best = delta;
+            var bestDistance = SnapPixels / PixelsPerSecond;   
+
+            foreach (var clip in group)
+            {
+                foreach (var edge in new[] { clip.Start + delta, clip.End + delta })
+                {
+                    foreach (var point in points)
+                    {
+                        var distance = Math.Abs((point - edge).TotalSeconds);
+                        if (distance >= bestDistance) continue;
+
+                        bestDistance = distance;
+                        best = delta + (point - edge);
+                    }
+                }
+            }
+
+            return Later(best, -group.Min(c => c.Start));
+        }
+
+        private IEnumerable<TimeSpan> SnapPointsExcept(HashSet<Guid> ignore)
+        {
+            yield return TimeSpan.Zero;
+            yield return Playhead;
+
+            foreach (var track in Tracks)
+            {
+                foreach (var clip in track.Clips)
+                {
+                    if (ignore.Contains(clip.Id)) continue;
+                    yield return clip.Start;
+                    yield return clip.End;
+                }
+            }
+        }
+
         private int IndexOfTrack(Guid id)
         {
             for (var i = 0; i < Tracks.Count; i++)

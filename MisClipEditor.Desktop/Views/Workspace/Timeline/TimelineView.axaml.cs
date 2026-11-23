@@ -24,6 +24,9 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private bool _dragging;
         private bool _marqueeAdditive;
         private List<ClipViewModel> _marqueeBase = [];
+        private List<ClipViewModel>? _group;    
+        private GroupPreview? _groupPreview;
+        private readonly List<Border> _groupGhosts = [];
 
         private ClipPreview? _dropPreview;
 
@@ -131,7 +134,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (!e.GetCurrentPoint(TracksContent).Properties.IsLeftButtonPressed) return;
             if (DataContext is not TimelineViewModel timeline) return;
 
-            Focus();  
+            Focus();   
 
             if (source?.FindAncestorOfType<Button>(includeSelf: true) is not null) return;
 
@@ -153,6 +156,23 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             {
                 timeline.SelectRangeTo(clip);
                 e.Handled = true;
+                return;
+            }
+
+            var selected = timeline.SelectedClips;
+            if (selected.Count > 1 && selected.Contains(clip) && ModeFor(e) == DragMode.Move && selected.All(timeline.CanEdit))
+            {
+                e.Handled = true;
+
+                _mode = DragMode.Move;
+                _clip = clip;
+                _group = selected.ToList();
+                _groupPreview = null;
+                _preview = null;
+                _dragging = false;
+                _pressPoint = e.GetPosition(TracksContent);
+
+                e.Pointer.Capture(TracksScroll);
                 return;
             }
 
@@ -289,10 +309,19 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
                     return;
 
                 _dragging = true;
-                clip.IsDragging = true;
+
+                if (_group is null) clip.IsDragging = true;
+                else foreach (var member in _group) member.IsDragging = true;
             }
 
             var snap = !e.KeyModifiers.HasFlag(KeyModifiers.Alt);
+
+            if (_group is not null)
+            {
+                UpdateGroupDrag(point, snap, timeline);
+                return;
+            }
+
             var pointerTime = Time(point.X / timeline.PixelsPerSecond);
 
             if (_mode == DragMode.Move)
@@ -316,6 +345,67 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             ShowGhost(_preview, timeline.PixelsPerSecond);
         }
 
+        private void UpdateGroupDrag(Point point, bool snap, TimelineViewModel timeline)
+        {
+            var reference = RowOf(timeline.Tracks, _clip!.TrackId);
+            var slot = SlotAt(point.Y, timeline.Tracks, allowNewTrack: false);
+            var delta = Time((point.X - _pressPoint.X) / timeline.PixelsPerSecond);
+
+            _groupPreview = timeline.PreviewMoveGroup(_group!, delta, slot.TrackIndex - reference, snap);
+            ShowGroupGhosts(_groupPreview, timeline);
+        }
+
+        private static int RowOf(IReadOnlyList<TrackViewModel> tracks, Guid id)
+        {
+            for (var i = 0; i < tracks.Count; i++)
+            {
+                if (tracks[i].Id == id) return i;
+            }
+
+            return 0;
+        }
+
+        private void ShowGroupGhosts(GroupPreview preview, TimelineViewModel timeline)
+        {
+            var tracks = timeline.Tracks;
+            var clipTop = ThemeResources.Metric("ClipTop", 4);
+            var pixelsPerSecond = timeline.PixelsPerSecond;
+
+            while (_groupGhosts.Count < preview.Items.Count)
+            {
+                var ghost = new Border { IsHitTestVisible = false, IsVisible = false };
+                ghost.Classes.Add("drag-ghost");
+                GhostLayer.Children.Add(ghost);
+                _groupGhosts.Add(ghost);
+            }
+
+            for (var i = 0; i < _groupGhosts.Count; i++)
+            {
+                var ghost = _groupGhosts[i];
+
+                if (i >= preview.Items.Count || preview.Items[i].TargetTrackIndex >= tracks.Count)
+                {
+                    ghost.IsVisible = false;
+                    continue;
+                }
+
+                var item = preview.Items[i];
+
+                ghost.Width = Math.Max(item.Clip.Duration.TotalSeconds * pixelsPerSecond, 2);
+                ghost.Height = ClipHeightOf(tracks[item.TargetTrackIndex].Kind);
+                Canvas.SetLeft(ghost, item.Start.TotalSeconds * pixelsPerSecond);
+                Canvas.SetTop(ghost, TopOf(tracks, item.TargetTrackIndex) + clipTop);
+                ghost.Classes.Set("invalid", !preview.IsValid);
+                ghost.IsVisible = true;
+            }
+        }
+
+        private void HideGroupGhosts()
+        {
+            foreach (var ghost in _groupGhosts)
+                ghost.IsVisible = false;
+        }
+
         private async void OnTracksPointerReleased(object? sender, PointerReleasedEventArgs e)
         {
             if (_mode == DragMode.Marquee)
@@ -335,13 +425,33 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (_mode == DragMode.None || _clip is null) return;
 
             var (mode, clip, preview, wasDragging) = (_mode, _clip, _preview, _dragging);
+            var (group, groupPreview, pressX) = (_group, _groupPreview, _pressPoint.X);
+
             EndDrag();
             e.Pointer.Capture(null);
 
-            if (!wasDragging || preview is null || DataContext is not TimelineViewModel timeline) return;
+            if (DataContext is not TimelineViewModel timeline) return;
 
             try
             {
+                if (group is not null)
+                {
+                    if (wasDragging)
+                    {
+                        if (groupPreview is not null)
+                            await timeline.CommitGroupMoveAsync(groupPreview);
+                    }
+                    else
+                    {
+                        timeline.SelectClip(clip);
+                        MovePlayheadInto(timeline, clip, pressX);
+                    }
+
+                    return;
+                }
+
+                if (!wasDragging || preview is null) return;
+
                 switch (mode)
                 {
                     case DragMode.Move:
@@ -357,7 +467,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             }
             catch (Exception ex)
             {
-                await timeline.ReportErrorAsync("Could not apply change", ex);
+                await timeline.ReportErrorAsync("Could not apply the change", ex);
             }
         }
 
@@ -369,15 +479,25 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
         private void EndDrag()
         {
-            if (_clip is not null) _clip.IsDragging = false;
+            if (_group is not null)
+            {
+                foreach (var member in _group) member.IsDragging = false;
+            }
+            else if (_clip is not null)
+            {
+                _clip.IsDragging = false;
+            }
 
             _mode = DragMode.None;
             _clip = null;
+            _group = null;
             _preview = null;
+            _groupPreview = null;
             _dragging = false;
             _marqueeBase = [];
             SelectionBox.IsVisible = false;
             HideGhost();
+            HideGroupGhosts();
         }
 
         private void OnAssetMoved(Point windowPoint, bool snap)

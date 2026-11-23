@@ -108,6 +108,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 [
                     "Ctrl+click adds a clip to the selection or removes it. Shift+click selects every clip in the row between the active clip and the one you clicked.",
                     "Drag a rectangle over an empty area of the timeline to select every clip it touches. Hold Ctrl or Shift to add to the current selection. Ctrl+A selects all clips, Esc clears the selection.",
+                    "Drag any selected clip to move the whole group. All clips shift by the same time, and when each clip has a track of the same type at that offset, the group can also move to other tracks. Alt disables snapping.",
                     "Only the actions that fit every selected clip are available. For example, color adjust needs all clips to be on video tracks, volume needs audio in all of them, and delete, duplicate, cut and split need unlocked tracks.",
                     "With several clips selected the inspector shows only the sections that fit all of them (Audio). Effects from the left panel are added to every selected clip."
                 ],
@@ -283,6 +284,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Ctrl + A", "Select all clips"),
                 new("Esc", "Clear the selection"),
                 new("Ctrl + C / Ctrl + X / Ctrl + V", "Copy, cut and paste clips at the playhead"),
+                new("Drag a selected clip", "Move all selected clips together"),
             ]),
 
             new("Media",

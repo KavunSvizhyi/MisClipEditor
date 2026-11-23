@@ -160,6 +160,12 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged(description: "Move clip");
         }
 
+        public void MoveMany(IReadOnlyList<ClipMove> moves)
+        {
+            session.Require().MoveClips(moves);
+            session.NotifyChanged(description: "Move clips");
+        }
+
         public void Remove(Guid trackId, Guid clipId)
         {
             GetTrack(trackId).RemoveClip(clipId);

@@ -157,8 +157,7 @@
                                                     <DataTemplate x:DataType="vm:GapViewModel">
                                                         <Border Classes="gap"
                                                                 Classes.fits="{Binding FitsButton}"
-                                                                Width="{Binding Width}"
-                                                                Height="{Binding $parent[ItemsControl].Bounds.Height}">
+                                                                Width="{Binding Width}">
                                                             <Button Classes="icon-button gap-button"
                                                                     HorizontalAlignment="Center"
                                                                     VerticalAlignment="Center"
@@ -209,6 +208,10 @@
                             IsHitTestVisible="False"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top" />
+
+                    <Canvas x:Name="GhostLayer"
+                            ZIndex="100"
+                            IsHitTestVisible="False" />
 
                     <!-- «Привид» кліпа -->
                     <Border x:Name="DragGhost"

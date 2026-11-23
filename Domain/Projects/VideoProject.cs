@@ -35,6 +35,57 @@ namespace MisClipEditor.Domain.Projects
         public Timeline Timeline { get; } = new();
         public IReadOnlyList<MediaAsset> Assets => _assets;
 
+        public void MoveClips(IReadOnlyList<ClipMove> moves)
+        {
+            if (moves.Count == 0) return;
+
+            var plan = new List<(Track Source, Track Target, Clip Clip, TimeSpan OriginalStart, TimeSpan NewStart)>();
+
+            foreach (var move in moves)
+            {
+                var source = Timeline.GetTrack(move.SourceTrackId);
+                var target = Timeline.GetTrack(move.TargetTrackId);
+                var clip = source.GetClip(move.ClipId);
+
+                if (source.IsLocked || target.IsLocked)
+                    throw new DomainException("Some of the clips are on locked tracks.");
+                if (move.NewStart < TimeSpan.Zero)
+                    throw new DomainException("The clip position cannot be negative.");
+                if (source.Kind != target.Kind)
+                    throw new DomainException("Clips can only move to tracks of the same type.");
+
+                plan.Add((source, target, clip, clip.TimelineStart, move.NewStart));
+            }
+
+            var detached = 0;
+            var attached = 0;
+
+            try
+            {
+                foreach (var item in plan)
+                {
+                    item.Source.Detach(item.Clip.Id);
+                    detached++;
+                }
+
+                foreach (var item in plan)
+                {
+                    item.Target.Attach(item.Clip, item.NewStart);
+                    attached++;
+                }
+            }
+            catch
+            {
+                for (var i = 0; i < attached; i++)
+                    plan[i].Target.Detach(plan[i].Clip.Id);
+
+                for (var i = 0; i < detached; i++)
+                    plan[i].Source.Attach(plan[i].Clip, plan[i].OriginalStart);
+
+                throw;
+            }
+        }
+
         public int CloseAllGaps()
         {
             var changed = 0;
