@@ -181,6 +181,8 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Use ◀ and ▶ to navigate to the previous or next keyframe. Press ◆ or K again while on a keyframe to remove it.",
                     "Clear Animation stops the animation and keeps the clip at its current position. Reset restores the default values and also removes the animation.",
                     "Keyframes move with the clip and remain in place when trimming. Splitting a clip creates a keyframe at the split point in both parts. A clip can have up to 30 keyframes.",
+                    "On a keyframe, the Animation section lets you choose the easing to the next keyframe: Linear, Ease in, Ease out, Ease in-out or Hold (the value jumps when the next keyframe is reached). \"Apply easing to all keyframes\" sets the same easing everywhere.",
+                    "Drag a yellow diamond on the clip to change when its keyframe happens. It cannot pass the neighboring keyframes or leave the clip, and Alt turns off snapping to the clip edges and the playhead. Clicking a diamond moves the playhead to that keyframe.",
                     "Clip cropping is not animated; it remains the same throughout the clip."
                 ],
                 null),
@@ -285,6 +287,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Esc", "Clear the selection"),
                 new("Ctrl + C / Ctrl + X / Ctrl + V", "Copy, cut and paste clips at the playhead"),
                 new("Drag a selected clip", "Move all selected clips together"),
+                new("Drag a keyframe diamond", "Change the time of a keyframe")
             ]),
 
             new("Media",

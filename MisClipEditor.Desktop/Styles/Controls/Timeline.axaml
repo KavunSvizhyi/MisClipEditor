@@ -38,6 +38,9 @@
         <Setter Property="Size" Value="{DynamicResource KeyframeMarkerSize}" />
         <Setter Property="Height" Value="{DynamicResource KeyframeStripHeight}" />
     </Style>
+    <Style Selector="Border.keyframe-guide">
+        <Setter Property="Background" Value="{DynamicResource KeyframeBrush}" />
+    </Style>
 
     <!-- Власні елементи: кольори й розміри з теми -->
     <Style Selector="c|TimelineRuler">

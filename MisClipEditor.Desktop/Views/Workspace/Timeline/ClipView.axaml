@@ -29,7 +29,8 @@
                        IsHitTestVisible="False"
                        IsVisible="{Binding HasEffects}" />
 
-            <c:KeyframeStrip VerticalAlignment="Bottom"
+            <c:KeyframeStrip x:Name="KeyframeStripControl"
+                             VerticalAlignment="Bottom"
                              IsHitTestVisible="False"
                              Keyframes="{Binding Keyframes}"
                              PixelsPerSecond="{Binding PixelsPerSecond}"

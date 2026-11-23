@@ -117,9 +117,9 @@ namespace MisClipEditor.Infrastructure.Persistence
         };
 
         private static KeyframeDto KeyframeToDto(Keyframe k) =>
-            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity);
+            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity, k.Easing);
 
         private static Keyframe KeyframeFromDto(KeyframeDto k) =>
-            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity);
+            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity, k.Easing);
     }
 }

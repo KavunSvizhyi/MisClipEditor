@@ -11,11 +11,17 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 {
     public enum CropSide { Left, Top, Right, Bottom }
 
+    public sealed record EasingOption(Easing Easing, string Title)
+    {
+        public override string ToString() => Title;
+    }
+
     public sealed partial class ClipTransformViewModel : ViewModelBase
     {
         private readonly record struct Shown(
             Guid ClipId, ClipTransform Pose, int Keyframes, bool Editable, bool Inside, bool OnKeyframe,
-            int SourceWidth, int SourceHeight, ProjectSettings Settings);
+            int SourceWidth, int SourceHeight, ProjectSettings Settings,
+            int KeyframeStamp, Easing EasingHere, bool OnLastKeyframe);
 
         private readonly TimelineViewModel _timeline;
         private readonly ClipService _clips;
@@ -106,6 +112,69 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
         [ObservableProperty]
         private double _cropBottom;
+
+        private bool _syncingEasing;
+
+        public IReadOnlyList<EasingOption> EasingOptions { get; } =
+        [
+            new(Easing.Linear, "Linear"),
+            new(Easing.EaseIn, "Ease in (slow start)"),
+            new(Easing.EaseOut, "Ease out (slow end)"),
+            new(Easing.EaseInOut, "Ease in-out"),
+            new(Easing.Hold, "Hold (jump at the next keyframe)")
+        ];
+
+        [ObservableProperty]
+        private EasingOption? _selectedEasing;
+
+        [ObservableProperty]
+        private bool _canSetEasing;
+
+        partial void OnSelectedEasingChanged(EasingOption? value)
+        {
+            if (_syncingEasing || value is null) return;
+            SetEasing(value.Easing);
+        }
+
+        private void SetEasing(Easing easing)
+        {
+            if (_timeline.SelectedClip is not { IsVisual: true } clip) return;
+
+            var index = KeyframeIndexAt(clip, LocalTime(clip));
+            if (index < 0 || index >= clip.Keyframes.Count - 1) return;
+            if (clip.Keyframes[index].Easing == easing) return;
+
+            var updated = clip.Keyframes.ToList();
+            updated[index] = updated[index] with { Easing = easing };
+
+            Execute(() => _clips.SetAnimation(clip.TrackId, clip.Id, clip.Transform, updated, "Change easing"));
+        }
+
+        private bool CanApplyEasingToAll() => CanSetEasing && SelectedEasing is not null;
+
+        [RelayCommand(CanExecute = nameof(CanApplyEasingToAll))]
+        private void ApplyEasingToAll()
+        {
+            if (_timeline.SelectedClip is not { IsVisual: true } clip || SelectedEasing is not { } option) return;
+
+            var updated = clip.Keyframes.Select(k => k with { Easing = option.Easing }).ToList();
+
+            Execute(() => _clips.SetAnimation(
+                clip.TrackId, clip.Id, clip.Transform, updated, "Change easing for all keyframes"));
+        }
+
+        private static int KeyframeStamp(IReadOnlyList<Keyframe> keys)
+        {
+            var hash = new HashCode();
+
+            foreach (var key in keys)
+            {
+                hash.Add(key.Time);
+                hash.Add(key.Easing);
+            }
+
+            return hash.ToHashCode();
+        }
 
         public string KeyframeText => IsAnimated
             ? $"Keyframes: {KeyframeCount}"
@@ -445,7 +514,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 }
 
                 var index = KeyframeIndexAt(clip, local);
-                var frame = Keyframe.From(index >= 0 ? clip.Keyframes[index].Time : RoundTime(local), next);
+                var frame = Keyframe.From(
+                    index >= 0 ? clip.Keyframes[index].Time : RoundTime(local),
+                    next,
+                    index >= 0 ? clip.Keyframes[index].Easing : Easing.Linear);
 
                 var updated = clip.Keyframes.ToList();
                 if (index >= 0)
@@ -475,6 +547,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             PreviousKeyframeCommand.NotifyCanExecuteChanged();
             NextKeyframeCommand.NotifyCanExecuteChanged();
             ClearKeyframesCommand.NotifyCanExecuteChanged();
+            ApplyEasingToAllCommand.NotifyCanExecuteChanged();
         }
 
         private void Refresh()
@@ -495,6 +568,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 IsAnimated = false;
                 KeyframeCount = 0;
                 OnKeyframe = false;
+                CanSetEasing = false;
 
                 NotifyKeyframeCommands();
                 if (wasShown) PoseChanged?.Invoke();
@@ -506,11 +580,15 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             var pose = KeyframeMath.Evaluate(clip.Transform, clip.Keyframes, local);
             var inside = IsInside(clip);
             var editable = _timeline.CanEdit(clip);
-            var onKeyframe = KeyframeIndexAt(clip, local) >= 0;
+            var keyIndex = KeyframeIndexAt(clip, local);
+            var onKeyframe = keyIndex >= 0;
+            var easingHere = onKeyframe ? clip.Keyframes[keyIndex].Easing : Easing.Linear;
+            var onLast = onKeyframe && keyIndex == clip.Keyframes.Count - 1;
 
             var shown = new Shown(
                 clip.Id, pose, clip.Keyframes.Count, editable, inside, onKeyframe,
-                clip.SourceWidth, clip.SourceHeight, settings);
+                clip.SourceWidth, clip.SourceHeight, settings,
+                KeyframeStamp(clip.Keyframes), easingHere, onLast);
 
             if (shown == _lastShown) return;
             _lastShown = shown;
@@ -538,6 +616,18 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             OnKeyframe = onKeyframe;
             CanEditPose = editable && (!animated || inside);
             ShowOutsideHint = animated && !inside;
+
+            _syncingEasing = true;
+            try
+            {
+                SelectedEasing = EasingOptions.First(o => o.Easing == easingHere);
+            }
+            finally
+            {
+                _syncingEasing = false;
+            }
+
+            CanSetEasing = onKeyframe && !onLast && editable;
 
             NotifyKeyframeCommands();
             PoseChanged?.Invoke();
