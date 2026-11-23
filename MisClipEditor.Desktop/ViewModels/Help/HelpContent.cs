@@ -103,6 +103,34 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 "split.png"),
 
+            new("Selecting several clips",
+                "Work with a group of clips at once.",
+                [
+                    "Ctrl+click adds a clip to the selection or removes it. Shift+click selects every clip in the row between the active clip and the one you clicked.",
+                    "Drag a rectangle over an empty area of the timeline to select every clip it touches. Hold Ctrl or Shift to add to the current selection. Ctrl+A selects all clips, Esc clears the selection.",
+                    "Drag any selected clip to move the whole group. All clips shift by the same time, and when each clip has a track of the same type at that offset, the group can also move to other tracks. Alt disables snapping.",
+                    "Only the actions that fit every selected clip are available. For example, color adjust needs all clips to be on video tracks, volume needs audio in all of them, and delete, duplicate, cut and split need unlocked tracks.",
+                    "With several clips selected the inspector shows only the sections that fit all of them (Audio). Effects from the left panel are added to every selected clip."
+                ],
+                null),
+
+            new("Copy and paste",
+                "Clips can be copied and pasted at the playhead.",
+                [
+                    "Select clips and press Ctrl+C to copy or Ctrl+X to cut them. Ctrl+V pastes them at the playhead: the first copied clip lands on the playhead and the others keep their distances.",
+                    "Each clip goes back to its original track if it is free there. Otherwise it goes to the first free track of the same type, or to a new track.",
+                    "The clipboard belongs to the project: copied clips cannot be pasted into another project."
+                ],
+                null),
+
+            new("Gaps",
+                "Empty space on a track can be removed.",
+                [
+                    "Hover an empty space between clips (or between the start of the track and the first clip). It lights up and shows a trash button. Click it to move all clips to the right of the gap on this track to the left.",
+                    "The button at the left of the timeline toolbar removes all gaps on every unlocked track. Each track is closed separately, so clips on different tracks that were in sync may drift apart."
+                ],
+                null),
+
             new("Zooming and Scrolling",
                 "Zoom in on the timeline down to individual frames.",
                 [
@@ -249,7 +277,14 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Ctrl + scroll", "Change zoom"),
                 new("Scroll over track headers", "Scroll tracks vertically"),
                 new("Click or drag on the ruler", "Move the playhead"),
-                new("Alt (dragging the player frame)", "Disable snapping")
+                new("Alt (dragging the player frame)", "Disable snapping"),
+                new("Ctrl + click", "Add or remove a clip from the selection"),
+                new("Shift + click", "Select all clips in the row up to the clicked one"),
+                new("Drag on empty space", "Select all clips inside the rectangle"),
+                new("Ctrl + A", "Select all clips"),
+                new("Esc", "Clear the selection"),
+                new("Ctrl + C / Ctrl + X / Ctrl + V", "Copy, cut and paste clips at the playhead"),
+                new("Drag a selected clip", "Move all selected clips together"),
             ]),
 
             new("Media",

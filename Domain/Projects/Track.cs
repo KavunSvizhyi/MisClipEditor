@@ -27,6 +27,44 @@ namespace MisClipEditor.Domain.Projects
         public IReadOnlyList<Clip> Clips => _clips;
         public TimeSpan Duration => _clips.Count == 0 ? TimeSpan.Zero : _clips.Max(c => c.TimelineEnd);
 
+        public bool IsFree(TimeSpan start, TimeSpan end) => !Overlaps(start, end, ignore: null);
+
+        public void CloseGap(TimeSpan gapStart, TimeSpan gapEnd)
+        {
+            EnsureUnlocked();
+
+            var length = gapEnd - gapStart;
+            if (length <= TimeSpan.Zero)
+                throw new DomainException("The gap is empty.");
+
+            if (_clips.Any(c => c.TimelineStart < gapEnd && c.TimelineEnd > gapStart))
+                throw new DomainException("There is no gap here anymore.");
+
+            foreach (var clip in _clips.Where(c => c.TimelineStart >= gapEnd))
+                clip.MoveTo(clip.TimelineStart - length);
+        }
+
+        public bool CloseAllGaps()
+        {
+            EnsureUnlocked();
+
+            var cursor = TimeSpan.Zero;
+            var changed = false;
+
+            foreach (var clip in _clips)
+            {
+                if (clip.TimelineStart != cursor)
+                {
+                    clip.MoveTo(cursor);
+                    changed = true;
+                }
+
+                cursor += clip.Duration;
+            }
+
+            return changed;
+        }
+
         public Clip DuplicateClip(Guid clipId)
         {
             EnsureUnlocked();

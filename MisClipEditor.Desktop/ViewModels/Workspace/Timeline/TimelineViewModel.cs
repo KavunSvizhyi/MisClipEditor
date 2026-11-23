@@ -31,14 +31,17 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private readonly ClipService _clips;
         private readonly IDialogService _dialogs;
         private Guid? _projectId;
+        private readonly ClipClipboard _clipboard;
 
         public TimelineViewModel(
-            ProjectSession session, TrackService trackService, ClipService clips, IDialogService dialogs)
+            ProjectSession session, TrackService trackService, ClipService clips, IDialogService dialogs, ClipClipboard clipboard)
         {
             _session = session;
             _trackService = trackService;
             _clips = clips;
             _dialogs = dialogs;
+            _clipboard = clipboard;
+            _clipboard.Changed += RefreshCommands;
 
             _session.Changed += Sync;
             Sync();
@@ -61,11 +64,224 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [NotifyPropertyChangedFor(nameof(ContentWidth))]
         private TimeSpan _duration;
 
-        [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(SplitCommand))]
-        [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
-        [NotifyCanExecuteChangedFor(nameof(DuplicateCommand))]
-        private ClipViewModel? _selectedClip;
+        private readonly List<ClipViewModel> _selection = [];
+        private Guid? _anchorId;
+
+        public event Action? SelectionChanged;
+
+        public IReadOnlyList<ClipViewModel> SelectedClips => _selection;
+
+        public ClipViewModel? SelectedClip => _selection.Count == 1 ? _selection[0] : null;
+
+        public int SelectionCount => _selection.Count;
+        public string SelectionText => _selection.Count > 1 ? $"{_selection.Count} clips selected" : string.Empty;
+
+        public void SelectClip(ClipViewModel? clip)
+        {
+            _anchorId = clip?.Id;
+
+            if (clip is null) SetSelection([]);
+            else SetSelection([clip]);
+        }
+
+        public void SelectClipById(Guid id) => SelectByIds([id]);
+
+        public void SelectClips(IReadOnlyList<ClipViewModel> clips) => SetSelection(clips);
+
+        public void ToggleClipSelection(ClipViewModel clip)
+        {
+            var next = _selection.ToList();
+
+            if (!next.Remove(clip))
+            {
+                next.Add(clip);
+                _anchorId = clip.Id;
+            }
+
+            SetSelection(next);
+        }
+
+        public void SelectRangeTo(ClipViewModel clip)
+        {
+            var track = Tracks.FirstOrDefault(t => t.Id == clip.TrackId);
+            if (track is null) return;
+
+            var row = track.Clips.OrderBy(c => c.Start).ToList();
+            var clicked = row.IndexOf(clip);
+
+            var anchor = row.FindIndex(c => c.Id == _anchorId);
+            if (anchor < 0)
+            {
+                anchor = row.Select((c, i) => (Clip: c, Index: i))
+                    .Where(x => _selection.Contains(x.Clip))
+                    .OrderBy(x => Math.Abs(x.Index - clicked))
+                    .Select(x => x.Index)
+                    .DefaultIfEmpty(-1)
+                    .First();
+            }
+
+            var next = _selection.ToList();
+
+            if (anchor < 0)
+            {
+                if (!next.Contains(clip)) next.Add(clip);
+                _anchorId = clip.Id;
+            }
+            else
+            {
+                var from = Math.Min(anchor, clicked);
+                var to = Math.Max(anchor, clicked);
+
+                foreach (var c in row.Skip(from).Take(to - from + 1))
+                {
+                    if (!next.Contains(c)) next.Add(c);
+                }
+            }
+
+            SetSelection(next);
+        }
+
+        [RelayCommand]
+        private void SelectAll()
+        {
+            var all = Tracks.SelectMany(t => t.Clips).ToList();
+            _anchorId = all.FirstOrDefault()?.Id;
+            SetSelection(all);
+        }
+
+        [RelayCommand]
+        private void ClearSelection()
+        {
+            _anchorId = null;
+            SetSelection([]);
+        }
+
+        private void SelectByIds(IEnumerable<Guid> ids)
+        {
+            var clips = ids.Select(FindClip).OfType<ClipViewModel>().ToList();
+            _anchorId = clips.FirstOrDefault()?.Id;
+            SetSelection(clips);
+        }
+
+        private void SetSelection(IReadOnlyList<ClipViewModel> clips)
+        {
+            var distinct = clips.Distinct().ToList();
+            if (distinct.Count == _selection.Count && distinct.All(_selection.Contains)) return;
+
+            var previousSingle = SelectedClip;
+
+            foreach (var clip in _selection) clip.IsSelected = false;
+            _selection.Clear();
+            _selection.AddRange(distinct);
+            foreach (var clip in _selection) clip.IsSelected = true;
+
+            OnPropertyChanged(nameof(SelectedClips));
+            OnPropertyChanged(nameof(SelectionCount));
+            OnPropertyChanged(nameof(SelectionText));
+
+            RefreshCommands();
+
+            if (!ReferenceEquals(previousSingle, SelectedClip))
+                OnPropertyChanged(nameof(SelectedClip));
+
+            SelectionChanged?.Invoke();
+        }
+
+        private void RemapSelection()
+        {
+            if (_selection.Count == 0) return;
+
+            var mapped = _selection.Select(c => FindClip(c.Id)).OfType<ClipViewModel>().ToList();
+
+            if (mapped.Count == _selection.Count && mapped.Zip(_selection).All(p => ReferenceEquals(p.First, p.Second)))
+                return;
+
+            SetSelection(mapped);
+        }
+
+        private List<ClipRef> SelectedRefs() => _selection.Select(c => new ClipRef(c.TrackId, c.Id)).ToList();
+
+        private bool AllEditable() => _selection.Count > 0 && _selection.All(CanEdit);
+
+        private bool CanSplit() =>
+            AllEditable() && _selection.Any(c => Playhead > c.Start && Playhead < c.End);
+
+        [RelayCommand(CanExecute = nameof(CanSplit))]
+        private async Task SplitAsync()
+        {
+            var position = Playhead;
+            var targets = _selection
+                .Where(c => position > c.Start && position < c.End)
+                .Select(c => new ClipRef(c.TrackId, c.Id))
+                .ToList();
+
+            IReadOnlyList<Clip> rights = [];
+            var ok = await TryAsync("Could not split the clips", () => rights = _clips.SplitMany(targets, position));
+
+            if (ok) SelectByIds(rights.Select(c => c.Id));
+        }
+
+        private bool CanDelete() => AllEditable();
+
+        [RelayCommand(CanExecute = nameof(CanDelete))]
+        private Task DeleteAsync()
+        {
+            var targets = SelectedRefs();
+            return TryAsync("Could not delete the clips", () => _clips.RemoveMany(targets));
+        }
+
+        private bool CanDuplicate() => AllEditable();
+
+        [RelayCommand(CanExecute = nameof(CanDuplicate))]
+        private async Task DuplicateAsync()
+        {
+            var targets = SelectedRefs();
+
+            IReadOnlyList<Clip> copies = [];
+            var ok = await TryAsync("Could not duplicate the clips", () => copies = _clips.DuplicateMany(targets));
+
+            if (ok) SelectByIds(copies.Select(c => c.Id));
+        }
+
+        private bool CanCopy() => _selection.Count > 0;
+
+        [RelayCommand(CanExecute = nameof(CanCopy))]
+        private Task CopyAsync()
+        {
+            var targets = SelectedRefs();
+            return TryAsync("Could not copy the clips", () => _clips.Copy(targets));
+        }
+
+        private bool CanCut() => AllEditable();
+
+        [RelayCommand(CanExecute = nameof(CanCut))]
+        private Task CutAsync()
+        {
+            var targets = SelectedRefs();
+            return TryAsync("Could not cut the clips", () => _clips.Cut(targets));
+        }
+
+        private bool CanPaste() => _session.Current is { } project && _clipboard.HasItemsFor(project.Id);
+
+        [RelayCommand(CanExecute = nameof(CanPaste))]
+        private async Task PasteAsync()
+        {
+            var at = Playhead;
+
+            IReadOnlyList<Clip> pasted = [];
+            var ok = await TryAsync("Could not paste the clips", () => pasted = _clips.Paste(at));
+
+            if (ok) SelectByIds(pasted.Select(c => c.Id));
+        }
+
+        private bool CanRemoveAllGaps() => Tracks.Any(t => !t.IsLocked && t.Gaps.Count > 0);
+
+        [RelayCommand(CanExecute = nameof(CanRemoveAllGaps))]
+        private Task RemoveAllGapsAsync() =>
+            TryAsync("Could not remove the gaps", () => _clips.RemoveAllGaps());
+
+        private Task RemoveGapAsync(GapViewModel gap) =>
+            TryAsync("Could not remove the gap", () => _clips.RemoveGap(gap.TrackId, gap.Start, gap.End));
 
         public double ContentWidth =>
             Math.Max(Duration.TotalSeconds + TrailingSeconds, MinContentSeconds) * PixelsPerSecond;
@@ -87,56 +303,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             foreach (var track in Tracks)
                 track.SetPixelsPerSecond(value);
-        }
-        
-        public void SelectClip(ClipViewModel? clip) => SelectedClip = clip;
-
-        [RelayCommand]
-        private void ClearSelection() => SelectedClip = null;
-
-        partial void OnSelectedClipChanged(ClipViewModel? oldValue, ClipViewModel? newValue)
-        {
-            if (oldValue is not null) oldValue.IsSelected = false;
-            if (newValue is not null) newValue.IsSelected = true;
-        }
-
-        private bool CanSplit() =>
-            SelectedClip is { } clip && Playhead > clip.Start && Playhead < clip.End && CanEdit(clip);
-
-        [RelayCommand(CanExecute = nameof(CanSplit))]
-        private async Task SplitAsync()
-        {
-            if (SelectedClip is not { } clip) return;
-
-            Clip? right = null;
-            var ok = await TryAsync("Could not split clip",
-                () => right = _clips.Split(clip.TrackId, clip.Id, Playhead));
-
-            if (ok && right is not null)
-                SelectedClip = FindClip(right.Id);
-        }
-
-        private bool CanDelete() => SelectedClip is { } clip && CanEdit(clip);
-
-        [RelayCommand(CanExecute = nameof(CanDelete))]
-        private Task DeleteAsync() =>
-            SelectedClip is { } clip
-                ? TryAsync("Could not delete clip", () => _clips.Remove(clip.TrackId, clip.Id))
-                : Task.CompletedTask;
-
-        private bool CanDuplicate() => SelectedClip is { } clip && CanEdit(clip);
-
-        [RelayCommand(CanExecute = nameof(CanDuplicate))]
-        private async Task DuplicateAsync()
-        {
-            if (SelectedClip is not { } clip) return;
-
-            Clip? copy = null;
-            var ok = await TryAsync("Could not duplicate clip",
-                () => copy = _clips.Duplicate(clip.TrackId, clip.Id));
-
-            if (ok && copy is not null)
-                SelectedClip = FindClip(copy.Id);
         }
 
         public bool CanEdit(ClipViewModel clip) =>
@@ -166,6 +332,110 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             }
 
             return new ClipPreview(targetIndex, start, clip.Duration, IsFree(target, start, clip.Duration, clip.Id));
+        }
+
+        public GroupPreview PreviewMoveGroup(
+            IReadOnlyList<ClipViewModel> group, TimeSpan proposedDelta, int rowDelta, bool snap)
+        {
+            var ids = group.Select(c => c.Id).ToHashSet();
+            var minStart = group.Min(c => c.Start);
+
+            var delta = Later(proposedDelta, -minStart);
+            if (snap) delta = SnapGroupDelta(group, delta, ids);
+
+            var rows = TargetRows(group, rowDelta) ?? TargetRows(group, 0);
+            if (rows is null) return new GroupPreview([], false);
+
+            var items = new List<GroupItemPreview>();
+            var valid = true;
+
+            for (var i = 0; i < group.Count; i++)
+            {
+                var start = group[i].Start + delta;
+                items.Add(new GroupItemPreview(group[i], rows[i], start));
+                valid &= IsFreeIgnoring(Tracks[rows[i]], start, group[i].Duration, ids);
+            }
+
+            return new GroupPreview(items, valid);
+        }
+
+        public async Task CommitGroupMoveAsync(GroupPreview preview)
+        {
+            if (!preview.IsValid || preview.Items.Count == 0) return;
+
+            var unchanged = preview.Items.All(i =>
+                i.TargetTrackIndex == IndexOfTrack(i.Clip.TrackId) && i.Start == i.Clip.Start);
+            if (unchanged) return;
+
+            var moves = preview.Items
+                .Select(i => new ClipMove(i.Clip.TrackId, i.Clip.Id, Tracks[i.TargetTrackIndex].Id, i.Start))
+                .ToList();
+
+            await TryAsync("Could not move the clips", () => _clips.MoveMany(moves));
+        }
+
+        private int[]? TargetRows(IReadOnlyList<ClipViewModel> group, int rowDelta)
+        {
+            var result = new int[group.Count];
+
+            for (var i = 0; i < group.Count; i++)
+            {
+                var own = IndexOfTrack(group[i].TrackId);
+                var targetIndex = own + rowDelta;
+
+                if (own < 0 || targetIndex < 0 || targetIndex >= Tracks.Count) return null;
+
+                var target = Tracks[targetIndex];
+                if (target.Kind != Tracks[own].Kind || (rowDelta != 0 && target.IsLocked)) return null;
+
+                result[i] = targetIndex;
+            }
+
+            return result;
+        }
+
+        private static bool IsFreeIgnoring(TrackViewModel track, TimeSpan start, TimeSpan duration, HashSet<Guid> ignore) =>
+            start >= TimeSpan.Zero
+            && track.Clips.All(c => ignore.Contains(c.Id) || start >= c.End || start + duration <= c.Start);
+
+        private TimeSpan SnapGroupDelta(IReadOnlyList<ClipViewModel> group, TimeSpan delta, HashSet<Guid> ignore)
+        {
+            var points = SnapPointsExcept(ignore).ToList();
+            var best = delta;
+            var bestDistance = SnapPixels / PixelsPerSecond;   
+
+            foreach (var clip in group)
+            {
+                foreach (var edge in new[] { clip.Start + delta, clip.End + delta })
+                {
+                    foreach (var point in points)
+                    {
+                        var distance = Math.Abs((point - edge).TotalSeconds);
+                        if (distance >= bestDistance) continue;
+
+                        bestDistance = distance;
+                        best = delta + (point - edge);
+                    }
+                }
+            }
+
+            return Later(best, -group.Min(c => c.Start));
+        }
+
+        private IEnumerable<TimeSpan> SnapPointsExcept(HashSet<Guid> ignore)
+        {
+            yield return TimeSpan.Zero;
+            yield return Playhead;
+
+            foreach (var track in Tracks)
+            {
+                foreach (var clip in track.Clips)
+                {
+                    if (ignore.Contains(clip.Id)) continue;
+                    yield return clip.Start;
+                    yield return clip.End;
+                }
+            }
         }
 
         private int IndexOfTrack(Guid id)
@@ -338,7 +608,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             }
 
             if (ok && added is not null)
-                SelectedClip = FindClip(added.Id);
+                SelectByIds([added.Id]);
         }
 
         public bool ZoomBySteps(double steps)
@@ -353,8 +623,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             PixelsPerSecond = target;
             return true;
         }
-
-        public void SelectClipById(Guid id) => SelectedClip = FindClip(id);
 
         private async Task<bool> TryAsync(string title, Action action)
         {
@@ -432,7 +700,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             if (project is null)
             {
                 Tracks.Clear();
-                SelectedClip = null;
+                SetSelection([]);
                 Playhead = TimeSpan.Zero;
                 Duration = TimeSpan.Zero;
                 _projectId = null;
@@ -444,7 +712,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             if (_projectId != project.Id)
             {
                 Tracks.Clear();
-                SelectedClip = null;
+                SetSelection([]);
                 Playhead = TimeSpan.Zero;
                 _projectId = project.Id;
             }
@@ -465,7 +733,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
                 if (vm is null)
                 {
-                    vm = new TrackViewModel(track, _trackService, SelectClip, RemoveTrackAsync);
+                    vm = new TrackViewModel(track, _trackService, SelectClip, RemoveTrackAsync, RemoveGapAsync);
                     Tracks.Insert(i, vm);
                 }
                 else
@@ -479,8 +747,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             Duration = project.Timeline.Duration;
 
-            if (SelectedClip is not null)
-                SelectedClip = FindClip(SelectedClip.Id);
+            RemapSelection();
 
             RefreshCommands();
             Synced?.Invoke();
@@ -491,6 +758,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             SplitCommand.NotifyCanExecuteChanged();
             DeleteCommand.NotifyCanExecuteChanged();
             DuplicateCommand.NotifyCanExecuteChanged();
+            CopyCommand.NotifyCanExecuteChanged();
+            CutCommand.NotifyCanExecuteChanged();
+            PasteCommand.NotifyCanExecuteChanged();
+            RemoveAllGapsCommand.NotifyCanExecuteChanged();
         }
     }
 }

@@ -18,6 +18,7 @@ namespace MisClipEditor.Application
             services.AddSingleton<TrackService>();
             services.AddSingleton<ClipService>();
             services.AddSingleton<ProjectHistory>();
+            services.AddSingleton<ClipClipboard>();
 
             return services;
         }

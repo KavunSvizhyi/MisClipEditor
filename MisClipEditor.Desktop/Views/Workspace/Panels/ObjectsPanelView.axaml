@@ -26,7 +26,7 @@
                         <Button Classes="effect-card" Command="{Binding AddCommand}">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
                                 <c:Icon Size="{DynamicResource IconSizeL}"
-                                        VerticalAlignment="Top"
+                                        VerticalAlignment="Center"
                                         Data="{Binding IconKey,
                                                Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}" />
                                 <StackPanel Grid.Column="1" Spacing="2">

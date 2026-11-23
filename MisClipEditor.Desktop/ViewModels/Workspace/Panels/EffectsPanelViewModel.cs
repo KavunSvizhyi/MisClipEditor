@@ -22,10 +22,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
             Items = BuildItems();
 
-            _timeline.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(TimelineViewModel.SelectedClip)) Refresh();
-            };
+            _timeline.SelectionChanged += Refresh;
             _timeline.Synced += Refresh;
             Refresh();
         }
@@ -56,38 +53,52 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             videoOnly: true, AddAsync, CanAdd, IsApplied)
         ];
 
+        private IReadOnlyList<ClipViewModel> Selected => _timeline.SelectedClips;
+
+        private static bool Has(ClipViewModel clip, EffectTileViewModel tile) =>
+            clip.Effects.Any(e => e.GetType() == tile.EffectType);
+
         private bool IsApplied(EffectTileViewModel tile) =>
-            _timeline.SelectedClip?.Effects.Any(e => e.GetType() == tile.EffectType) ?? false;
+            Selected.Count > 0 && Selected.All(c => Has(c, tile));
 
         private bool CanAdd(EffectTileViewModel tile) =>
-            _timeline.SelectedClip is { } clip
-            && _timeline.CanEdit(clip)
-            && !IsApplied(tile)
-            && (!tile.VideoOnly || clip.IsVideo);
+            Selected.Count > 0
+            && Selected.All(_timeline.CanEdit)
+            && (!tile.VideoOnly || Selected.All(c => c.IsVideo))
+            && Selected.Any(c => !Has(c, tile));
 
         private async Task AddAsync(EffectTileViewModel tile)
         {
-            if (_timeline.SelectedClip is not { } clip) return;
+            var targets = Selected
+                .Where(c => !Has(c, tile))
+                .Select(c => new ClipRef(c.TrackId, c.Id))
+                .ToList();
+
+            if (targets.Count == 0) return;
 
             try
             {
-                _clips.ApplyEffect(clip.TrackId, clip.Id, tile.DefaultEffect); 
+                _clips.ApplyEffectToMany(targets, tile.DefaultEffect);  
             }
             catch (DomainException e)
             {
-                await _dialogs.ShowErrorAsync("Could not add effect", e.Message);
+                await _dialogs.ShowErrorAsync("Could not add the effect", e.Message);
             }
         }
 
         private void Refresh()
         {
-            var clip = _timeline.SelectedClip;
+            var clips = Selected;
 
-            Status = clip is null
-                ? "Select a clip on the timeline to add an effect."
-                : _timeline.CanEdit(clip)
-                    ? $"The effect will be added to: {clip.Name}"
-                    : $"The track containing “{clip.Name}” is locked.";
+            Status = clips.Count switch
+            {
+                0 => "Select a clip on the timeline to add an effect.",
+                _ when !clips.All(_timeline.CanEdit) => clips.Count == 1
+                    ? $"The track of \"{clips[0].Name}\" is locked."
+                    : "Some of the selected clips are on locked tracks.",
+                1 => $"The effect will be added to: {clips[0].Name}",
+                _ => $"The effect will be added to all {clips.Count} selected clips. Effects that do not fit every clip are unavailable."
+            };
 
             foreach (var tile in Items)
                 tile.Refresh();

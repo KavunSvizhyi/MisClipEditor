@@ -2,6 +2,36 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:MisClipEditor.Desktop.Controls">
 
+    <!-- Пустота між кліпами -->
+    <Style Selector="ItemsControl.gap-lane > ContentPresenter">
+        <Setter Property="Canvas.Left" Value="{ReflectionBinding Left}" />
+        <Setter Property="Canvas.Top" Value="{DynamicResource ClipTop}" />
+    </Style>
+
+    <Style Selector="Border.gap">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Height" Value="{DynamicResource ClipHeight}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+    </Style>
+    <Style Selector="Border.track-lane.text Border.gap">
+        <Setter Property="Height" Value="{DynamicResource TextClipHeight}" />
+    </Style>
+    <Style Selector="Border.gap:pointerover">
+        <Setter Property="Background" Value="{DynamicResource GapHoverBrush}" />
+    </Style>
+    <Style Selector="Border.gap Button.gap-button">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.gap.fits:pointerover Button.gap-button">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <Style Selector="Border.selection-box">
+        <Setter Property="Background" Value="{DynamicResource DragGhostBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DragGhostBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
     <!-- Ключі до анімації -->
     <Style Selector="c|KeyframeStrip">
         <Setter Property="Fill" Value="{DynamicResource KeyframeBrush}" />

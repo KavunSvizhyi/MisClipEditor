@@ -137,26 +137,46 @@ namespace MisClipEditor.Desktop.Views.Workspace
         {
             base.OnKeyDown(e);
 
-            if (e.Handled || e.KeyModifiers != KeyModifiers.None || DataContext is not WorkspaceViewModel workspace)
-                return;
+            if (e.Handled || DataContext is not WorkspaceViewModel workspace) return;
+            if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Control)) return;
 
             if (OwnsKey(e.Source, e.Key)) return;
 
-            IRelayCommand? command = e.Key switch
-            {
-                Key.Space => workspace.Player.TogglePlayCommand,
-                Key.Left => workspace.Player.StepBackCommand,
-                Key.Right => workspace.Player.StepForwardCommand,
-                Key.Home => workspace.Player.GoToStartCommand,
-                Key.End => workspace.Player.GoToEndCommand,
-                Key.K => workspace.Player.Transform.ToggleKeyframeCommand,
-                _ => null
-            };
+            var command = e.KeyModifiers == KeyModifiers.Control
+                ? CtrlCommand(workspace, e.Key)
+                : PlainCommand(workspace, e.Key);
 
             if (command is null || !command.CanExecute(null)) return;
 
             command.Execute(null);
             e.Handled = true;
+        }
+
+        private static IRelayCommand? CtrlCommand(WorkspaceViewModel workspace, Key key)
+        {
+            switch (key)
+            {
+                case Key.C: return workspace.Timeline.CopyCommand;
+                case Key.X: return workspace.Timeline.CutCommand;
+                case Key.V: return workspace.Timeline.PasteCommand;
+                case Key.A: return workspace.Timeline.SelectAllCommand;
+                default: return null;
+            }
+        }
+
+        private static IRelayCommand? PlainCommand(WorkspaceViewModel workspace, Key key)
+        {
+            switch (key)
+            {
+                case Key.Space: return workspace.Player.TogglePlayCommand;
+                case Key.Left: return workspace.Player.StepBackCommand;
+                case Key.Right: return workspace.Player.StepForwardCommand;
+                case Key.Home: return workspace.Player.GoToStartCommand;
+                case Key.End: return workspace.Player.GoToEndCommand;
+                case Key.K: return workspace.Player.Transform.ToggleKeyframeCommand;
+                case Key.Escape: return workspace.Timeline.ClearSelectionCommand;
+                default: return null;
+            }
         }
 
         private static bool OwnsKey(object? source, Key key)

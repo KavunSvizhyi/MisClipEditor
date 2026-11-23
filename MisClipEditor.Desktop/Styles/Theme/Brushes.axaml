@@ -18,6 +18,7 @@
     <SolidColorBrush x:Key="ClipAudioBrush"              Color="{DynamicResource ColorClipAudio}" />
     <SolidColorBrush x:Key="ClipSelectedBorderBrush"     Color="{DynamicResource ColorAccent}" />
     <SolidColorBrush x:Key="PlayheadBrush"               Color="{DynamicResource ColorDanger}" />
+    <SolidColorBrush x:Key="GapHoverBrush"               Color="{DynamicResource ColorGapHover}" />
 
     <!-- Лінії та розділювачі -->
     <SolidColorBrush x:Key="DividerBrush"                Color="{DynamicResource ColorGray700}" />

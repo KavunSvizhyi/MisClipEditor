@@ -26,15 +26,6 @@
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
                 </StackPanel>
-
-                <Button Grid.Column="1"
-                        Classes="icon-button"
-                        VerticalAlignment="Top"
-                        Command="{Binding ClosePanelCommand}"
-                        ToolTip.Tip="Collapse panel">
-                    <c:Icon Data="{DynamicResource Icon.Close}" Size="{DynamicResource IconSizeS}" />
-                </Button>
-
             </Grid>
         </Border>
 
@@ -50,16 +41,22 @@
                 <StackPanel IsVisible="{Binding TransformItem.IsSelected}"
                             Spacing="{DynamicResource SpaceS}">
 
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
-                        <Button Content="Fill frame"
+                    <Grid ColumnDefinitions="*,5,*">
+                        <Button Grid.Column="0"
+                                Content="Fill frame"
                                 Command="{Binding Transform.FillFrameCommand}"
                                 IsEnabled="{Binding IsEditable}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
                                 ToolTip.Tip="Scale the visible part up so it covers the whole frame" />
-                        <Button Content="Reset"
+                        <Button Grid.Column="2"
+                                Content="Reset"
                                 Command="{Binding Transform.ResetCommand}"
                                 IsEnabled="{Binding IsEditable}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
                                 ToolTip.Tip="Reset position, scale, rotation and opacity (also removes the animation)" />
-                    </StackPanel>
+                    </Grid>
 
                     <local:ParameterSliderView DataContext="{Binding TransformX}" />
                     <local:ParameterSliderView DataContext="{Binding TransformY}" />
@@ -78,7 +75,8 @@
                             Spacing="{DynamicResource SpaceS}">
 
                     <Button Content="Reset crop"
-                            HorizontalAlignment="Left"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
                             Command="{Binding Transform.ResetCropCommand}"
                             IsEnabled="{Binding IsEditable}"
                             ToolTip.Tip="Remove the crop from all sides" />
@@ -101,7 +99,7 @@
                     <Border Classes="effect-row">
                         <StackPanel Spacing="{DynamicResource SpaceS}">
 
-                            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                            <Grid ColumnDefinitions="*,Auto,5,Auto,5,Auto">
                                 <TextBlock Text="Keyframes" VerticalAlignment="Center" />
 
                                 <Button Grid.Column="1"
@@ -111,7 +109,7 @@
                                     <c:Icon Data="{DynamicResource Icon.StepBack}" Size="{DynamicResource IconSizeS}" />
                                 </Button>
 
-                                <Button Grid.Column="2"
+                                <Button Grid.Column="3"
                                         Classes="icon-button icon-toggle"
                                         Classes.active="{Binding Transform.OnKeyframe}"
                                         Command="{Binding Transform.ToggleKeyframeCommand}"
@@ -119,7 +117,7 @@
                                     <c:Icon Data="{DynamicResource Icon.Keyframe}" Size="{DynamicResource IconSizeS}" />
                                 </Button>
 
-                                <Button Grid.Column="3"
+                                <Button Grid.Column="5"
                                         Classes="icon-button"
                                         Command="{Binding Transform.NextKeyframeCommand}"
                                         ToolTip.Tip="Next keyframe">
@@ -140,7 +138,9 @@
 
                             <Button Content="Clear animation"
                                     Command="{Binding Transform.ClearKeyframesCommand}"
-                                    IsVisible="{Binding Transform.IsAnimated}" />
+                                    IsVisible="{Binding Transform.IsAnimated}" 
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" />
                         </StackPanel>
                     </Border>
 
