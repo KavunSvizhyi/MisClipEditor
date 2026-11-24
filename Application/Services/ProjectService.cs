@@ -13,6 +13,12 @@ namespace MisClipEditor.Application.Services
         IVideoRenderer renderer,
         ProjectSession session)
     {
+        public async Task RecoverAsync(string recoveryFilePath, string? originalPath, CancellationToken ct = default)
+        {
+            var project = await repository.LoadAsync(recoveryFilePath, ct);
+            session.Open(project, originalPath, isDirty: true);
+        }
+
         public VideoProject Create(string name, ProjectSettings? settings = null)
         {
             var project = new VideoProject(name, settings ?? ProjectSettings.Default);

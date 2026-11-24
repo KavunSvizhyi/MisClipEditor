@@ -8,20 +8,40 @@
         <Setter Property="Padding" Value="{DynamicResource PaddingCard}" />
     </Style>
 
-    <!-- Рядок недавнього проєкту -->
-    <Style Selector="Button.recent-item">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <!-- Недавні проєкти -->
+    <Style Selector="Button.recent-card">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+    <Setter Property="Padding" Value="{DynamicResource PaddingS}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
-    <Style Selector="Button.recent-item:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.recent-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
     </Style>
-    <Style Selector="Button.recent-item:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.recent-card:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.recent-card.missing">
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+
+    <Style Selector="Border.recent-thumb">
+        <Setter Property="Background" Value="{DynamicResource MediaThumbnailBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <Style Selector="Button.thumb-close">
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+    </Style>
+    <Style Selector="Button.thumb-close /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BadgeBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.thumb-close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CloseButtonHoverBrush}" />
     </Style>
 
 </Styles>

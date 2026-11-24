@@ -23,7 +23,15 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
             ],
             "start-page.png"),
-
+            new("Autosave and recovery",
+                "Unsaved changes survive a crash or power loss.",
+                [
+                    "While a project has unsaved changes, it is autosaved in the background every 15 seconds or so. Your project file is not touched: the autosave is a separate copy.",
+                    "After an unexpected shutdown, the Restore autosave card on the start page offers the last autosave. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
+                    "The autosave is deleted when you save the project, choose Don't save when leaving it, or press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
+                    "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
+                ],
+                null),
             new("Importing Files",
                 "Import video and audio into the project before adding them to the timeline.",
                 [

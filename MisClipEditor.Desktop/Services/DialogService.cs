@@ -27,6 +27,9 @@ namespace MisClipEditor.Desktop.Services
         public Task ShowMessageAsync(string title, string message) =>
             ShowAsync(title, message, [new("OK", IsPrimary: true)]);
 
+        public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
+            await ShowAsync(title, message, [new(confirmText, IsPrimary: true), new("Cancel")]) == 0;
+
         private static async Task<int?> ShowAsync(
             string title, string message, IReadOnlyList<DialogButton> buttons)
         {
