@@ -14,7 +14,8 @@
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True"
         WindowDecorations="None"
-        ExtendClientAreaTitleBarHeightHint="-1">
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Icon="/Assets/logo.ico">
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Ctrl+E" Command="{Binding Header.ExportCommand}" />
