@@ -10,7 +10,9 @@
         <!-- Кадр -->
         <Panel Grid.Row="0" Margin="{DynamicResource PaddingM}">
 
-            <Image Source="{Binding Frame}" Stretch="Uniform" />
+            <Image Source="{Binding Frame}"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapInterpolationMode="HighQuality" />
 
             <!-- Рамка перетворення кліпа -->
             <c:TransformOverlay x:Name="TransformBox"

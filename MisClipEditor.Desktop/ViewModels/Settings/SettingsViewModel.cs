@@ -51,6 +51,12 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             _accentText = current.AccentColor ?? string.Empty;
             MarkSelectedAccent(current.AccentColor);
 
+            PreviewQualities =
+            [
+                new PreviewQualityOption(PreviewQuality.Standard, "Standard (640 px)"),
+                new PreviewQualityOption(PreviewQuality.High, "High (960 px)")
+            ];
+            _selectedPreviewQuality = PreviewQualities.First(o => o.Quality == current.PreviewQuality);
             ProxyModes =
             [
                 new ProxyModeOption(ProxyMode.Off, "Disabled"),
@@ -66,6 +72,16 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             _hasExportFolder = current.ExportFolder is not null;
 
             _ = CheckFfmpegAsync(); 
+        }
+        public IReadOnlyList<PreviewQualityOption> PreviewQualities { get; }
+
+        [ObservableProperty]
+        private PreviewQualityOption? _selectedPreviewQuality;
+
+        partial void OnSelectedPreviewQualityChanged(PreviewQualityOption? value)
+        {
+            if (value is null) return;
+            _settings.Update(s => s with { PreviewQuality = value.Quality });
         }
 
         public IReadOnlyList<ThemeOption> Themes { get; }

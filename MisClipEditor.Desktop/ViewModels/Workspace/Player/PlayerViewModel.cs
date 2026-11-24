@@ -1,18 +1,24 @@
-﻿using System.Diagnostics;
-using Avalonia.Media;
+﻿using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Desktop.Formatting;
+using MisClipEditor.Desktop.Services;
+using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using MisClipEditor.Domain.Projects;
+using System.Diagnostics;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 {
     public sealed partial class PlayerViewModel : ViewModelBase
     {
-        private const int PreviewWidth = 640;
+        private readonly ISettingsService _settings;
+        private PreviewQuality _quality;
+
+        private int StillWidth => _settings.Current.PreviewQuality.StillWidth();
+        private int PlaybackWidth => _settings.Current.PreviewQuality.PlaybackWidth();
 
         private static readonly TimeSpan ClockInterval = TimeSpan.FromMilliseconds(33);
 
@@ -35,13 +41,23 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
         public PlayerViewModel(
             TimelineViewModel timeline, ProjectSession session, IPreviewService preview,
-            IAudioPreviewService audio, ClipTransformViewModel transform)
+            IAudioPreviewService audio, ClipTransformViewModel transform, ISettingsService settings)
         {
             _timeline = timeline;
             _session = session;
             _preview = preview;
             _audio = audio;
             Transform = transform;
+            _settings = settings;
+            _quality = settings.Current.PreviewQuality;
+
+            _settings.Changed += () =>
+            {
+                if (_quality == _settings.Current.PreviewQuality) return;
+
+                _quality = _settings.Current.PreviewQuality;
+                RequestFrame();
+            };
 
             _timeline.PropertyChanged += (_, e) =>
             {
@@ -189,7 +205,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
                     try
                     {
-                        var frame = await _preview.RenderFrameAsync(project, _timeline.Playhead, PreviewWidth);
+                        var frame = await _preview.RenderFrameAsync(project, _timeline.Playhead, StillWidth);
 
                         if (IsPlaying || !ReferenceEquals(_session.Current, project)) continue;
 
@@ -225,7 +241,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             try
             {
                 var layers = await _preview.RenderLayersAsync(
-                    project, _timeline.Playhead, clip.Id, PreviewWidth, cts.Token);
+                    project, _timeline.Playhead, clip.Id, StillWidth, cts.Token);
 
                 if (cts.IsCancellationRequested || !_interacting) return;
 
@@ -341,7 +357,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
             try
             {
-                await foreach (var frame in _preview.PlayAsync(project, from, PreviewWidth, cts.Token))
+                await foreach (var frame in _preview.PlayAsync(project, from, PlaybackWidth, cts.Token))
                 {
                     await clockReady; 
 

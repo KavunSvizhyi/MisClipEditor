@@ -13,6 +13,11 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         public override string ToString() => Title;
     }
 
+    public sealed record PreviewQualityOption(PreviewQuality Quality, string Title)
+    {
+        public override string ToString() => Title;
+    }
+
     public sealed record ThemeOption(ThemeMode Mode, string Title)
     {
         public override string ToString() => Title;

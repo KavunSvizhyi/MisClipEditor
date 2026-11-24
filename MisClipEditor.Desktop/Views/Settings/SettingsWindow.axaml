@@ -136,6 +136,22 @@
                 </StackPanel>
             </Border>
 
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                    <TextBlock Text="Player" FontWeight="SemiBold" />
+                    <TextBlock Text="Resolution of the preview picture. Higher values look sharper but need more CPU. Export is not affected."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                    <ComboBox HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding PreviewQualities}"
+                              SelectedItem="{Binding SelectedPreviewQuality}" />
+
+                </StackPanel>
+            </Border>
+
             <!-- Проксі -->
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">

@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using MisClipEditor.Domain.Projects;
 
 namespace MisClipEditor.Desktop.Controls
@@ -81,6 +82,9 @@ namespace MisClipEditor.Desktop.Controls
 
         public static readonly StyledProperty<double> SnapDistanceProperty =
             AvaloniaProperty.Register<TransformOverlay, double>(nameof(SnapDistance), 6);
+
+        public TransformOverlay() =>
+            RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
 
         static TransformOverlay()
         {
