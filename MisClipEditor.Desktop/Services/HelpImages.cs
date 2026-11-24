@@ -15,7 +15,7 @@ namespace MisClipEditor.Desktop.Services
 
             try
             {
-                var uri = new Uri($"avares://VideoEditor.Desktop/Assets/Help/{fileName}");
+                var uri = new Uri($"avares://MisClipEditor.Desktop/Assets/Help/{fileName}");
                 if (!AssetLoader.Exists(uri)) return null;
 
                 using var stream = AssetLoader.Open(uri);

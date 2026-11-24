@@ -15,14 +15,14 @@ namespace MisClipEditor.Desktop.ViewModels.Help
         public static IReadOnlyList<HelpTopic> Topics { get; } =
         [
             new("Creating and Opening a Project",
-            "Get started from the start page.",
-            [
-                "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
-                "Rename the project by double-clicking its name at the top, pressing F2, or using the ≡ menu.",
-                "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
-                "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
-            ],
-            "start-page.png"),
+                "Get started from the start page.",
+                [
+                    "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
+                    "Rename the project by double-clicking its name at the top, pressing F2, or using the ≡ menu.",
+                    "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
+                    "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
+                ],
+                "Kile.png"),
             new("Autosave and recovery",
                 "Unsaved changes survive a crash or power loss.",
                 [
@@ -31,7 +31,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The autosave is deleted when you save the project, choose Don't save when leaving it, or press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
                 ],
-                null),
+                "ha.gif"),
             new("Importing Files",
                 "Import video and audio into the project before adding them to the timeline.",
                 [
