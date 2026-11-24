@@ -1,6 +1,7 @@
-﻿using System.Runtime.CompilerServices;
-using MisClipEditor.Application.Abstractions;
+﻿using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Domain.Projects;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure.Preview
@@ -9,7 +10,9 @@ namespace MisClipEditor.Infrastructure.Preview
     {
         private const double MaxPreviewFps = 30;
 
-        private static readonly TimeSpan WarmUpLead = TimeSpan.FromSeconds(1.5);
+        private static readonly TimeSpan TailMargin = TimeSpan.FromSeconds(1);
+
+        private static readonly TimeSpan WarmUpLead = TimeSpan.FromSeconds(3);
 
         public Task<PreviewFrame> RenderFrameAsync(
             VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
@@ -59,11 +62,11 @@ namespace MisClipEditor.Infrastructure.Preview
         {
             var offset = time - clip.TimelineStart;
             var args = new List<string> { "-hide_banner", "-loglevel", "error", "-nostdin" };
-            AddInput(args, clip, offset, null);
+            AddInput(args, clip, offset, null, null);
             args.AddRange([
                 "-filter_complex", PreviewFilters.Layer(clip, offset, size),
-            "-map", "[vout]", "-frames:v", "1",
-            "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"
+                "-map", "[vout]", "-frames:v", "1",
+                "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"
             ]);
 
             var pixels = new byte[size.FrameBytes];
@@ -136,22 +139,33 @@ namespace MisClipEditor.Infrastructure.Preview
             }
             finally
             {
-                warm?.Dispose();   
+                warm?.Dispose();  
             }
         }
 
         private static FFmpegRun StartSegment(PreviewSegment segment, PreviewSize size, double fps) =>
             FFmpegRun.Start(Arguments(segment.Clips, segment.Start, segment.End - segment.Start, size, fps));
 
-        private static void AddInput(List<string> args, PreviewClip clip, TimeSpan offset, TimeSpan? length)
+        private static int FrameCount(TimeSpan length, double fps) =>
+            (int)Math.Max(1, Math.Ceiling(length.TotalSeconds * fps - 1e-6));
+
+        private static void AddInput(
+            List<string> args, PreviewClip clip, TimeSpan offset, TimeSpan? length, double? fps)
         {
             if (clip.IsStill)
+            {
+                if (fps is { } rate)
+                    args.AddRange(["-framerate", Num(rate)]);
+
                 args.AddRange(["-loop", "1"]);
+            }
             else
+            {
                 args.AddRange(["-ss", Sec(clip.SourceIn + offset)]);
+            }
 
             if (length is { } span)
-                args.AddRange(["-t", Sec(span)]);
+                args.AddRange(["-t", Sec(span + TailMargin)]);
 
             args.AddRange(["-i", clip.Path]);
         }
@@ -162,12 +176,12 @@ namespace MisClipEditor.Infrastructure.Preview
             var args = new List<string> { "-hide_banner", "-loglevel", "error", "-nostdin" };
 
             foreach (var clip in clips)
-                AddInput(args, clip, start - clip.TimelineStart, length);
+                AddInput(args, clip, start - clip.TimelineStart, length, fps);
 
             args.AddRange(["-filter_complex", PreviewFilters.Graph(clips, start, size, fps, length), "-map", "[vout]"]);
 
-            if (length is null)
-                args.AddRange(["-frames:v", "1"]);
+            var frames = length is { } span && fps is { } rate ? FrameCount(span, rate) : 1;
+            args.AddRange(["-frames:v", frames.ToString(CultureInfo.InvariantCulture)]);
 
             args.AddRange(["-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"]);
             return args;
