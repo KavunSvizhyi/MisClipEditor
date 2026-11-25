@@ -31,8 +31,13 @@ namespace MisClipEditor.Infrastructure.Preview
             return string.Join(";", chains);
         }
 
-        public static string Layer(PreviewClip clip, TimeSpan offset, PreviewSize size) =>
-            $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, ClipTransform.Identity, [], size.Width, size.Height, null, offset, TimeSpan.Zero, clip.IsStill)}," +
-            $"format=rgba,pad={size.Width}:{size.Height}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=bgra[vout]";
+        public static string Layer(PreviewClip clip, TimeSpan offset, PreviewSize size)
+        {
+            var flips = new ClipTransform(
+                FlipHorizontal: clip.Transform.FlipHorizontal, FlipVertical: clip.Transform.FlipVertical);
+
+            return $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, flips, [], size.Width, size.Height, null, offset, TimeSpan.Zero, clip.IsStill)}," +
+                   $"format=rgba,pad={size.Width}:{size.Height}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=bgra[vout]";
+        }
     }
 }

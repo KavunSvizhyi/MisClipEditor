@@ -138,13 +138,17 @@ namespace MisClipEditor.Desktop.Views.Workspace
             base.OnKeyDown(e);
 
             if (e.Handled || DataContext is not WorkspaceViewModel workspace) return;
-            if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Control)) return;
+            if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Control or KeyModifiers.Shift)) return;
 
             if (OwnsKey(e.Source, e.Key)) return;
 
-            var command = e.KeyModifiers == KeyModifiers.Control
-                ? CtrlCommand(workspace, e.Key)
-                : PlainCommand(workspace, e.Key);
+            IRelayCommand? command;
+            switch (e.KeyModifiers)
+            {
+                case KeyModifiers.Control: command = CtrlCommand(workspace, e.Key); break;
+                case KeyModifiers.Shift: command = ShiftCommand(workspace, e.Key); break;
+                default: command = PlainCommand(workspace, e.Key); break;
+            }
 
             if (command is null || !command.CanExecute(null)) return;
 
@@ -160,6 +164,17 @@ namespace MisClipEditor.Desktop.Views.Workspace
                 case Key.X: return workspace.Timeline.CutCommand;
                 case Key.V: return workspace.Timeline.PasteCommand;
                 case Key.A: return workspace.Timeline.SelectAllCommand;
+                case Key.E: return workspace.Timeline.ExtractAudioCommand;
+                default: return null;
+            }
+        }
+
+        private static IRelayCommand? ShiftCommand(WorkspaceViewModel workspace, Key key)
+        {
+            switch (key)
+            {
+                case Key.H: return workspace.Timeline.FlipHorizontalCommand;
+                case Key.V: return workspace.Timeline.FlipVerticalCommand;
                 default: return null;
             }
         }

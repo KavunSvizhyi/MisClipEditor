@@ -18,7 +18,7 @@
         Icon="/Assets/logo.ico">
 
     <Window.KeyBindings>
-        <KeyBinding Gesture="Ctrl+E" Command="{Binding Header.ExportCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding Header.ExportCommand}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding Header.SaveCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding Header.SaveAsCommand}" />
         <KeyBinding Gesture="Ctrl+Z" Command="{Binding Header.UndoCommand}" />

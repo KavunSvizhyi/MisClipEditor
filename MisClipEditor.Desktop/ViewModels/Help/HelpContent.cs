@@ -23,6 +23,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
                 ],
                 "Kile.png"),
+
             new("Autosave and recovery",
                 "Unsaved changes survive a crash or power loss.",
                 [
@@ -32,11 +33,13 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
                 ],
                 "ha.gif"),
+
             new("Importing Files",
                 "Import video and audio into the project before adding them to the timeline.",
                 [
                     "Open the Media tab on the left and select Import. You can choose multiple files at once.",
                     "Video files display a thumbnail, while audio files display a music-note icon. The tile shows the duration.",
+                    "A green checkmark in the corner of a tile means that the file is used on the timeline.",
                     "To remove a file from the project, select its tile and press Delete or right-click and select “Remove from Project.” Files used on the timeline cannot be removed."
                 ],
                 "media-import.png"),
@@ -119,6 +122,15 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag any selected clip to move the whole group. All clips shift by the same time, and when each clip has a track of the same type at that offset, the group can also move to other tracks. Alt disables snapping.",
                     "Only the actions that fit every selected clip are available. For example, color adjust needs all clips to be on video tracks, volume needs audio in all of them, and delete, duplicate, cut and split need unlocked tracks.",
                     "With several clips selected the inspector shows only the sections that fit all of them (Audio). Effects from the left panel are added to every selected clip."
+                ],
+                null),
+
+            new("Flip and extract audio",
+                "Mirror clips and pull the sound out of a video.",
+                [
+                    "Select visual clips (video, image, text, shape) and press Shift+H to flip them horizontally or Shift+V to flip them vertically. The buttons are on the timeline toolbar. Pressing it again on clips that are already flipped flips them back.",
+                    "Select video clips with sound and press Ctrl+E (or the speaker button on the toolbar) to extract the audio. The sound is copied to a separate audio file without re-encoding, added to the Media panel and placed on the first free audio track at the same position. The video clip becomes completely silent.",
+                    "Extracted audio files are stored in %LOCALAPPDATA%\\VideoEditor\\extracted-audio. Ctrl+Z undoes the whole extraction at once."
                 ],
                 null),
 
@@ -235,12 +247,13 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Export",
                 "Create a finished video from the entire timeline.",
                 [
-                    "Select Export at the top or press Ctrl+E. The button is enabled when the timeline contains clips.",
+                    "Select Export at the top or press Ctrl+Shift+E. The button is enabled when the timeline contains clips.",
                     "Choose the format, resolution, frame rate, and quality. Use Browse… to choose where to save the file.",
                     "Export progress and the estimated remaining time are displayed. Cancel Export stops the process and removes the incomplete output.",
                     "When the export finishes, Show in Folder opens the file in your file manager."
                 ],
                 "export.png"),
+
             new("Settings",
                 "Configure the appearance and FFmpeg location in one window.",
                 [
@@ -258,7 +271,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             [
                 new("Ctrl + S", "Save"),
                 new("Ctrl + Shift + S", "Save As…"),
-                new("Ctrl + E", "Export video"),
+                new("Ctrl + Shift + E", "Export video"),
                 new("Ctrl + Z", "Undo"),
                 new("Ctrl + Shift + Z  or  Ctrl + Y", "Redo"),
                 new("F1", "Open Help"),
@@ -294,6 +307,8 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Ctrl + A", "Select all clips"),
                 new("Esc", "Clear the selection"),
                 new("Ctrl + C / Ctrl + X / Ctrl + V", "Copy, cut and paste clips at the playhead"),
+                new("Shift + H / Shift + V", "Flip the selected clips horizontally or vertically"),
+                new("Ctrl + E", "Extract the audio from the selected video clips"),
                 new("Drag a selected clip", "Move all selected clips together"),
                 new("Drag a keyframe diamond", "Change the time of a keyframe")
             ]),

@@ -12,6 +12,14 @@
         <Setter Property="Padding" Value="{DynamicResource PaddingTile}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="Border.used-badge">
+        <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="Margin" Value="4" />
     </Style>
 
     <!-- Стани плитки -->

@@ -31,7 +31,7 @@ namespace MisClipEditor.Infrastructure.Preview
                     if (clip.IsObject) continue;
 
                     var asset = project.GetAsset(clip.AssetId);
-                    if (!asset.HasAudio) continue;
+                    if (!asset.HasAudio || clip.AudioRemoved) continue;
 
                     var offset = from > clip.TimelineStart ? from - clip.TimelineStart : TimeSpan.Zero;
                     var delay = clip.TimelineStart > from ? clip.TimelineStart - from : TimeSpan.Zero;

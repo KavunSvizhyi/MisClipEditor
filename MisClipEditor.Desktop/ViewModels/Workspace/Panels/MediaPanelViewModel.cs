@@ -55,6 +55,18 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         public bool HasMissing => MissingCount > 0;
         public string MissingText => $"Missing files: {MissingCount}";
 
+        private void RefreshUsage()
+        {
+            var used = _session.Current?.Timeline.Tracks
+                .SelectMany(t => t.Clips)
+                .Where(c => !c.IsObject)
+                .Select(c => c.AssetId)
+                .ToHashSet() ?? [];
+
+            foreach (var tile in Assets)
+                tile.IsUsed = used.Contains(tile.Id);
+        }
+
         private void NotifyMissing()
         {
             OnPropertyChanged(nameof(MissingCount));

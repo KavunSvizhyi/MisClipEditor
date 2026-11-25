@@ -8,7 +8,8 @@ namespace MisClipEditor.Domain.Projects
 
     public sealed record ClipTransform(
         double X = 0, double Y = 0, double Scale = 1, double Rotation = 0, double Opacity = 1,
-        double CropLeft = 0, double CropTop = 0, double CropRight = 0, double CropBottom = 0)
+        double CropLeft = 0, double CropTop = 0, double CropRight = 0, double CropBottom = 0,
+        bool FlipHorizontal = false, bool FlipVertical = false)
     {
         public static ClipTransform Identity { get; } = new();
 
@@ -17,7 +18,8 @@ namespace MisClipEditor.Domain.Projects
 
         public bool IsIdentity =>
             Math.Abs(X) < 1e-9 && Math.Abs(Y) < 1e-9 && Math.Abs(Scale - 1) < 1e-9
-            && Math.Abs(Rotation) < 1e-9 && Math.Abs(Opacity - 1) < 1e-9 && !HasCrop;
+            && Math.Abs(Rotation) < 1e-9 && Math.Abs(Opacity - 1) < 1e-9 && !HasCrop
+            && !FlipHorizontal && !FlipVertical;
     }
 
     public static class TransformLimits

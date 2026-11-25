@@ -27,7 +27,7 @@ namespace MisClipEditor.Infrastructure.Persistence
                 c.Effects.Select(ToDto).ToList(),
                 TransformToDto(c.Transform),
                 c.Content is { } content ? ContentToDto(content) : null,
-                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList())).ToList());
+                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList(), c.AudioRemoved)).ToList());
 
         private static EffectDto ToDto(ClipEffect e) => e switch
         {
@@ -69,6 +69,8 @@ namespace MisClipEditor.Infrastructure.Persistence
                 else if (keys is { Count: > 0 })
                     clip.SetTransform(ClipTransform.Identity, keys);
 
+                clip.SetAudioRemoved(c.AudioRemoved);
+
                 foreach (var e in c.Effects)
                     clip.AddEffect(ToEffect(e));
 
@@ -90,13 +92,14 @@ namespace MisClipEditor.Infrastructure.Persistence
 
         private static TransformDto? TransformToDto(ClipTransform t) =>
             t.IsIdentity
-            ? null
-            : new TransformDto(
-                t.X, t.Y, t.Scale, t.Rotation, t.Opacity,
-                t.CropLeft, t.CropTop, t.CropRight, t.CropBottom);
+                ? null
+                : new TransformDto(
+                    t.X, t.Y, t.Scale, t.Rotation, t.Opacity,
+                    t.CropLeft, t.CropTop, t.CropRight, t.CropBottom, t.FlipHorizontal, t.FlipVertical);
 
         private static ClipTransform TransformFromDto(TransformDto d) =>
-            new(d.X, d.Y, d.Scale, d.Rotation, d.Opacity, d.CropLeft, d.CropTop, d.CropRight, d.CropBottom);
+            new(d.X, d.Y, d.Scale, d.Rotation, d.Opacity,
+                d.CropLeft, d.CropTop, d.CropRight, d.CropBottom, d.FlipHorizontal, d.FlipVertical);
 
         private static ContentDto ContentToDto(ObjectContent c) => c switch
         {

@@ -32,15 +32,17 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private readonly IDialogService _dialogs;
         private Guid? _projectId;
         private readonly ClipClipboard _clipboard;
+        private readonly AudioExtractionService _extraction;
 
         public TimelineViewModel(
-            ProjectSession session, TrackService trackService, ClipService clips, IDialogService dialogs, ClipClipboard clipboard)
+            ProjectSession session, TrackService trackService, ClipService clips, IDialogService dialogs, ClipClipboard clipboard, AudioExtractionService extraction)
         {
             _session = session;
             _trackService = trackService;
             _clips = clips;
             _dialogs = dialogs;
             _clipboard = clipboard;
+            _extraction = extraction;
             _clipboard.Changed += RefreshCommands;
 
             _session.Changed += Sync;
@@ -250,6 +252,40 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             var targets = SelectedRefs();
             return TryAsync("Could not copy the clips", () => _clips.Copy(targets));
+        }
+
+        private bool CanFlip() => AllEditable() && _selection.All(c => c.IsVisual);
+
+        [RelayCommand(CanExecute = nameof(CanFlip))]
+        private Task FlipHorizontalAsync()
+        {
+            var targets = SelectedRefs();
+            return TryAsync("Could not flip the clips", () => _clips.FlipMany(targets, horizontal: true));
+        }
+
+        [RelayCommand(CanExecute = nameof(CanFlip))]
+        private Task FlipVerticalAsync()
+        {
+            var targets = SelectedRefs();
+            return TryAsync("Could not flip the clips", () => _clips.FlipMany(targets, horizontal: false));
+        }
+
+        private bool CanExtractAudio() =>
+            AllEditable() && _selection.All(c => c.IsVideo && !c.IsObject && !c.IsStill && c.HasAudio);
+
+        [RelayCommand(CanExecute = nameof(CanExtractAudio))]
+        private async Task ExtractAudioAsync()
+        {
+            var targets = SelectedRefs();
+
+            try
+            {
+                await _extraction.ExtractAsync(targets);
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                await _dialogs.ShowErrorAsync("Could not extract the audio", e.Message);
+            }
         }
 
         private bool CanCut() => AllEditable();
@@ -816,6 +852,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             CutCommand.NotifyCanExecuteChanged();
             PasteCommand.NotifyCanExecuteChanged();
             RemoveAllGapsCommand.NotifyCanExecuteChanged();
+            FlipHorizontalCommand.NotifyCanExecuteChanged();
+            FlipVerticalCommand.NotifyCanExecuteChanged();
+            ExtractAudioCommand.NotifyCanExecuteChanged();
         }
     }
 }
