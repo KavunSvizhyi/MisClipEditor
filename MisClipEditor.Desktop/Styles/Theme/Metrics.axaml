@@ -38,6 +38,7 @@
     <CornerRadius x:Key="RadiusM">8</CornerRadius>
 
     <!-- Іконки -->
+    <x:Double x:Key="IconSizeXS">12</x:Double>
     <x:Double x:Key="IconSizeS">16</x:Double>
     <x:Double x:Key="IconSizeM">20</x:Double>
     <x:Double x:Key="IconSizeL">24</x:Double>

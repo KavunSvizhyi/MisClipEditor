@@ -115,7 +115,7 @@
                                                 IsVisible="{Binding IsUsed}"
                                                 ToolTip.Tip="Used on the timeline">
                                             <c:Icon Data="{DynamicResource Icon.Check}"
-                                                    Size="{DynamicResource IconSizeS}"
+                                                    Size="{DynamicResource IconSizeXS}"
                                                     Stroke="{DynamicResource TextOnAccentBrush}" />
                                         </Border>
                                     </Grid>

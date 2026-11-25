@@ -47,7 +47,7 @@
 
     <!-- Бейдж застосування -->
     <Style Selector="Border.used-badge">
-        <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
         <Setter Property="Padding" Value="2" />
         <Setter Property="Margin" Value="4" />
