@@ -11,6 +11,33 @@ namespace MisClipEditor.Application.Services
 {
     public sealed class ClipService(ProjectSession session, ClipClipboard clipboard)
     {
+        public void FlipMany(IReadOnlyList<ClipRef> targets, bool horizontal)
+        {
+            EnsureUnlocked(targets);
+
+            var items = targets
+                .Select(t =>
+                {
+                    var track = GetTrack(t.TrackId);
+                    return (Track: track, Clip: track.GetClip(t.ClipId));
+                })
+                .ToList();
+
+            var allFlipped = items.All(i => horizontal ? i.Clip.Transform.FlipHorizontal : i.Clip.Transform.FlipVertical);
+            var value = !allFlipped;
+
+            foreach (var (track, clip) in items)
+            {
+                var next = horizontal
+                    ? clip.Transform with { FlipHorizontal = value }
+                    : clip.Transform with { FlipVertical = value };
+
+                track.SetClipTransform(clip.Id, next);
+            }
+
+            session.NotifyChanged(description: horizontal ? "Flip horizontally" : "Flip vertically");
+        }
+
         public Clip Add(
             Guid trackId, Guid assetId, TimeSpan timelineStart,
             TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)

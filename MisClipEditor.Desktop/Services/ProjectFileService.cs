@@ -14,7 +14,9 @@ namespace MisClipEditor.Desktop.Services
         IFilePickerService files,
         IDialogService dialogs,
         IRecentProjectsService recents,
-        INavigationService navigation) : IProjectFileService
+        INavigationService navigation,
+        IAutosaveService autosave,
+        IProjectThumbnailService thumbnails) : IProjectFileService
     {
         private const string Extension = ".vep";
         private const int MaxListedMissingFiles = 8;
@@ -50,6 +52,10 @@ namespace MisClipEditor.Desktop.Services
 
             var project = session.Require();
             recents.Add(path, project.Name);
+
+            if (!File.Exists(thumbnails.PathFor(path)))
+                _ = thumbnails.CaptureAsync(project, path);
+
             navigation.GoToWorkspace();
 
             await ReportMissingMediaAsync(project);
@@ -72,6 +78,25 @@ namespace MisClipEditor.Desktop.Services
             return path is not null && await TrySaveAsync(path);
         }
 
+        public async Task<bool> RestoreAutosaveAsync()
+        {
+            if (autosave.Info is not { } info) return false;
+
+            try
+            {
+                await projects.RecoverAsync(autosave.ProjectFilePath, info.OriginalPath);
+            }
+            catch (Exception e)
+            {
+                await dialogs.ShowErrorAsync("Could not restore the autosave", e.Message);
+                return false;
+            }
+
+            navigation.GoToWorkspace();
+            await ReportMissingMediaAsync(session.Require());
+            return true;
+        }
+
         private async Task<bool> TrySaveAsync(string path)
         {
             if (!Path.HasExtension(path))
@@ -81,6 +106,7 @@ namespace MisClipEditor.Desktop.Services
             {
                 await projects.SaveAsync(path);
                 recents.Add(path, session.Require().Name);
+                _ = thumbnails.CaptureAsync(session.Require(), path);
                 return true;
             }
             catch (Exception e)

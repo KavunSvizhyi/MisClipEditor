@@ -118,7 +118,7 @@
                                   Command="{Binding BeginRenameCommand}" />
                         <Separator />
                         <MenuItem Header="Export…"
-                                  InputGesture="Ctrl+E"
+                                  InputGesture="Ctrl+Shift+E"
                                   Command="{Binding ExportCommand}" />
                         <Separator />
                         <MenuItem Header="Go to Start Page"

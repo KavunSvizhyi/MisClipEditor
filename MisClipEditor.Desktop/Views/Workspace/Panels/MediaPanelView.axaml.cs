@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
+using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 
 namespace MisClipEditor.Desktop.Views.Workspace.Panels
 {
@@ -58,7 +59,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Panels
                     return;
 
                 _dragging = true;
-                AssetDragHub.Begin(_pressed);
+                AssetDragHub.Begin(new AssetDragItem(_pressed));
                 e.Pointer.Capture(AssetList);
                 AssetList.Cursor = new Cursor(StandardCursorType.DragCopy);
             }

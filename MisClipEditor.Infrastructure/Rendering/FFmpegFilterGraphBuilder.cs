@@ -52,7 +52,7 @@ namespace MisClipEditor.Infrastructure.Rendering
                         current = next;
                     }
 
-                    if (!track.IsMuted && asset is { HasAudio: true })
+                    if (!track.IsMuted && !clip.AudioRemoved && asset is { HasAudio: true })
                     {
                         chains.Add($"[{index}:a]{AudioChain(clip)}[a{index}]");
                         audioLabels.Add($"a{index}");

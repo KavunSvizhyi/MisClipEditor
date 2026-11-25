@@ -28,6 +28,7 @@ namespace MisClipEditor.Infrastructure
             services.AddSingleton<IProjectSnapshotter, JsonProjectSnapshotter>();
             services.AddSingleton<IFFmpegToolchain, FFmpegToolchain>();
             services.AddSingleton<IProxyService, FFmpegProxyService>();
+            services.AddSingleton<IAudioExtractor, FFmpegAudioExtractor>();
 
             return services;
         }

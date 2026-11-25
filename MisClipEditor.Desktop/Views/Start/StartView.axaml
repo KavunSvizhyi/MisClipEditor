@@ -3,7 +3,6 @@
              xmlns:app="using:MisClipEditor.Desktop"
              xmlns:c="using:MisClipEditor.Desktop.Controls"
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Start"
-             xmlns:opt="using:MisClipEditor.Desktop.ViewModels.Export"
              x:Class="MisClipEditor.Desktop.Views.Start.StartView"
              x:DataType="vm:StartViewModel">
 
@@ -12,26 +11,24 @@
                     Margin="{DynamicResource PaddingStartPage}"
                     Spacing="{DynamicResource SpaceL}">
 
-            <!-- Назва застосунку -->
             <StackPanel Orientation="Horizontal"
                         Spacing="{DynamicResource SpaceM}"
                         Margin="0,0,0,8">
                 <c:Icon Data="{DynamicResource Icon.Logo}"
                         Stroke="{DynamicResource IconActiveBrush}"
-                        Size="{DynamicResource IconSizeXL}" 
-                        VerticalAlignment="Center"/>
+                        Size="{DynamicResource IconSizeXL}" />
                 <TextBlock Text="{x:Static app:AppInfo.Name}"
                            Classes="heading"
                            VerticalAlignment="Center" />
             </StackPanel>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceL}">
+            <!-- Перший рядок: new project та autosave -->
+            <Grid ColumnDefinitions="3*,2*" ColumnSpacing="{DynamicResource SpaceL}">
 
-                <!-- Новий проєкт -->
-                <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+                <Border Grid.Column="0" Classes="card">
                     <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                        <TextBlock Text="New Project"
+                        <TextBlock Text="New project"
                                    FontSize="{DynamicResource FontSizeTitle}"
                                    FontWeight="SemiBold" />
 
@@ -39,71 +36,153 @@
                             <TextBlock Text="Name" Classes="secondary" />
                             <TextBox Text="{Binding ProjectName, Mode=TwoWay}"
                                      MaxLength="100"
-                                     Watermark="Project name">
+                                     PlaceholderText="Project name">
                                 <TextBox.KeyBindings>
                                     <KeyBinding Gesture="Enter" Command="{Binding CreateCommand}" />
                                 </TextBox.KeyBindings>
                             </TextBox>
                         </StackPanel>
 
-                        <StackPanel Spacing="{DynamicResource SpaceXS}">
-                            <TextBlock Text="Resolution" Classes="secondary" />
-                            <ComboBox HorizontalAlignment="Stretch"
-                                      ItemsSource="{Binding Resolutions}"
-                                      SelectedItem="{Binding SelectedResolution}" />
-                        </StackPanel>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceM}">
+                            <StackPanel Grid.Column="0" Spacing="{DynamicResource SpaceXS}">
+                                <TextBlock Text="Resolution" Classes="secondary" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding Resolutions}"
+                                          SelectedItem="{Binding SelectedResolution}" />
+                            </StackPanel>
 
-                        <StackPanel Spacing="{DynamicResource SpaceXS}">
-                            <TextBlock Text="Frame rate" Classes="secondary" />
-                            <ComboBox HorizontalAlignment="Stretch"
-                                      ItemsSource="{Binding FrameRates}"
-                                      SelectedItem="{Binding SelectedFrameRate}" />
-                        </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="{DynamicResource SpaceXS}">
+                                <TextBlock Text="Frame rate" Classes="secondary" />
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding FrameRates}"
+                                          SelectedItem="{Binding SelectedFrameRate}" />
+                            </StackPanel>
+                        </Grid>
 
                         <Button Classes="primary"
-                                Content="Create Project"
+                                Content="Create project"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center"
                                 Command="{Binding CreateCommand}" />
 
-                        <Rectangle Height="1"
-                                   Fill="{DynamicResource DividerBrush}"
-                                   Margin="0,4" />
-
-                        <Button HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                Command="{Binding OpenCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
-                                <c:Icon Data="{DynamicResource Icon.Media}"
-                                        Size="{DynamicResource IconSizeS}" />
-                                <TextBlock Text="Open Project…" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-
                     </StackPanel>
                 </Border>
 
-                <!-- Недавні проєкти -->
-                <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+                <Border Grid.Column="1" Classes="card">
                     <StackPanel Spacing="{DynamicResource SpaceM}">
 
-                        <TextBlock Text="Recent Projects"
+                        <TextBlock Text="Restore autosave"
                                    FontSize="{DynamicResource FontSizeTitle}"
                                    FontWeight="SemiBold" />
 
-                        <TextBlock Text="Projects you save or open will appear here."
+                        <TextBlock Text="Nothing to restore. If the app closes unexpectedly while you have unsaved changes, they will wait for you here."
                                    Classes="secondary"
                                    TextWrapping="Wrap"
-                                   IsVisible="{Binding !HasRecent}" />
+                                   IsVisible="{Binding NoAutosave}" />
 
-                        <ItemsControl ItemsSource="{Binding Recent}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:RecentProjectViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,2">
+                        <StackPanel Spacing="{DynamicResource SpaceM}" IsVisible="{Binding HasAutosave}">
 
-                                        <Button Classes="recent-item"
-                                                Command="{Binding OpenCommand}"
-                                                ToolTip.Tip="{Binding FilePath}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+                                <Border Grid.Column="0"
+                                        Classes="recent-thumb"
+                                        Width="{DynamicResource AutosaveThumbWidth}"
+                                        Height="{DynamicResource AutosaveThumbHeight}">
+                                    <Panel>
+                                        <c:Icon Data="{DynamicResource Icon.Video}"
+                                                Size="{DynamicResource IconSizeL}"
+                                                Stroke="{DynamicResource IconMutedBrush}"
+                                                IsVisible="{Binding !HasAutosaveThumbnail}" />
+                                        <Image Source="{Binding AutosaveThumbnail}"
+                                               Stretch="UniformToFill"
+                                               IsVisible="{Binding HasAutosaveThumbnail}" />
+                                    </Panel>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{Binding AutosaveTitle}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding AutosaveTime, StringFormat='Autosaved: {0}'}"
+                                               Classes="secondary"
+                                               FontSize="{DynamicResource FontSizeCaption}" />
+                                    <TextBlock Text="{Binding AutosaveSource}"
+                                               Classes="secondary"
+                                               FontSize="{DynamicResource FontSizeCaption}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Button Classes="primary"
+                                    Content="Restore"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Command="{Binding RestoreAutosaveCommand}" />
+
+                            <Button Content="Discard autosave"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Command="{Binding DiscardAutosaveCommand}" />
+
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+
+            <!-- Другий рядок: останні проєкти -->
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Recent"
+                                   FontSize="{DynamicResource FontSizeTitle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+
+                        <Button Grid.Column="1" Command="{Binding OpenCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceS}">
+                                <c:Icon Data="{DynamicResource Icon.Media}"
+                                        Size="{DynamicResource IconSizeS}" />
+                                <TextBlock Text="Open project…" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Text="Projects you save or open will appear here."
+                               Classes="secondary"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding !HasRecent}" />
+
+                    <ItemsControl ItemsSource="{Binding Recent}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecentProjectViewModel">
+                                <Panel Margin="0,0,12,12">
+
+                                    <Button Classes="recent-card"
+                                            Classes.missing="{Binding !Exists}"
+                                            Command="{Binding OpenCommand}"
+                                            ToolTip.Tip="{Binding FilePath}">
+                                        <StackPanel Width="{DynamicResource RecentCardWidth}"
+                                                    Spacing="{DynamicResource SpaceS}">
+
+                                            <Border Classes="recent-thumb"
+                                                    Height="{DynamicResource RecentThumbHeight}">
+                                                <Panel>
+                                                    <c:Icon Data="{DynamicResource Icon.Video}"
+                                                            Size="{DynamicResource IconSizeL}"
+                                                            Stroke="{DynamicResource IconMutedBrush}"
+                                                            IsVisible="{Binding !HasThumbnail}" />
+                                                    <Image Source="{Binding Thumbnail}"
+                                                           Stretch="UniformToFill"
+                                                           IsVisible="{Binding HasThumbnail}" />
+                                                </Panel>
+                                            </Border>
+
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="{Binding Name}"
                                                            FontWeight="SemiBold"
@@ -112,36 +191,38 @@
                                                            Classes="secondary"
                                                            FontSize="{DynamicResource FontSizeCaption}"
                                                            TextTrimming="CharacterEllipsis" />
-                                                <StackPanel Orientation="Horizontal"
-                                                            Spacing="{DynamicResource SpaceS}">
-                                                    <TextBlock Text="{Binding LastOpened}"
-                                                               Classes="secondary"
-                                                               FontSize="{DynamicResource FontSizeCaption}" />
-                                                    <TextBlock Text="File not found"
-                                                               Classes="danger"
-                                                               FontSize="{DynamicResource FontSizeCaption}"
-                                                               IsVisible="{Binding !Exists}" />
-                                                </StackPanel>
+                                                <TextBlock Text="{Binding LastOpened}"
+                                                           Classes="secondary"
+                                                           FontSize="{DynamicResource FontSizeCaption}"
+                                                           IsVisible="{Binding Exists}" />
+                                                <TextBlock Text="File not found"
+                                                           Classes="danger"
+                                                           FontSize="{DynamicResource FontSizeCaption}"
+                                                           IsVisible="{Binding !Exists}" />
                                             </StackPanel>
-                                        </Button>
 
-                                        <Button Grid.Column="1"
-                                                Classes="icon-button"
-                                                Command="{Binding RemoveCommand}"
-                                                ToolTip.Tip="Remove from list">
-                                            <c:Icon Data="{DynamicResource Icon.Close}"
-                                                    Size="{DynamicResource IconSizeS}" />
-                                        </Button>
+                                        </StackPanel>
+                                    </Button>
 
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                    <Button Classes="thumb-close"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Margin="0,14,14,0"
+                                            Command="{Binding RemoveCommand}"
+                                            ToolTip.Tip="Remove from the list">
+                                        <c:Icon Data="{DynamicResource Icon.Close}"
+                                                Size="{DynamicResource IconSizeS}"
+                                                Stroke="{DynamicResource TextOnAccentBrush}" />
+                                    </Button>
 
-                    </StackPanel>
-                </Border>
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-            </Grid>
+                </StackPanel>
+            </Border>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

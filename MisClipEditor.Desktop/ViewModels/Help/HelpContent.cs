@@ -15,20 +15,31 @@ namespace MisClipEditor.Desktop.ViewModels.Help
         public static IReadOnlyList<HelpTopic> Topics { get; } =
         [
             new("Creating and Opening a Project",
-            "Get started from the start page.",
-            [
-                "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
-                "Rename the project by double-clicking its name at the top, pressing F2, or using the ≡ menu.",
-                "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
-                "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
-            ],
-            "start-page.png"),
+                "Get started from the start page.",
+                [
+                    "Enter a name, choose a resolution and frame rate, then select “Create Project.”",
+                    "Rename the project by double-clicking its name at the top, pressing F2, or using the ≡ menu.",
+                    "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
+                    "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
+                ],
+                "Kile.png"),
+
+            new("Autosave and recovery",
+                "Unsaved changes survive a crash or power loss.",
+                [
+                    "While a project has unsaved changes, it is autosaved in the background (every 15 seconds by default). You can turn autosave off or change the interval in Settings. Your project file is not touched: the autosave is a separate copy.",
+                    "After an unexpected shutdown, the Restore autosave card on the start page offers the last autosave. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
+                    "The autosave is deleted when you save the project, choose Don't save when leaving it, or press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
+                    "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
+                ],
+                "ha.gif"),
 
             new("Importing Files",
                 "Import video and audio into the project before adding them to the timeline.",
                 [
                     "Open the Media tab on the left and select Import. You can choose multiple files at once.",
                     "Video files display a thumbnail, while audio files display a music-note icon. The tile shows the duration.",
+                    "A green checkmark in the corner of a tile means that the file is used on the timeline.",
                     "To remove a file from the project, select its tile and press Delete or right-click and select “Remove from Project.” Files used on the timeline cannot be removed."
                 ],
                 "media-import.png"),
@@ -57,6 +68,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 "Use the Objects tab to add text, rectangles, and ellipses.",
                 [
                     "Move the playhead to the desired position on the timeline and select an object card. The object is added there for 5 seconds and selected. Text is placed on a separate text track above video; shapes are placed on a video track.",
+                    "You can also drag a card onto the timeline. Text lands on a text track and shapes on a video track. Drop it on the edge of a track or between tracks to create a new one. Alt turns off snapping.",
                     "In the inspector’s Object section, configure text, font, size, bold and italic styles, alignment, and colors. For shapes, configure fill, stroke (clear its color field to disable it), stroke width, and corner radius.",
                     "Canvas Width and Canvas Height set the object’s dimensions. You can then move, scale, rotate, and crop it in the player, just like video.",
                     "Upper tracks are layered above lower tracks. To select a smaller object layered over a larger one, click it in the player."
@@ -111,6 +123,15 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag any selected clip to move the whole group. All clips shift by the same time, and when each clip has a track of the same type at that offset, the group can also move to other tracks. Alt disables snapping.",
                     "Only the actions that fit every selected clip are available. For example, color adjust needs all clips to be on video tracks, volume needs audio in all of them, and delete, duplicate, cut and split need unlocked tracks.",
                     "With several clips selected the inspector shows only the sections that fit all of them (Audio). Effects from the left panel are added to every selected clip."
+                ],
+                null),
+
+            new("Flip and extract audio",
+                "Mirror clips and pull the sound out of a video.",
+                [
+                    "Select visual clips (video, image, text, shape) and press Shift+H to flip them horizontally or Shift+V to flip them vertically. The buttons are on the timeline toolbar. Pressing it again on clips that are already flipped flips them back.",
+                    "Select video clips with sound and press Ctrl+E (or the speaker button on the toolbar) to extract the audio. The sound is copied to a separate audio file without re-encoding, added to the Media panel and placed on the first free audio track at the same position. The video clip becomes completely silent.",
+                    "Extracted audio files are stored in %LOCALAPPDATA%\\VideoEditor\\extracted-audio. Ctrl+Z undoes the whole extraction at once."
                 ],
                 null),
 
@@ -227,12 +248,13 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Export",
                 "Create a finished video from the entire timeline.",
                 [
-                    "Select Export at the top or press Ctrl+E. The button is enabled when the timeline contains clips.",
+                    "Select Export at the top or press Ctrl+Shift+E. The button is enabled when the timeline contains clips.",
                     "Choose the format, resolution, frame rate, and quality. Use Browse… to choose where to save the file.",
                     "Export progress and the estimated remaining time are displayed. Cancel Export stops the process and removes the incomplete output.",
                     "When the export finishes, Show in Folder opens the file in your file manager."
                 ],
                 "export.png"),
+
             new("Settings",
                 "Configure the appearance and FFmpeg location in one window.",
                 [
@@ -250,7 +272,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             [
                 new("Ctrl + S", "Save"),
                 new("Ctrl + Shift + S", "Save As…"),
-                new("Ctrl + E", "Export video"),
+                new("Ctrl + Shift + E", "Export video"),
                 new("Ctrl + Z", "Undo"),
                 new("Ctrl + Shift + Z  or  Ctrl + Y", "Redo"),
                 new("F1", "Open Help"),
@@ -286,6 +308,8 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 new("Ctrl + A", "Select all clips"),
                 new("Esc", "Clear the selection"),
                 new("Ctrl + C / Ctrl + X / Ctrl + V", "Copy, cut and paste clips at the playhead"),
+                new("Shift + H / Shift + V", "Flip the selected clips horizontally or vertically"),
+                new("Ctrl + E", "Extract the audio from the selected video clips"),
                 new("Drag a selected clip", "Move all selected clips together"),
                 new("Drag a keyframe diamond", "Change the time of a keyframe")
             ]),

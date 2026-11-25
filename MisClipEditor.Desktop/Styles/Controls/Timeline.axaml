@@ -82,7 +82,7 @@
 
     <Style Selector="Border.track-header.text">
         <Setter Property="Height" Value="{DynamicResource TextTrackHeight}" />
-        <Setter Property="Padding" Value="{DynamicResource PaddingXS}" />
+        <Setter Property="Padding" Value="{DynamicResource TextTrackHeaderPadding}" />
     </Style>
 
     <!-- Позиція кліпа на доріжці -->

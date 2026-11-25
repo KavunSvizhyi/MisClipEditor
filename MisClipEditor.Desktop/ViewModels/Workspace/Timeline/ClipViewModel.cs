@@ -12,7 +12,7 @@ using System.Xml.Linq;
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
     public sealed record ClipSource(
-    string Name, TimeSpan Limit, bool HasAudio, bool IsStill, int Width, int Height)
+        string Name, TimeSpan Limit, bool HasAudio, bool IsStill, int Width, int Height)
     {
         public static ClipSource Describe(Clip clip, VideoProject project)
         {
@@ -23,7 +23,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             }
 
             var asset = project.GetAsset(clip.AssetId);
-            return new ClipSource(asset.FileName, asset.SourceLimit, asset.HasAudio, asset.IsStill, asset.Width, asset.Height);
+            return new ClipSource(asset.FileName, asset.SourceLimit, asset.HasAudio && !clip.AudioRemoved, asset.IsStill, asset.Width, asset.Height);
         }
     }
 

@@ -17,11 +17,11 @@ namespace MisClipEditor.Application.Projects
         public event Action<ProjectEdit>? Edited;
         public event Action? Saved;
 
-        public void Open(VideoProject project, string? filePath = null)
+        public void Open(VideoProject project, string? filePath = null, bool isDirty = false)
         {
             Current = project;
             FilePath = filePath;
-            IsDirty = false;
+            IsDirty = isDirty;
             Changed?.Invoke();
         }
 

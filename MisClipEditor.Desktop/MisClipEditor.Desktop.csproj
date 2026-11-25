@@ -36,8 +36,4 @@
         <ProjectReference Include="..\Application\MisClipEditor.Application.csproj" />
         <ProjectReference Include="..\MisClipEditor.Infrastructure\MisClipEditor.Infrastructure.csproj" />
       </ItemGroup>
-
-      <ItemGroup>
-        <Folder Include="Assets\Help\" />
-      </ItemGroup>
     </Project>

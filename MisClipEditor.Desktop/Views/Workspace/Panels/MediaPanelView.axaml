@@ -63,13 +63,13 @@
 
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <WrapPanel />
+                        <c:AdaptiveGridPanel MinItemWidth="{DynamicResource MediaTileMinCell}" MaxColumns="3" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
 
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:MediaAssetViewModel">
-                        <StackPanel Width="{DynamicResource MediaTileWidth}"
+                        <StackPanel HorizontalAlignment="Stretch"
                                     Spacing="{DynamicResource SpaceXS}"
                                     Background="Transparent"
                                     ToolTip.Tip="{Binding FilePath}">
@@ -88,45 +88,59 @@
                                 </ContextMenu>
                             </StackPanel.ContextMenu>
 
-                            <Border Height="{DynamicResource MediaTileThumbnailHeight}"
-                                    Background="{DynamicResource MediaThumbnailBackgroundBrush}"
-                                    CornerRadius="{DynamicResource RadiusS}"
-                                    ClipToBounds="True">
-                                <Grid>
-                                    <!-- Іконка, якщо немає мініатюри -->
-                                    <c:Icon Size="{DynamicResource IconSizeL}"
-                                            Stroke="{DynamicResource IconMutedBrush}"
-                                            Data="{Binding PlaceholderIconKey,
-                                                   Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}"
-                                            IsVisible="{Binding Thumbnail,
-                                                        Converter={x:Static ObjectConverters.IsNull}}" />
+                            <c:AspectBox Ratio="1.7778">
+                                <Border Background="{DynamicResource MediaThumbnailBackgroundBrush}"
+                                        CornerRadius="{DynamicResource RadiusS}"
+                                        ClipToBounds="True">
+                                    <Grid>
+                                        <!-- Іконка, якщо немає мініатюри -->
+                                        <c:Icon Size="{DynamicResource IconSizeL}"
+                                                Stroke="{DynamicResource IconMutedBrush}"
+                                                Data="{Binding PlaceholderIconKey,
+                                                       Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}"
+                                                IsVisible="{Binding Thumbnail,
+                                                            Converter={x:Static ObjectConverters.IsNull}}" />
 
-                                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
 
-                                    <Border Classes="media-badge"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Bottom">
-                                        <TextBlock Text="{Binding Duration}" />
-                                    </Border>
-                                </Grid>
-                            </Border>
+                                        <Border Classes="media-badge"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Bottom">
+                                            <TextBlock Text="{Binding Duration}" />
+                                        </Border>
+
+                                        <Border Classes="used-badge"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                IsVisible="{Binding IsUsed}"
+                                                ToolTip.Tip="Used on the timeline">
+                                            <c:Icon Data="{DynamicResource Icon.Check}"
+                                                    Size="{DynamicResource IconSizeXS}"
+                                                    Stroke="{DynamicResource TextOnAccentBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </c:AspectBox>
 
                             <TextBlock Text="{Binding FileName}"
                                        TextTrimming="CharacterEllipsis"
                                        FontSize="{DynamicResource FontSizeBody}" />
                             <TextBlock Text="{Binding Details}"
                                        Classes="secondary"
-                                       FontSize="{DynamicResource FontSizeCaption}" />
+                                       FontSize="{DynamicResource FontSizeCaption}" 
+                                       TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding ProxyText}"
                                        Classes="secondary"
                                        Classes.danger="{Binding ProxyFailed}"
                                        FontSize="{DynamicResource FontSizeCaption}"
                                        ToolTip.Tip="{Binding ProxyError}"
-                                       IsVisible="{Binding ShowProxy}" />
+                                       IsVisible="{Binding ShowProxy}" 
+                                       TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="File Not Found"
                                        Classes="danger"
                                        FontSize="{DynamicResource FontSizeCaption}"
-                                       IsVisible="{Binding IsMissing}" />
+                                       IsVisible="{Binding IsMissing}" 
+                                       TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

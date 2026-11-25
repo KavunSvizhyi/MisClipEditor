@@ -11,7 +11,8 @@ namespace MisClipEditor.Desktop.Services
     public sealed class UnsavedChangesGuard(
         ProjectSession session,
         IDialogService dialogs,
-        IProjectFileService files) : IUnsavedChangesGuard
+        IProjectFileService files,
+        IAutosaveService autosave) : IUnsavedChangesGuard
     {
         public async Task<bool> ConfirmAsync()
         {
@@ -20,10 +21,16 @@ namespace MisClipEditor.Desktop.Services
 
             return await dialogs.AskUnsavedChangesAsync(project.Name) switch
             {
-                UnsavedChangesChoice.Discard => true,
-                UnsavedChangesChoice.Save => await files.SaveAsync(),
+                UnsavedChangesChoice.Discard => Discard(),
+                UnsavedChangesChoice.Save => await files.SaveAsync(),   
                 _ => false
             };
+        }
+
+        private bool Discard()
+        {
+            autosave.Clear();
+            return true;
         }
     }
 }

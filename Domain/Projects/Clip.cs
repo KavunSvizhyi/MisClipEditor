@@ -52,15 +52,20 @@ namespace MisClipEditor.Domain.Projects
         public ObjectContent? Content { get; private set; }
         public bool IsObject => Content is not null;
 
+        public bool AudioRemoved { get; private set; }
+
+        public void SetAudioRemoved(bool value) => AudioRemoved = value;
+
         public ClipTemplate ToTemplate(Guid trackId, TrackKind trackKind, TimeSpan offset) =>
             new(trackId, trackKind, AssetId, offset, SourceIn, SourceOut, Volume,
-            _effects.ToArray(), Transform, _keyframes.ToArray(), Content);
+            _effects.ToArray(), Transform, _keyframes.ToArray(), Content, AudioRemoved);
 
         internal static Clip FromTemplate(ClipTemplate template, TimeSpan start)
         {
             var clip = new Clip(template.AssetId, start, template.SourceIn, template.SourceOut, content: template.Content);
             clip.SetVolume(template.Volume);
             clip.SetTransform(template.Transform, template.Keyframes);
+            clip.SetAudioRemoved(template.AudioRemoved);
 
             foreach (var effect in template.Effects)
                 clip.AddEffect(effect);
@@ -168,6 +173,7 @@ namespace MisClipEditor.Domain.Projects
             var copy = new Clip(AssetId, timelineStart, SourceIn, SourceOut, content: Content);
             copy.SetVolume(Volume);
             copy.SetTransform(Transform, _keyframes);
+            copy.SetAudioRemoved(AudioRemoved);
 
             foreach (var effect in _effects)
                 copy.AddEffect(effect);
@@ -198,6 +204,7 @@ namespace MisClipEditor.Domain.Projects
             var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut, content: Content);
             right.SetVolume(Volume);
             right.Transform = Transform;
+            right.AudioRemoved = AudioRemoved;
 
             if (_keyframes.Count > 0)
             {

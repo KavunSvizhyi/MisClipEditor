@@ -11,5 +11,6 @@ namespace MisClipEditor.Desktop.Services.Contracts
         Task<bool> OpenAsync(string? path = null);
         Task<bool> SaveAsync();
         Task<bool> SaveAsAsync();
+        Task<bool> RestoreAutosaveAsync();
     }
 }

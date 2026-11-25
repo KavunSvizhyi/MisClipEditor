@@ -1,4 +1,5 @@
 ﻿using MisClipEditor.Domain.Common;
+using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
 using System;
@@ -34,6 +35,67 @@ namespace MisClipEditor.Domain.Projects
         public ProjectSettings Settings { get; private set; }
         public Timeline Timeline { get; } = new();
         public IReadOnlyList<MediaAsset> Assets => _assets;
+
+        public MediaAsset CheckAudioExtraction(Guid trackId, Guid clipId)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var clip = track.GetClip(clipId);
+
+            if (track.IsLocked)
+                throw new DomainException("The track is locked.");
+            if (track.Kind != TrackKind.Video || clip.IsObject)
+                throw new DomainException("Audio can only be extracted from video clips.");
+
+            var asset = GetAsset(clip.AssetId);
+
+            if (asset.Kind != MediaKind.Video)
+                throw new DomainException("Audio can only be extracted from video clips.");
+            if (!asset.HasAudio)
+                throw new DomainException("This clip has no audio.");
+            if (clip.AudioRemoved)
+                throw new DomainException("The audio has already been removed from this clip.");
+
+            return asset;
+        }
+
+        public IReadOnlyList<Clip> ExtractAudio(IReadOnlyList<AudioExtraction> items)
+        {
+            foreach (var item in items)
+            {
+                CheckAudioExtraction(item.TrackId, item.ClipId);
+
+                var original = Timeline.GetTrack(item.TrackId).GetClip(item.ClipId);
+                if (original.SourceIn >= item.Audio.Duration)
+                    throw new DomainException("The extracted audio is shorter than the part of the file used by the clip.");
+            }
+
+            var created = new List<Clip>();
+
+            foreach (var item in items)
+            {
+                var original = Timeline.GetTrack(item.TrackId).GetClip(item.ClipId);
+                var audio = ImportAsset(item.Audio);
+
+                var sourceOut = original.SourceOut < audio.Duration ? original.SourceOut : audio.Duration;
+                var end = original.TimelineStart + (sourceOut - original.SourceIn);
+
+                var track = Timeline.Tracks.FirstOrDefault(t =>
+                                t.Kind == TrackKind.Audio && !t.IsLocked && t.IsFree(original.TimelineStart, end))
+                            ?? Timeline.AddTrack(TrackKind.Audio);
+
+                var clip = new Clip(audio.Id, original.TimelineStart, original.SourceIn, sourceOut);
+                clip.SetVolume(original.Volume);
+
+                foreach (var fade in original.Effects.Where(e => e is FadeInEffect or FadeOutEffect))
+                    clip.AddEffect(fade);
+
+                track.AddClip(clip);
+                original.SetAudioRemoved(true);
+                created.Add(clip);
+            }
+
+            return created;
+        }
 
         public void MoveClips(IReadOnlyList<ClipMove> moves)
         {

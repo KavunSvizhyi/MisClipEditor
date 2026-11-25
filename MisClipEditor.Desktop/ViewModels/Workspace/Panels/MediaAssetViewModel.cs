@@ -42,6 +42,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         };
 
         [ObservableProperty]
+        private bool _isUsed;
+
+        [ObservableProperty]
         private bool _isMissing;
 
         [RelayCommand]

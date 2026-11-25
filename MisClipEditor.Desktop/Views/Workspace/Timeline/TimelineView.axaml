@@ -67,6 +67,26 @@
                         <c:Icon Data="{DynamicResource Icon.Paste}" Size="{DynamicResource IconSizeS}" />
                     </Button>
 
+                    <Rectangle Width="1" Margin="4,6" Fill="{DynamicResource DividerBrush}" />
+
+                    <Button Classes="icon-button"
+                            Command="{Binding FlipHorizontalCommand}"
+                            ToolTip.Tip="Flip horizontally (Shift+H)">
+                        <c:Icon Data="{DynamicResource Icon.FlipH}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
+                    <Button Classes="icon-button"
+                            Command="{Binding FlipVerticalCommand}"
+                            ToolTip.Tip="Flip vertically (Shift+V)">
+                        <c:Icon Data="{DynamicResource Icon.FlipV}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
+                    <Button Classes="icon-button"
+                            Command="{Binding ExtractAudioCommand}"
+                            ToolTip.Tip="Extract audio from the clip (Ctrl+E)">
+                        <c:Icon Data="{DynamicResource Icon.Extract}" Size="{DynamicResource IconSizeS}" />
+                    </Button>
+
                 </StackPanel>
 
                 <StackPanel Grid.Column="2"

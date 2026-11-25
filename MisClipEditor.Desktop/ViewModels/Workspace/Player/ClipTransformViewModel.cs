@@ -469,7 +469,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 Math.Round(Math.Clamp(value.Scale, TransformLimits.MinScale, TransformLimits.MaxScale), 3),
                 Math.Round(Math.Clamp(value.Rotation, -TransformLimits.MaxRotation, TransformLimits.MaxRotation), 1),
                 Math.Round(Math.Clamp(value.Opacity, TransformLimits.MinOpacity, TransformLimits.MaxOpacity), 3),
-                left, top, right, bottom);
+                left, top, right, bottom,
+                value.FlipHorizontal, value.FlipVertical);
         }
 
         private static bool SamePose(ClipTransform a, ClipTransform b) =>

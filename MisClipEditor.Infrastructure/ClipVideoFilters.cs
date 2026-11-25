@@ -39,6 +39,9 @@ namespace MisClipEditor.Infrastructure
 
             f.Add($"scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2");
 
+            if (transform.FlipHorizontal) f.Add("hflip");
+            if (transform.FlipVertical) f.Add("vflip");
+
             if (transform.HasCrop)
             {
                 var (l, t, r, b) = (Num(transform.CropLeft), Num(transform.CropTop),

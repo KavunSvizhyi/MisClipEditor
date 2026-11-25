@@ -106,7 +106,7 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         private void CancelRename() => IsRenaming = false;
 
         public string ExportHint =>
-            CanExport() ? "Export video (Ctrl+E)" : "Add clips to the timeline to export";
+            CanExport() ? "Export video (Ctrl+Shift+E)" : "Add clips to the timeline to export";
 
         private static string Label(string action, string? description) =>
             string.IsNullOrEmpty(description) ? action : $"{action}: {description}";

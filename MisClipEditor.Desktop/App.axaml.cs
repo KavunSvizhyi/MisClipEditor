@@ -22,6 +22,7 @@ public partial class App : AvaloniaApplication
         _provider = AppBootstrapper.Build();
         _provider.GetRequiredService<IThemeService>().Apply();
         _provider.GetRequiredService<ProxyCoordinator>().Start();
+        _provider.GetRequiredService<IAutosaveService>().Start();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
