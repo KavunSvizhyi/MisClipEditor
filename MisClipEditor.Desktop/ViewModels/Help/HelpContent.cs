@@ -28,8 +28,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 "Unsaved changes survive a crash or power loss.",
                 [
                     "While a project has unsaved changes, it is autosaved in the background (every 15 seconds by default). You can turn autosave off or change the interval in Settings. Your project file is not touched: the autosave is a separate copy.",
-                    "After an unexpected shutdown, the Restore autosave card on the start page offers the last autosave. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
-                    "The autosave is deleted when you save the project, choose Don't save when leaving it, or press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
+                    "The Restore autosave card on the start page always offers the latest autosave: after an unexpected shutdown, after you save the project, and after you choose Don't save. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
+                    "If your project file was saved after the autosave, the restored project opens without a file path, so Ctrl+S asks where to save and your saved file is never overwritten by an older version.",
+                    "The autosave is deleted only when you press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
                 ],
                 "ha.gif"),

@@ -75,6 +75,12 @@ namespace MisClipEditor.Desktop.Services
             Changed?.Invoke();
         }
 
+        public void Flush()
+        {
+            _timer?.Stop();
+            Save();
+        }
+
         public void Dispose()
         {
             _timer?.Stop();
@@ -125,19 +131,10 @@ namespace MisClipEditor.Desktop.Services
             }
 
             if (_trackedProjectId == _session.Current.Id && !_session.IsDirty)
-            {
                 StopTracking();
-                Clear();
-            }
         }
 
-        private void OnSaved()
-        {
-            StopTracking();
-
-            if (Info is { } info && info.ProjectId == _session.Current?.Id)
-                Clear();
-        }
+        private void OnSaved() => StopTracking();
 
         private void StopTracking()
         {
@@ -153,7 +150,6 @@ namespace MisClipEditor.Desktop.Services
             if (!_session.IsDirty)
             {
                 StopTracking();
-                Clear();
                 return;
             }
 
