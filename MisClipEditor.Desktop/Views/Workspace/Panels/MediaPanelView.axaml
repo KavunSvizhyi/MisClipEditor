@@ -63,7 +63,7 @@
 
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <c:AdaptiveGridPanel MinItemWidth="80" MaxColumns="3" />
+                        <c:AdaptiveGridPanel MinItemWidth="{DynamicResource MediaTileMinCell}" MaxColumns="3" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
 

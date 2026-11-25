@@ -12,23 +12,24 @@ namespace MisClipEditor.Desktop.Services
 {
     public sealed class AutosaveService : IAutosaveService, IDisposable
     {
-        private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
         private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
         private readonly ProjectSession _session;
         private readonly IProjectSnapshotter _snapshotter;
+        private readonly ISettingsService _settings;
         private readonly string _folder;
         private readonly string _metaPath;
 
         private DispatcherTimer? _timer;
-        private Task _tail = Task.CompletedTask; 
-        private Guid? _trackedProjectId;        
+        private Task _tail = Task.CompletedTask;   
+        private Guid? _trackedProjectId;          
         private bool _started;
 
-        public AutosaveService(ProjectSession session, IProjectSnapshotter snapshotter)
+        public AutosaveService(ProjectSession session, IProjectSnapshotter snapshotter, ISettingsService settings)
         {
             _session = session;
             _snapshotter = snapshotter;
+            _settings = settings;
 
             _folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppInfo.Name, "autosave");
@@ -49,7 +50,7 @@ namespace MisClipEditor.Desktop.Services
             if (_started) return;
             _started = true;
 
-            var timer = new DispatcherTimer { Interval = Interval };
+            var timer = new DispatcherTimer { Interval = IntervalOf(_settings.Current) };
             timer.Tick += (_, _) =>
             {
                 timer.Stop();
@@ -60,6 +61,7 @@ namespace MisClipEditor.Desktop.Services
             _session.Edited += _ => OnEdited();
             _session.Changed += OnSessionChanged;
             _session.Saved += OnSaved;
+            _settings.Changed += OnSettingsChanged;
         }
 
         public void Clear()
@@ -80,11 +82,37 @@ namespace MisClipEditor.Desktop.Services
             try { _tail.Wait(TimeSpan.FromSeconds(2)); } catch { }
         }
 
+        private static TimeSpan IntervalOf(AppSettings settings) =>
+            TimeSpan.FromSeconds(Math.Clamp(settings.AutosaveIntervalSeconds, 5, 3600));
+
+        private void OnSettingsChanged()
+        {
+            if (_timer is not { } timer) return;
+
+            var interval = IntervalOf(_settings.Current);
+            if (timer.Interval != interval)
+            {
+                var wasRunning = timer.IsEnabled;
+                timer.Stop();
+                timer.Interval = interval;
+                if (wasRunning) timer.Start();
+            }
+
+            if (!_settings.Current.AutosaveEnabled)
+            {
+                timer.Stop();
+                return;
+            }
+
+            if (_trackedProjectId is not null && _session.IsDirty && !timer.IsEnabled)
+                timer.Start();
+        }
+
         private void OnEdited()
         {
             _trackedProjectId = _session.Current?.Id;
 
-            if (_timer is { IsEnabled: false })
+            if (_settings.Current.AutosaveEnabled && _timer is { IsEnabled: false })
                 _timer.Start();
         }
 
@@ -119,6 +147,7 @@ namespace MisClipEditor.Desktop.Services
 
         private void Save()
         {
+            if (!_settings.Current.AutosaveEnabled) return;
             if (_session.Current is not { } project || project.Id != _trackedProjectId) return;
 
             if (!_session.IsDirty)

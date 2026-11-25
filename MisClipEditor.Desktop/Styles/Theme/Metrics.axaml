@@ -65,6 +65,7 @@
     <Thickness x:Key="PaddingTile">4</Thickness>
     <Thickness x:Key="PaddingBadge">4,1</Thickness>
     <Thickness x:Key="MarginBadge">0,0,4,4</Thickness>
+    <x:Double x:Key="MediaTileMinCell">150</x:Double>
 
     <!-- Кліпи -->
     <x:Double x:Key="ClipTop">4</x:Double>

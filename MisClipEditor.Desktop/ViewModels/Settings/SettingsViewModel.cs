@@ -30,11 +30,25 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 
             var current = settings.Current;
 
+            AutosaveIntervals =
+            [
+                new AutosaveIntervalOption(5, "5 seconds"),
+                new AutosaveIntervalOption(15, "15 seconds"),
+                new AutosaveIntervalOption(30, "30 seconds"),
+                new AutosaveIntervalOption(60, "1 minute"),
+                new AutosaveIntervalOption(120, "2 minutes"),
+                new AutosaveIntervalOption(300, "5 minutes")
+            ];
+            _autosaveEnabled = current.AutosaveEnabled;
+            _selectedAutosaveInterval = AutosaveIntervals
+                .OrderBy(o => Math.Abs(o.Seconds - current.AutosaveIntervalSeconds))
+                .First();
+
             Themes =
             [
                 new ThemeOption(ThemeMode.Dark, "Dark"),
-            new ThemeOption(ThemeMode.Light, "Light"),
-            new ThemeOption(ThemeMode.System, "System")
+                new ThemeOption(ThemeMode.Light, "Light"),
+                new ThemeOption(ThemeMode.System, "System")
             ];
             _selectedTheme = Themes.First(t => t.Mode == current.Theme);
 
@@ -284,5 +298,22 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} MB",
             _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} GB"
         };
+
+        public IReadOnlyList<AutosaveIntervalOption> AutosaveIntervals { get; }
+
+        [ObservableProperty]
+        private bool _autosaveEnabled;
+
+        [ObservableProperty]
+        private AutosaveIntervalOption? _selectedAutosaveInterval;
+
+        partial void OnAutosaveEnabledChanged(bool value) =>
+            _settings.Update(s => s with { AutosaveEnabled = value });
+
+        partial void OnSelectedAutosaveIntervalChanged(AutosaveIntervalOption? value)
+        {
+            if (value is null) return;
+            _settings.Update(s => s with { AutosaveIntervalSeconds = value.Seconds });
+        }
     }
 }

@@ -15,13 +15,6 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
 
-    <Style Selector="Border.used-badge">
-        <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
-        <Setter Property="Padding" Value="2" />
-        <Setter Property="Margin" Value="4" />
-    </Style>
-
     <!-- Стани плитки -->
     <Style Selector="ListBox.media-grid ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
@@ -50,6 +43,14 @@
     <Style Selector="Border.media-badge > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+    </Style>
+
+    <!-- Бейдж застосування -->
+    <Style Selector="Border.used-badge">
+        <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="Margin" Value="4" />
     </Style>
 
 </Styles>

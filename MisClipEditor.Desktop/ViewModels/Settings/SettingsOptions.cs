@@ -8,6 +8,11 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Settings
 {
+    public sealed record AutosaveIntervalOption(int Seconds, string Title)
+    {
+        public override string ToString() => Title;
+    }
+
     public sealed record ProxyModeOption(ProxyMode Mode, string Title)
     {
         public override string ToString() => Title;

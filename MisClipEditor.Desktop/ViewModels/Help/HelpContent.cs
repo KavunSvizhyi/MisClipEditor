@@ -27,7 +27,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Autosave and recovery",
                 "Unsaved changes survive a crash or power loss.",
                 [
-                    "While a project has unsaved changes, it is autosaved in the background every 15 seconds or so. Your project file is not touched: the autosave is a separate copy.",
+                    "While a project has unsaved changes, it is autosaved in the background (every 15 seconds by default). You can turn autosave off or change the interval in Settings. Your project file is not touched: the autosave is a separate copy.",
                     "After an unexpected shutdown, the Restore autosave card on the start page offers the last autosave. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
                     "The autosave is deleted when you save the project, choose Don't save when leaving it, or press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
@@ -68,6 +68,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 "Use the Objects tab to add text, rectangles, and ellipses.",
                 [
                     "Move the playhead to the desired position on the timeline and select an object card. The object is added there for 5 seconds and selected. Text is placed on a separate text track above video; shapes are placed on a video track.",
+                    "You can also drag a card onto the timeline. Text lands on a text track and shapes on a video track. Drop it on the edge of a track or between tracks to create a new one. Alt turns off snapping.",
                     "In the inspector’s Object section, configure text, font, size, bold and italic styles, alignment, and colors. For shapes, configure fill, stroke (clear its color field to disable it), stroke width, and corner radius.",
                     "Canvas Width and Canvas Height set the object’s dimensions. You can then move, scale, rotate, and crop it in the player, just like video.",
                     "Upper tracks are layered above lower tracks. To select a smaller object layered over a larger one, click it in the player."

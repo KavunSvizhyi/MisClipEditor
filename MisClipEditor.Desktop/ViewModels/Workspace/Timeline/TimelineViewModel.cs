@@ -559,25 +559,25 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             await TryAsync(title, () => _trackService.Remove(track.Id));
         }
 
-        public ClipPreview PreviewDrop(MediaAssetViewModel asset, TimeSpan proposedStart, TrackSlot slot, bool snap)
+        public ClipPreview PreviewDrop(TimelineDragItem item, TimeSpan proposedStart, TrackSlot slot, bool snap)
         {
             var start = Later(proposedStart, TimeSpan.Zero);
-            if (snap) start = SnapMove(start, asset.Length, null);
+            if (snap) start = SnapMove(start, item.Length, null);
 
-            var kind = asset.TargetTrack;
+            var kind = item.TargetTrack;
 
             if (slot.IsNewTrack)
-                return new ClipPreview(-1, start, asset.Length, IsGapAllowed(kind, slot.Gap), slot.Gap, kind);
+                return new ClipPreview(-1, start, item.Length, IsGapAllowed(kind, slot.Gap), slot.Gap, kind);
 
             var target = Tracks.ElementAtOrDefault(slot.TrackIndex);
             if (target is null)
-                return new ClipPreview(-1, start, asset.Length, false);
+                return new ClipPreview(-1, start, item.Length, false);
 
             var valid = target.Kind == kind
                         && !target.IsLocked
-                        && IsFree(target, start, asset.Length, null);
+                        && IsFree(target, start, item.Length, null);
 
-            return new ClipPreview(slot.TrackIndex, start, asset.Length, valid);
+            return new ClipPreview(slot.TrackIndex, start, item.Length, valid);
         }
 
         public async Task CommitMoveAsync(ClipViewModel clip, ClipPreview preview)
@@ -623,25 +623,34 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 _clips.Trim(clip.TrackId, clip.Id, clip.SourceIn, sourceOut));
         }
 
-        public async Task CommitDropAsync(MediaAssetViewModel asset, ClipPreview preview)
+        public async Task CommitDropAsync(TimelineDragItem item, ClipPreview preview)
         {
             if (!preview.IsValid) return;
 
+            TrackViewModel? target = null;
+            if (!preview.IsNewTrack)
+            {
+                target = Tracks.ElementAtOrDefault(preview.TrackIndex);
+                if (target is null) return;
+            }
+
             Clip? added = null;
-            bool ok;
 
-            if (preview.IsNewTrack)
+            var ok = await TryAsync("Could not add the clip", () =>
             {
-                ok = await TryAsync("Could not add clip", () =>
-                    added = _clips.AddOnNewTrack(asset.Id, preview.NewTrackGap, preview.Start));
-            }
-            else
-            {
-                if (Tracks.ElementAtOrDefault(preview.TrackIndex) is not { } target) return;
-
-                ok = await TryAsync("Could not add clip", () =>
-                    added = _clips.Add(target.Id, asset.Id, preview.Start));
-            }
+                added = item switch
+                {
+                    AssetDragItem a when target is null =>
+                        _clips.AddOnNewTrack(a.Asset.Id, preview.NewTrackGap, preview.Start),
+                    AssetDragItem a =>
+                        _clips.Add(target!.Id, a.Asset.Id, preview.Start),
+                    ObjectDragItem o when target is null =>
+                        _clips.AddObjectOnNewTrack(o.Card.Content, preview.NewTrackGap, preview.Start, o.Length, o.Card.Transform),
+                    ObjectDragItem o =>
+                        _clips.AddObject(target!.Id, o.Card.Content, preview.Start, o.Length, o.Card.Transform),
+                    _ => throw new InvalidOperationException("Unknown drag item.")
+                };
+            });
 
             if (ok && added is not null)
                 SelectByIds([added.Id]);
@@ -746,7 +755,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         private TimeSpan SnapMove(TimeSpan start, TimeSpan duration, Guid? ignoreId)
         {
             var best = start;
-            var bestDistance = SnapPixels / PixelsPerSecond;   // у секундах
+            var bestDistance = SnapPixels / PixelsPerSecond;  
 
             foreach (var point in SnapPoints(ignoreId))
             {

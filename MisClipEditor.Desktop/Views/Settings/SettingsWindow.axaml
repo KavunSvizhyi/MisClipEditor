@@ -153,6 +153,34 @@
                 </StackPanel>
             </Border>
 
+            <Border Classes="card">
+                <StackPanel Spacing="{DynamicResource SpaceM}">
+
+                    <TextBlock Text="Autosave" FontWeight="SemiBold" />
+                    <TextBlock Text="While a project has unsaved changes, a separate copy is saved in the background. It does not touch your project file. If the app closes unexpectedly, you can restore it from the start page."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                    <CheckBox Content="Enable autosave"
+                              IsChecked="{Binding AutosaveEnabled, Mode=TwoWay}" />
+
+                    <StackPanel Spacing="{DynamicResource SpaceXS}"
+                                IsEnabled="{Binding AutosaveEnabled}">
+                        <TextBlock Text="Save after changes every" Classes="secondary" />
+                        <ComboBox HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding AutosaveIntervals}"
+                                  SelectedItem="{Binding SelectedAutosaveInterval}" />
+                    </StackPanel>
+
+                    <TextBlock Text="Turning autosave off keeps the existing autosave file. Delete it with Discard autosave on the start page."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                </StackPanel>
+            </Border>
+
             <!-- Проксі -->
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">

@@ -99,8 +99,8 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
             if (DataContext is not TimelineViewModel timeline) return;
 
             e.Handled = true;
-            
-            if (_mode != DragMode.None || AssetDragHub.Asset is not null) return;
+
+            if (_mode != DragMode.None || AssetDragHub.Item is not null) return;
 
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
@@ -597,7 +597,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
         private void OnAssetMoved(Point windowPoint, bool snap)
         {
-            if (AssetDragHub.Asset is not { } asset || DataContext is not TimelineViewModel timeline) return;
+            if (AssetDragHub.Item is not { } item || DataContext is not TimelineViewModel timeline) return;
 
             if (!TryGetContentPoint(windowPoint, out var point))
             {
@@ -608,23 +608,29 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 
             var slot = SlotAt(point.Y, timeline.Tracks, allowNewTrack: true);
 
-            _dropPreview = timeline.PreviewDrop(
-                asset, Time(point.X / timeline.PixelsPerSecond), slot, snap);
+            _dropPreview = timeline.PreviewDrop(item, Time(point.X / timeline.PixelsPerSecond), slot, snap);
             ShowGhost(_dropPreview, timeline.PixelsPerSecond);
         }
 
         private async void OnAssetDropped()
         {
-            var asset = AssetDragHub.Asset;  
+            var item = AssetDragHub.Item; 
             var preview = _dropPreview;
 
             _dropPreview = null;
             HideGhost();
 
-            if (asset is null || preview is not { IsValid: true } || DataContext is not TimelineViewModel timeline)
+            if (item is null || preview is not { IsValid: true } || DataContext is not TimelineViewModel timeline)
                 return;
 
-            await timeline.CommitDropAsync(asset, preview);
+            try
+            {
+                await timeline.CommitDropAsync(item, preview);
+            }
+            catch (Exception ex)
+            {
+                await timeline.ReportErrorAsync("Could not add the clip", ex);
+            }
         }
 
         private void OnAssetCancelled()

@@ -39,5 +39,9 @@ namespace MisClipEditor.Desktop.Services
         public ProxyMode ProxyMode { get; init; } = ProxyMode.Auto;
 
         public PreviewQuality PreviewQuality { get; init; } = PreviewQuality.High;
+
+        public bool AutosaveEnabled { get; init; } = true;
+
+        public int AutosaveIntervalSeconds { get; init; } = 15;
     }
 }

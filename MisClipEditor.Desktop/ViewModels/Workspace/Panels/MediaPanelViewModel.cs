@@ -284,6 +284,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
             if (SelectedAsset is not null && !Assets.Contains(SelectedAsset))
                 SelectedAsset = null;
+
+            RefreshUsage();
         }
 
         private void RefreshProxyStatus()
