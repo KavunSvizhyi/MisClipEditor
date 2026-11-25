@@ -97,8 +97,8 @@
     <Thickness x:Key="PaddingStartPage">24,56,24,24</Thickness>
     <Thickness x:Key="PaddingCard">20</Thickness>
     <x:Double x:Key="StartContentMaxWidth">1000</x:Double>
-    <x:Double x:Key="RecentCardWidth">220</x:Double>
-    <x:Double x:Key="RecentThumbHeight">124</x:Double>
+    <x:Double x:Key="RecentCardWidth">212</x:Double>
+    <x:Double x:Key="RecentThumbHeight">120</x:Double>
     <x:Double x:Key="AutosaveThumbWidth">120</x:Double>
     <x:Double x:Key="AutosaveThumbHeight">68</x:Double>
 
