@@ -47,6 +47,7 @@
     <SolidColorBrush x:Key="NavItemActiveBackgroundBrush" Color="{DynamicResource ColorGray800}" />
     <SolidColorBrush x:Key="NavItemActiveIndicatorBrush" Color="{DynamicResource ColorAccent}" />
     <SolidColorBrush x:Key="CloseButtonHoverBrush"       Color="{DynamicResource ColorDanger}" />
+    <SolidColorBrush x:Key="RemoveButtonHoverBrush"       Color="{DynamicResource ColorRemoving}" />
 
     <!-- Статуси -->
     <SolidColorBrush x:Key="DangerBrush"                 Color="{DynamicResource ColorDanger}" />

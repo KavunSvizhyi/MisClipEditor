@@ -41,7 +41,7 @@
         <Setter Property="Background" Value="{DynamicResource BadgeBackgroundBrush}" />
     </Style>
     <Style Selector="Button.thumb-close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource CloseButtonHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource RemoveButtonHoverBrush}" />
     </Style>
 
 </Styles>

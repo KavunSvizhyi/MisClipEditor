@@ -15,6 +15,14 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+    </Style>
+
+    <Style Selector="TextBox">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusM}" />
+    </Style>
+
     <!-- Основна кнопка -->
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
