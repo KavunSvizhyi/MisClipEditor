@@ -37,7 +37,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public ClipViewModel(
             Clip clip, Guid trackId, TrackKind kind, ClipSource source,
-            double pixelsPerSecond, Action<ClipViewModel> select, TransitionState? transition = null)
+            double pixelsPerSecond, Action<ClipViewModel> select, TransitionState? transition = null,
+            TimeSpan transitionIn = default, TimeSpan transitionOut = default)
         {
             Id = clip.Id;
             TrackId = trackId;
@@ -45,7 +46,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             _pixelsPerSecond = pixelsPerSecond;
             _select = select;
 
-            Refresh(clip, source, transition);
+            Refresh(clip, source, transition, transitionIn, transitionOut);
         }
 
         public Guid Id { get; }
@@ -68,17 +69,26 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         };
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(TransitionInWidth))]
+        [NotifyPropertyChangedFor(nameof(HasTransitionIn))]
+        private TimeSpan _transitionInDuration;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(TransitionOutWidth))]
+        [NotifyPropertyChangedFor(nameof(HasTransitionOut))]
+        private TimeSpan _transitionOutDuration;
+
+        public bool HasTransitionIn => TransitionInDuration > TimeSpan.Zero;
+        public bool HasTransitionOut => TransitionOutDuration > TimeSpan.Zero;
+
+        public double TransitionInWidth => Math.Min(TransitionInDuration.TotalSeconds / 2 * PixelsPerSecond, Width);
+        public double TransitionOutWidth => Math.Min(TransitionOutDuration.TotalSeconds / 2 * PixelsPerSecond, Width);
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasTransition))]
-        [NotifyPropertyChangedFor(nameof(TransitionBandWidth))]
-        [NotifyPropertyChangedFor(nameof(TransitionBandMargin))]
         private TransitionState? _transition;
 
         public bool HasTransition => Transition is not null;
-
-        public double TransitionBandWidth =>
-            Transition is null ? 0 : Math.Max(Transition.Duration.TotalSeconds * PixelsPerSecond, 2);
-
-        public Avalonia.Thickness TransitionBandMargin => new(-TransitionBandWidth / 2, 0, 0, 0);
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSpeed))]
@@ -131,6 +141,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
         [NotifyPropertyChangedFor(nameof(DurationText))]
         [NotifyPropertyChangedFor(nameof(End))]
+        [NotifyPropertyChangedFor(nameof(TransitionInWidth))]
+        [NotifyPropertyChangedFor(nameof(TransitionOutWidth))]
         private TimeSpan _duration;
 
         [ObservableProperty]
@@ -153,8 +165,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [NotifyPropertyChangedFor(nameof(Left))]
         [NotifyPropertyChangedFor(nameof(Width))]
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
-        [NotifyPropertyChangedFor(nameof(TransitionBandWidth))]
-        [NotifyPropertyChangedFor(nameof(TransitionBandMargin))]
+        [NotifyPropertyChangedFor(nameof(TransitionInWidth))]
+        [NotifyPropertyChangedFor(nameof(TransitionOutWidth))]
         private double _pixelsPerSecond;
 
         [ObservableProperty]
@@ -172,7 +184,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public string DurationText => TimeFormat.Short(Duration);
 
-        public void Refresh(Clip clip, ClipSource source, TransitionState? transition)
+        public void Refresh(Clip clip, ClipSource source, TransitionState? transition, TimeSpan transitionIn, TimeSpan transitionOut)
         {
             Name = source.Name;
             AssetDuration = source.Limit;
@@ -190,6 +202,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             Transform = clip.Transform;
             Speed = clip.Speed;
             Transition = transition;
+            TransitionInDuration = transitionIn;
+            TransitionOutDuration = transitionOut;
 
             if (!Effects.SequenceEqual(clip.Effects))
                 Effects = clip.Effects.ToArray();

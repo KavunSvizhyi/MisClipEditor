@@ -222,8 +222,8 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Transitions",
                 "Blend two neighbouring clips on one track.",
                 [
-                    "Place two clips edge to edge on one track, open the Transitions panel and click a card. The transition is added at the joint of the selected clip, or at the joint nearest to the playhead. A translucent band on the timeline shows where it plays.",
-                    "The transition is centered on the joint: the first clip plays a little past its end and the second one starts a little early, so the clips and the project length do not move. This needs spare source material, so a clip that is already trimmed right up to the end of its file cannot get a transition on that side. Images, text and shapes have unlimited spare material.",
+                    "Place two clips edge to edge on one track, open the Transitions panel and click a card. While the panel is open, the place where the transition will be added is highlighted on the timeline: the joint of the selected clip, or the joint nearest to the playhead.",
+                    "The transition is centered on the joint, so the clips and the project length do not move. Each clip shows its own part of the transition as a translucent band at the joint. If a clip has no spare material beyond its trimmed range, its first or last frame is held during the transition. Images, text and shapes have unlimited spare material.",
                     "Select the second clip and open the Transition section on the right to change the type, set the duration (0.1 to 4 s, limited by the available material) or remove the transition. Audio is crossfaded automatically.",
                     "If you move the clips apart the transition pauses, and it comes back when they touch again. Ctrl+Z undoes every change."
                 ],

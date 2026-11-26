@@ -53,30 +53,10 @@ namespace MisClipEditor.Domain.Projects
                 : null;
         }
 
-        private TimeSpan HandleAfter(Clip clip)
-        {
-            if (clip.IsObject) return MediaAsset.MaxStillDuration;
-
-            var asset = GetAsset(clip.AssetId);
-            if (asset.IsStill) return MediaAsset.MaxStillDuration;
-
-            var left = clip.ToTimelineLength(asset.SourceLimit - clip.SourceOut);
-            return left < TimeSpan.Zero ? TimeSpan.Zero : left;
-        }
-
-        private TimeSpan HandleBefore(Clip clip)
-        {
-            if (clip.IsObject || GetAsset(clip.AssetId).IsStill) return MediaAsset.MaxStillDuration;
-
-            return clip.ToTimelineLength(clip.SourceIn);
-        }
-
-        private TimeSpan MaxDuration(Clip from, Clip to)
+        private static TimeSpan MaxDuration(Clip from, Clip to)
         {
             var limit = Math.Min(Math.Min(from.Duration.Ticks, to.Duration.Ticks), TransitionLimits.MaxDuration.Ticks);
-            var handles = Math.Min(HandleAfter(from).Ticks, HandleBefore(to).Ticks) * 2;
-
-            return TimeSpan.FromTicks(Math.Max(0, Math.Min(limit, handles)));
+            return TimeSpan.FromTicks(Math.Max(0, limit));
         }
 
         public TimeSpan MaxTransitionDuration(Guid trackId, Guid toClipId)
@@ -160,12 +140,11 @@ namespace MisClipEditor.Domain.Projects
 
         public void AddTransition(Guid trackId, Guid toClipId, TransitionType type)
         {
-            var (track, _, _) = ResolveJoint(trackId, toClipId);
-            var (_, to, from) = ResolveJoint(trackId, toClipId);
+            var (track, to, from) = ResolveJoint(trackId, toClipId);
 
             var max = MaxDuration(from, to);
             if (max < TransitionLimits.MinDuration)
-                throw new DomainException("There is not enough source material around this joint. Trim the clips shorter first.");
+                throw new DomainException("The clips are too short for a transition.");
 
             var duration = max < TimeSpan.FromSeconds(1) ? max : TimeSpan.FromSeconds(1);
             track.SetClipTransitionIn(toClipId, new ClipTransition(Coerce(track, type), duration));
@@ -180,7 +159,7 @@ namespace MisClipEditor.Domain.Projects
 
             var max = MaxDuration(from, to);
             if (max < TransitionLimits.MinDuration)
-                throw new DomainException("There is not enough source material around this joint.");
+                throw new DomainException("The clips are too short for a transition.");
 
             var clamped = duration < TransitionLimits.MinDuration ? TransitionLimits.MinDuration
                 : duration > max ? max

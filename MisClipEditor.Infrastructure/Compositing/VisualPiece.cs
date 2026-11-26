@@ -14,6 +14,7 @@ namespace MisClipEditor.Infrastructure.Compositing
         bool IsStill,
         double Speed,
         TimeSpan SourceIn,
+        TimeSpan SourceLimit,
         TimeSpan ClipStart,
         TimeSpan ClipDuration,
         IReadOnlyList<ClipEffect> Effects,

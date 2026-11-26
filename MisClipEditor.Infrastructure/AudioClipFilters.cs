@@ -5,11 +5,30 @@ using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure
 {
+    internal readonly record struct AudioRead(TimeSpan SourceStart, TimeSpan Silence);
+
     internal static class AudioClipFilters
     {
+        public static AudioRead Read(Clip clip, TimeSpan head, TimeSpan offset)
+        {
+            var raw = clip.SourceIn + Scaled(offset - head, clip.Speed);
+
+            return raw >= TimeSpan.Zero
+                ? new AudioRead(raw, TimeSpan.Zero)
+                : new AudioRead(TimeSpan.Zero, Scaled(-raw, 1 / clip.Speed));
+        }
+
+        public static TimeSpan ReadLength(Clip clip, TimeSpan head, TimeSpan tail, TimeSpan offset, TimeSpan silence)
+        {
+            var length = clip.Duration + head + tail - offset - silence;
+            if (length < TimeSpan.FromMilliseconds(10)) length = TimeSpan.FromMilliseconds(10);
+
+            return Scaled(length, clip.Speed);
+        }
+
         public static string Chain(
-            Clip clip, TimeSpan head, TimeSpan tail, TimeSpan inDuration, TimeSpan outDuration,
-            TimeSpan offset, TimeSpan delay)
+            Clip clip, TimeSpan head, TimeSpan inDuration, TimeSpan outDuration,
+            TimeSpan offset, TimeSpan silence, TimeSpan delay)
         {
             var f = new List<string> { "asetpts=PTS-STARTPTS" };
             f.AddRange(AudioTempo.Filters(clip.Speed));
@@ -18,6 +37,12 @@ namespace MisClipEditor.Infrastructure
 
             if (Math.Abs(clip.Volume - 1.0) > 1e-9)
                 f.Add($"volume={Num(clip.Volume)}");
+
+            if (silence > TimeSpan.Zero)
+            {
+                var silenceMs = (long)Math.Round(silence.TotalMilliseconds);
+                f.Add($"adelay={silenceMs}|{silenceMs}");
+            }
 
             if (offset > TimeSpan.Zero)
                 f.Add($"asetpts=PTS+{Sec(offset)}/TB");
@@ -44,12 +69,6 @@ namespace MisClipEditor.Infrastructure
             f.Add($"adelay={delayMs}|{delayMs}");
 
             return string.Join(",", f);
-        }
-
-        public static TimeSpan SourceStart(Clip clip, TimeSpan head)
-        {
-            var start = clip.SourceIn - Scaled(head, clip.Speed);
-            return start < TimeSpan.Zero ? TimeSpan.Zero : start;
         }
 
         private static TimeSpan Clamp(TimeSpan fade, Clip clip) =>

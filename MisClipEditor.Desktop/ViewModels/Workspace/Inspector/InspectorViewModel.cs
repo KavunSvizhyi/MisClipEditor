@@ -10,6 +10,7 @@ using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Diagnostics;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 {
@@ -167,8 +168,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         {
             var state = clip?.Transition;
 
+            var maxSeconds = state is null ? 4 : Math.Max(0.1, Math.Floor(state.Max.TotalSeconds * 10) / 10);
+            TransitionDurationParameter.SetMaximum(maxSeconds);
             TransitionDurationParameter.SetFromModel(state is null ? 1 : Math.Round(state.Duration.TotalSeconds, 1));
-            TransitionDurationParameter.IsEditable = IsEditable;
+            TransitionDurationParameter.IsEditable = IsEditable && state is not null;
 
             ShowTransitionType = clip is { IsAudio: false };
 
@@ -177,7 +180,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
             TransitionHint = state is null
                 ? string.Empty
-                : $"The source material around this joint allows up to {state.Max.TotalSeconds:0.0} s. The transition is centered on the joint, so the first clip plays a little past its end and the second one starts a little early.";
+                : $"The longest possible transition here is {state.Max.TotalSeconds:0.0} s (the shorter of the two clips). The transition is centered on the joint. If a clip has no spare material beyond its trimmed range, its first or last frame is held during the transition.";
+
+            if (state is not null)
+                Trace.WriteLine($"[Transition] editable={IsEditable}, duration={state.Duration.TotalSeconds:0.00}s, max={state.Max.TotalSeconds:0.00}s");
         }
 
         [ObservableProperty]
@@ -372,7 +378,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 RebuildEffects(single);
                 RefreshTransformSliders();
                 RefreshSpeed(single);
-                RefreshSpeed(single);
+                RefreshTransition(single);
                 UpdateSections();
             }
             finally

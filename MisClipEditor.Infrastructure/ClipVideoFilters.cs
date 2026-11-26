@@ -29,7 +29,8 @@ namespace MisClipEditor.Infrastructure
         public static string Chain(
             IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration, ClipTransform transform,
             IReadOnlyList<Keyframe> keyframes, int width, int height, double? fps,
-            TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false, double speed = 1)
+            TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false, double speed = 1,
+            TimeSpan headPad = default, TimeSpan tailPad = default)
         {
             var motion = Motion.From(transform, keyframes);
             var lead = offset < TimeSpan.Zero ? -offset : TimeSpan.Zero;
@@ -40,6 +41,9 @@ namespace MisClipEditor.Infrastructure
 
             if (fps is { } rate)
                 f.Add($"fps={Num(rate)}");
+
+            if (headPad > TimeSpan.Zero || tailPad > TimeSpan.Zero)
+                f.Add($"tpad=start_mode=clone:start_duration={Sec(headPad)}:stop_mode=clone:stop_duration={Sec(tailPad)}");
 
             f.Add($"scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2");
 

@@ -57,13 +57,14 @@ namespace MisClipEditor.Infrastructure.Rendering
                     var head = d.In / 2;
                     var tail = d.Out / 2;
 
+                    var read = AudioClipFilters.Read(clip, head, TimeSpan.Zero);
                     var index = inputs.Count;
-                    inputs.Add(new FFmpegInput(
-                        asset.FilePath,
-                        AudioClipFilters.SourceStart(clip, head),
-                        Scaled(clip.Duration + head + tail, clip.Speed)));
 
-                    chains.Add($"[{index}:a]{AudioClipFilters.Chain(clip, head, tail, d.In, d.Out, TimeSpan.Zero, clip.TimelineStart - head)}[a{index}]");
+                    inputs.Add(new FFmpegInput(
+                        asset.FilePath, read.SourceStart,
+                        AudioClipFilters.ReadLength(clip, head, tail, TimeSpan.Zero, read.Silence)));
+
+                    chains.Add($"[{index}:a]{AudioClipFilters.Chain(clip, head, d.In, d.Out, TimeSpan.Zero, read.Silence, clip.TimelineStart - head)}[a{index}]");
                     audioLabels.Add($"a{index}");
                 }
             }

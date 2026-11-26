@@ -15,9 +15,9 @@ namespace MisClipEditor.Infrastructure.Compositing
         {
             var inputs = new List<ComposeInput>();
             var chains = new List<string>
-        {
-            $"color=c=black:s={width}x{height}:r={Num(chainFps ?? 30)}:d={Sec(graphEnd - graphStart)},format=yuv420p[base]"
-        };
+            {
+                $"color=c=black:s={width}x{height}:r={Num(chainFps ?? 30)}:d={Sec(graphEnd - graphStart)},format=yuv420p[base]"
+            };
 
             var current = "base";
             var step = 0;
@@ -28,15 +28,38 @@ namespace MisClipEditor.Infrastructure.Compositing
                 var length = readEnd - readStart;
                 var index = inputs.Count;
 
-                inputs.Add(piece.IsStill
-                    ? new ComposeInput(piece.Path, true, TimeSpan.Zero, length + inputMargin)
-                    : new ComposeInput(
-                        piece.Path, false,
-                        piece.SourceIn + Scaled(offset, piece.Speed),
-                        Scaled(length + inputMargin, piece.Speed)));
+                var headPad = TimeSpan.Zero;
+                var tailPad = TimeSpan.Zero;
+
+                if (piece.IsStill)
+                {
+                    inputs.Add(new ComposeInput(piece.Path, true, TimeSpan.Zero, length + inputMargin));
+                }
+                else
+                {
+                    var rawStart = piece.SourceIn + Scaled(offset, piece.Speed);
+                    var sourceStart = rawStart < TimeSpan.Zero ? TimeSpan.Zero : rawStart;
+
+                    if (piece.Role != PieceRole.Solo)
+                    {
+                        if (rawStart < TimeSpan.Zero)
+                            headPad = Scaled(-rawStart, 1 / piece.Speed);
+
+                        var available = Scaled(piece.SourceLimit - sourceStart, 1 / piece.Speed);
+                        var real = headPad + (available > TimeSpan.Zero ? available : TimeSpan.Zero);
+                        var wanted = length + inputMargin;
+
+                        if (wanted > real) tailPad = wanted - real;
+                    }
+
+                    var read = length + inputMargin - headPad;
+                    if (read < TimeSpan.FromMilliseconds(100)) read = TimeSpan.FromMilliseconds(100);
+
+                    inputs.Add(new ComposeInput(piece.Path, false, sourceStart, Scaled(read, piece.Speed)));
+                }
 
                 chains.Add(
-                    $"[{index}:v]{ClipVideoFilters.Chain(piece.Effects, piece.ClipDuration, piece.Transform, piece.Keyframes, width, height, chainFps, offset, readStart - graphStart, piece.IsStill, piece.Speed)}[l{index}]");
+                    $"[{index}:v]{ClipVideoFilters.Chain(piece.Effects, piece.ClipDuration, piece.Transform, piece.Keyframes, width, height, chainFps, offset, readStart - graphStart, piece.IsStill, piece.Speed, headPad, tailPad)}[l{index}]");
 
                 return $"l{index}";
             }

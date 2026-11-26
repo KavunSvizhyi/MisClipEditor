@@ -165,4 +165,15 @@
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
     </Style>
 
+    <Style Selector="Border.transition-target">
+        <Setter Property="Background" Value="{DynamicResource TransitionHighlightBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TransitionHighlightBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ClipBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="Height" Value="{DynamicResource ClipHeight}" />
+    </Style>
+    <Style Selector="Border.track-lane.text Border.transition-target">
+        <Setter Property="Height" Value="{DynamicResource TextClipHeight}" />
+    </Style>
+
 </Styles>

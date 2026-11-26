@@ -78,6 +78,12 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         public int SelectionCount => _selection.Count;
         public string SelectionText => _selection.Count > 1 ? $"{_selection.Count} clips selected" : string.Empty;
 
+        public void SetTransitionPreview(Guid? trackId, TimeSpan center, TimeSpan duration)
+        {
+            foreach (var track in Tracks)
+                track.SetHighlight(trackId == track.Id ? center : null, duration);
+        }
+
         public void SelectClip(ClipViewModel? clip)
         {
             _anchorId = clip?.Id;

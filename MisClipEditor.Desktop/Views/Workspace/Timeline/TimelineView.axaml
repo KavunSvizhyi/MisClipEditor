@@ -203,6 +203,12 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
+                                            <Canvas IsHitTestVisible="False" IsVisible="{Binding HasHighlight}">
+                                                <Border Classes="transition-target"
+                                                        Canvas.Left="{Binding HighlightLeft}"
+                                                        Canvas.Top="{DynamicResource ClipTop}"
+                                                        Width="{Binding HighlightWidth}" />
+                                            </Canvas>
                                         </Panel>
                                     </Border>
                                 </DataTemplate>

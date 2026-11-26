@@ -1,4 +1,5 @@
-﻿using MisClipEditor.Domain.Projects;
+﻿using MisClipEditor.Domain.Media;
+using MisClipEditor.Domain.Projects;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -27,12 +28,12 @@ namespace MisClipEditor.Infrastructure.Compositing
                     var soloEnd = outgoing.TryGetValue(clip.Id, out var outLink) ? outLink.Start : clip.TimelineEnd;
 
                     if (soloEnd > soloStart)
-                        result.Add(Make(clip, resolve, soloStart, soloEnd, PieceRole.Solo, null));
+                        result.Add(Make(project, clip, resolve, soloStart, soloEnd, PieceRole.Solo, null));
 
                     if (outLink is null) continue;
 
-                    result.Add(Make(outLink.From, resolve, outLink.Start, outLink.End, PieceRole.From, outLink));
-                    result.Add(Make(outLink.To, resolve, outLink.Start, outLink.End, PieceRole.To, outLink));
+                    result.Add(Make(project, outLink.From, resolve, outLink.Start, outLink.End, PieceRole.From, outLink));
+                    result.Add(Make(project, outLink.To, resolve, outLink.Start, outLink.End, PieceRole.To, outLink));
                 }
             }
 
@@ -40,13 +41,14 @@ namespace MisClipEditor.Infrastructure.Compositing
         }
 
         private static VisualPiece Make(
-            Clip clip, Func<Clip, (string Path, bool Still)> resolve,
+            VideoProject project, Clip clip, Func<Clip, (string Path, bool Still)> resolve,
             TimeSpan start, TimeSpan end, PieceRole role, TransitionLink? link)
         {
             var (path, still) = resolve(clip);
+            var limit = clip.IsObject ? MediaAsset.MaxStillDuration : project.GetAsset(clip.AssetId).SourceLimit;
 
             return new VisualPiece(
-                clip.Id, path, still, clip.Speed, clip.SourceIn, clip.TimelineStart, clip.Duration,
+                clip.Id, path, still, clip.Speed, clip.SourceIn, limit, clip.TimelineStart, clip.Duration,
                 clip.Effects.ToArray(), clip.Transform, clip.Keyframes.ToArray(),
                 start, end, role,
                 link?.To.Id ?? default, link?.Type ?? default, link?.Duration ?? default);

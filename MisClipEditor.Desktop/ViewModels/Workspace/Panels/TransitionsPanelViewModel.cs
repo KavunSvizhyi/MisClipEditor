@@ -6,30 +6,31 @@ using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Net.NetworkInformation;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {
     public sealed partial class TransitionsPanelViewModel : SidePanelViewModel
     {
+        private static readonly TimeSpan DefaultLength = TimeSpan.FromSeconds(1);
+
         private readonly TimelineViewModel _timeline;
         private readonly ClipService _clips;
         private readonly ProjectSession _session;
         private readonly IDialogService _dialogs;
+        private readonly NavigationRailViewModel _rail;
 
         private Guid? _jointKey;
 
         public TransitionsPanelViewModel(
-            TimelineViewModel timeline, ClipService clips, ProjectSession session, IDialogService dialogs)
+            TimelineViewModel timeline, ClipService clips, ProjectSession session, IDialogService dialogs,
+            NavigationRailViewModel rail)
             : base(SidePanelKind.Transitions, "Transitions")
         {
             _timeline = timeline;
             _clips = clips;
             _session = session;
             _dialogs = dialogs;
+            _rail = rail;
 
             Items = TransitionCatalog.All
                 .Select(o => new TransitionCardViewModel(o, AddAsync, () => _jointKey is not null))
@@ -41,6 +42,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
             {
                 if (e.PropertyName == nameof(TimelineViewModel.Playhead)) Refresh();
             };
+            _rail.PropertyChanged += (_, _) => Refresh();
 
             Refresh();
         }
@@ -49,6 +51,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
         [ObservableProperty]
         private string _status = string.Empty;
+
+        private bool IsActive => _rail.IsPanelOpen && _rail.SelectedPanel == SidePanelKind.Transitions;
 
         private TransitionJoint? PickJoint()
         {
@@ -68,7 +72,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         {
             if (PickJoint() is not { } joint)
             {
-                await _dialogs.ShowErrorAsync("Could not add the transition", "There is no joint between two adjacent clips with enough source material.");
+                await _dialogs.ShowErrorAsync("Could not add the transition", "There is no joint between two adjacent clips.");
                 return;
             }
 
@@ -86,12 +90,17 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private void Refresh()
         {
             var joint = PickJoint();
-            var key = joint?.ToClipId;
+
+            if (IsActive && joint is not null)
+                _timeline.SetTransitionPreview(joint.TrackId, joint.Center, joint.Max < DefaultLength ? joint.Max : DefaultLength);
+            else
+                _timeline.SetTransitionPreview(null, TimeSpan.Zero, TimeSpan.Zero);
 
             Status = joint is null
-                ? "No joint between two adjacent clips with spare source material. Place two clips edge to edge and trim them shorter than their files."
-                : $"The transition will be added at {TimeFormat.Short(joint.Center)} (up to {joint.Max.TotalSeconds:0.0} s).";
+                ? "No joint between two adjacent clips. Place two clips edge to edge on one track."
+                : $"The transition will be added at {TimeFormat.Short(joint.Center)} (highlighted on the timeline, up to {joint.Max.TotalSeconds:0.0} s).";
 
+            var key = joint?.ToClipId;
             if (key == _jointKey) return;
 
             _jointKey = key;

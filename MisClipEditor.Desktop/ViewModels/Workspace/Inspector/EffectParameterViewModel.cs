@@ -15,9 +15,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         {
             Label = label;
             Minimum = minimum;
-            Maximum = maximum;
             Step = step;
             DefaultValue = defaultValue;
+            _maximum = maximum;
             _format = format;
             _changed = changed;
             _value = value;
@@ -26,7 +26,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         public string Label { get; }
         public double Minimum { get; }
-        public double Maximum { get; }
         public double Step { get; }
         public double DefaultValue { get; }
 
@@ -36,11 +35,27 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public bool ShowReset { get; init; } = true;
 
         [ObservableProperty]
+        private double _maximum;
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ValueText))]
         private double _value;
 
         [ObservableProperty]
         private bool _isEditable;
+
+        public void SetMaximum(double maximum)
+        {
+            _syncing = true;
+            try
+            {
+                Maximum = maximum;
+            }
+            finally
+            {
+                _syncing = false;
+            }
+        }
 
         partial void OnValueChanged(double value)
         {

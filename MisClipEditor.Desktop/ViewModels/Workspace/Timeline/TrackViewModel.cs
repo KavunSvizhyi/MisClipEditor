@@ -33,6 +33,38 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             _removeGap = removeGap;
         }
 
+        private double _scale = 50;
+        private TimeSpan? _highlightCenter;
+        private TimeSpan _highlightDuration;
+
+        public bool HasHighlight => _highlightCenter is not null;
+        public double HighlightLeft => _highlightCenter is { } c ? (c - _highlightDuration / 2).TotalSeconds * _scale : 0;
+        public double HighlightWidth => Math.Max(_highlightDuration.TotalSeconds * _scale, 2);
+
+        public void SetHighlight(TimeSpan? center, TimeSpan duration)
+        {
+            if (_highlightCenter == center && _highlightDuration == duration) return;
+
+            _highlightCenter = center;
+            _highlightDuration = duration;
+            NotifyHighlight();
+        }
+
+        private void SetScale(double pixelsPerSecond)
+        {
+            if (Math.Abs(_scale - pixelsPerSecond) < 1e-9) return;
+
+            _scale = pixelsPerSecond;
+            NotifyHighlight();
+        }
+
+        private void NotifyHighlight()
+        {
+            OnPropertyChanged(nameof(HasHighlight));
+            OnPropertyChanged(nameof(HighlightLeft));
+            OnPropertyChanged(nameof(HighlightWidth));
+        }
+
         public Guid Id { get; }
         public TrackKind Kind { get; }
         public bool IsText => Kind == TrackKind.Text;
@@ -122,6 +154,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public void Sync(Track track, VideoProject project, double pixelsPerSecond)
         {
+            SetScale(pixelsPerSecond);
+
             Name = track.Name;
             IsMuted = track.IsMuted;
             IsLocked = track.IsLocked;
@@ -133,29 +167,39 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                     Clips.RemoveAt(i);
             }
 
-            var links = project.GetTransitionLinks(track).ToDictionary(l => l.To.Id);
+            var links = project.GetTransitionLinks(track);
+            var incoming = links.ToDictionary(l => l.To.Id);
+            var outgoing = links.ToDictionary(l => l.From.Id);
 
             foreach (var clip in track.Clips)
             {
                 var source = ClipSource.Describe(clip, project);
-                var state = links.TryGetValue(clip.Id, out var link)
-                    ? new TransitionState(link.Type, link.Duration, project.MaxTransitionDuration(track.Id, clip.Id))
-                    : null;
+
+                incoming.TryGetValue(clip.Id, out var inLink);
+                outgoing.TryGetValue(clip.Id, out var outLink);
+
+                var state = inLink is null
+                    ? null
+                    : new TransitionState(inLink.Type, inLink.Duration, project.MaxTransitionDuration(track.Id, clip.Id));
 
                 var existing = Clips.FirstOrDefault(c => c.Id == clip.Id);
                 if (existing is not null)
                 {
-                    existing.Refresh(clip, source, state);
+                    existing.Refresh(clip, source, state, inLink?.Duration ?? default, outLink?.Duration ?? default);
                     continue;
                 }
 
-                Clips.Add(new ClipViewModel(clip, Id, Kind, source, pixelsPerSecond, _selectClip, state));
+                Clips.Add(new ClipViewModel(
+                    clip, Id, Kind, source, pixelsPerSecond, _selectClip,
+                    state, inLink?.Duration ?? default, outLink?.Duration ?? default));
             }
             RebuildGaps(pixelsPerSecond);
         }
 
         public void SetPixelsPerSecond(double pixelsPerSecond)
         {
+            SetScale(pixelsPerSecond);
+
             foreach (var clip in Clips)
                 clip.PixelsPerSecond = pixelsPerSecond;
 

@@ -45,13 +45,14 @@ namespace MisClipEditor.Infrastructure.Preview
                     var offset = from > extStart ? from - extStart : TimeSpan.Zero;
                     var delay = extStart > from ? extStart - from : TimeSpan.Zero;
 
+                    var read = AudioClipFilters.Read(clip, head, offset);
                     var index = inputs.Count;
-                    inputs.Add(new FFmpegInput(
-                        asset.FilePath,
-                        AudioClipFilters.SourceStart(clip, head) + Scaled(offset, clip.Speed),
-                        Scaled(extEnd - extStart - offset, clip.Speed)));
 
-                    chains.Add($"[{index}:a]{AudioClipFilters.Chain(clip, head, tail, d.In, d.Out, offset, delay)}[a{index}]");
+                    inputs.Add(new FFmpegInput(
+                        asset.FilePath, read.SourceStart,
+                        AudioClipFilters.ReadLength(clip, head, tail, offset, read.Silence)));
+
+                    chains.Add($"[{index}:a]{AudioClipFilters.Chain(clip, head, d.In, d.Out, offset, read.Silence, delay)}[a{index}]");
                     labels.Add($"[a{index}]");
                 }
             }
