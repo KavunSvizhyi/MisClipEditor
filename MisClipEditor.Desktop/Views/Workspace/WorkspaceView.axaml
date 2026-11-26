@@ -36,6 +36,9 @@
                     <DataTemplate DataType="vmpanels:ObjectsPanelViewModel">
                         <panels:ObjectsPanelView />
                     </DataTemplate>
+                    <DataTemplate DataType="vmpanels:TransitionsPanelViewModel">
+                        <panels:TransitionsPanelView />
+                    </DataTemplate>
                     <DataTemplate DataType="vmpanels:SidePanelViewModel">
                         <panels:PanelPlaceholderView />
                     </DataTemplate>

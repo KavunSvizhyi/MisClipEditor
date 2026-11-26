@@ -158,4 +158,11 @@
         <Setter Property="Background" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
     </Style>
 
+    <Style Selector="Border.transition-band">
+        <Setter Property="Background" Value="{DynamicResource TransitionBandBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TextOnAccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+    </Style>
+
 </Styles>

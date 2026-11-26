@@ -133,18 +133,23 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                     Clips.RemoveAt(i);
             }
 
+            var links = project.GetTransitionLinks(track).ToDictionary(l => l.To.Id);
+
             foreach (var clip in track.Clips)
             {
                 var source = ClipSource.Describe(clip, project);
+                var state = links.TryGetValue(clip.Id, out var link)
+                    ? new TransitionState(link.Type, link.Duration, project.MaxTransitionDuration(track.Id, clip.Id))
+                    : null;
 
                 var existing = Clips.FirstOrDefault(c => c.Id == clip.Id);
                 if (existing is not null)
                 {
-                    existing.Refresh(clip, source);
+                    existing.Refresh(clip, source, state);
                     continue;
                 }
 
-                Clips.Add(new ClipViewModel(clip, Id, Kind, source, pixelsPerSecond, _selectClip));
+                Clips.Add(new ClipViewModel(clip, Id, Kind, source, pixelsPerSecond, _selectClip, state));
             }
             RebuildGaps(pixelsPerSecond);
         }

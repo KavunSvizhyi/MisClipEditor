@@ -83,4 +83,7 @@
     <!-- Ключі для анімації -->
     <SolidColorBrush x:Key="KeyframeBrush" Color="{DynamicResource ColorKeyframe}" />
 
+    <!-- Переходи -->
+    <SolidColorBrush x:Key="TransitionBandBrush" Color="{DynamicResource ColorTransitionBand}" />
+
 </ResourceDictionary>

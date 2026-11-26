@@ -51,6 +51,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             SpeedParameter = new EffectParameterViewModel(
                 "Speed", SpeedLimits.Min * 100, SpeedLimits.Max * 100, 1, 100, 100,
                 false, v => $"{v / 100:0.##}x", v => _ = SetSpeedAsync(Math.Round(v) / 100));
+            TransitionDurationParameter = new EffectParameterViewModel(
+                "Duration", 0.1, 4, 0.1, 1, 1, false, v => $"{v:0.0} s",
+                v => _ = UpdateTransitionAsync(null, TimeSpan.FromSeconds(Math.Round(v, 1))))
+                        { ShowReset = false };
 
             CropLeftParameter = CropParameter("Left", CropSide.Left, transform);
             CropTopParameter = CropParameter("Top", CropSide.Top, transform);
@@ -64,7 +68,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             AudioItem = new InspectorSectionItemViewModel(InspectorSectionKind.Audio, "Audio", "Icon.Audio", SelectSection);
             EffectsItem = new InspectorSectionItemViewModel(InspectorSectionKind.Effects, "Effects", "Icon.Effects", SelectSection);
             SpeedItem = new InspectorSectionItemViewModel(InspectorSectionKind.Speed, "Speed", "Icon.Speed", SelectSection);
-            Items = [ObjectItem, TransformItem, CropItem, AnimationItem, SpeedItem, AudioItem, EffectsItem];
+            TransitionItem = new InspectorSectionItemViewModel(InspectorSectionKind.Transition, "Transition", "Icon.Transitions", SelectSection);
+            Items = [ObjectItem, TransformItem, CropItem, AnimationItem, SpeedItem, TransitionItem, AudioItem, EffectsItem];
 
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
@@ -103,7 +108,77 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public ObservableCollection<EffectItemViewModel> Effects { get; } = [];
         public bool HasEffects => Effects.Count > 0;
 
+        public InspectorSectionItemViewModel TransitionItem { get; }
+        public EffectParameterViewModel TransitionDurationParameter { get; }
+        public IReadOnlyList<TransitionOption> TransitionTypes { get; } = TransitionCatalog.All;
+
         public InspectorSectionKind SelectedSection { get; private set; } = InspectorSectionKind.Transform;
+
+        [ObservableProperty]
+        private TransitionOption? _selectedTransitionType;
+
+        [ObservableProperty]
+        private bool _showTransitionType;
+
+        [ObservableProperty]
+        private string _transitionHint = string.Empty;
+
+        partial void OnSelectedTransitionTypeChanged(TransitionOption? value)
+        {
+            if (_syncing || value is null) return;
+            _ = UpdateTransitionAsync(value.Type, null);
+        }
+
+        [RelayCommand]
+        private async Task RemoveTransitionAsync()
+        {
+            if (_timeline.SelectedClip is not { Transition: not null } clip) return;
+
+            try
+            {
+                _clips.RemoveTransition(clip.TrackId, clip.Id);
+            }
+            catch (DomainException e)
+            {
+                await _dialogs.ShowErrorAsync("Could not remove the transition", e.Message);
+            }
+        }
+
+        private async Task UpdateTransitionAsync(TransitionType? type, TimeSpan? duration)
+        {
+            if (_timeline.SelectedClip is not { Transition: { } state } clip) return;
+
+            var newType = type ?? state.Type;
+            var newDuration = duration ?? state.Duration;
+            if (newType == state.Type && (newDuration - state.Duration).Duration() < TimeSpan.FromMilliseconds(5)) return;
+
+            try
+            {
+                _clips.UpdateTransition(clip.TrackId, clip.Id, newType, newDuration);
+            }
+            catch (DomainException e)
+            {
+                await _dialogs.ShowErrorAsync("Could not change the transition", e.Message);
+                Refresh();   
+            }
+        }
+
+        private void RefreshTransition(ClipViewModel? clip)
+        {
+            var state = clip?.Transition;
+
+            TransitionDurationParameter.SetFromModel(state is null ? 1 : Math.Round(state.Duration.TotalSeconds, 1));
+            TransitionDurationParameter.IsEditable = IsEditable;
+
+            ShowTransitionType = clip is { IsAudio: false };
+
+            if (state is not null)
+                SelectedTransitionType = TransitionTypes.FirstOrDefault(t => t.Type == state.Type);
+
+            TransitionHint = state is null
+                ? string.Empty
+                : $"The source material around this joint allows up to {state.Max.TotalSeconds:0.0} s. The transition is centered on the joint, so the first clip plays a little past its end and the second one starts a little early.";
+        }
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsPanelVisible))]
@@ -193,6 +268,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 InspectorSectionKind.Transform or InspectorSectionKind.Crop or InspectorSectionKind.Animation => single is { IsVisual: true },
                 InspectorSectionKind.Audio => clips.All(c => c.HasAudio),
                 InspectorSectionKind.Speed => single is { IsObject: false, IsStill: false },
+                InspectorSectionKind.Transition => single is { HasTransition: true },
                 _ => single is not null
             };
         }
@@ -295,6 +371,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
                 RebuildEffects(single);
                 RefreshTransformSliders();
+                RefreshSpeed(single);
                 RefreshSpeed(single);
                 UpdateSections();
             }

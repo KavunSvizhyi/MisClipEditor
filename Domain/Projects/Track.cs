@@ -30,6 +30,12 @@ namespace MisClipEditor.Domain.Projects
 
         public bool IsFree(TimeSpan start, TimeSpan end) => !Overlaps(start, end, ignore: null);
 
+        public void SetClipTransitionIn(Guid clipId, ClipTransition? transition)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).SetTransitionIn(transition);
+        }
+
         public void SetClipSpeed(Guid clipId, double speed)
         {
             EnsureUnlocked();

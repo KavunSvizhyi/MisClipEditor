@@ -5,50 +5,60 @@
              x:Class="MisClipEditor.Desktop.Views.Workspace.Timeline.ClipView"
              x:DataType="vm:ClipViewModel"
              Width="{Binding Width}">
+    <Panel>
+        <Border Classes="clip"
+                Classes.video="{Binding IsVideo}"
+                Classes.audio="{Binding IsAudio}"
+                Classes.text="{Binding IsText}"
+                Classes.selected="{Binding IsSelected}"
+                Classes.dragging="{Binding IsDragging}"
+                ToolTip.Tip="{Binding Name}">
+            <Grid>
+                <StackPanel VerticalAlignment="Center" Margin="{DynamicResource PaddingClipText}">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Classes="clip-duration"
+                               Text="{Binding DurationText}"
+                               IsVisible="{Binding !IsText}" />
+                </StackPanel>
 
-    <Border Classes="clip"
-            Classes.video="{Binding IsVideo}"
-            Classes.audio="{Binding IsAudio}"
-            Classes.text="{Binding IsText}"
-            Classes.selected="{Binding IsSelected}"
-            Classes.dragging="{Binding IsDragging}"
-            ToolTip.Tip="{Binding Name}">
-        <Grid>
-            <StackPanel VerticalAlignment="Center" Margin="{DynamicResource PaddingClipText}">
-                <TextBlock Text="{Binding Name}" />
-                <TextBlock Classes="clip-duration"
-                           Text="{Binding DurationText}"
-                           IsVisible="{Binding !IsText}" />
-            </StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="4"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,2,8,0"
+                            IsHitTestVisible="False">
+                    <TextBlock Classes="clip-duration"
+                               Text="{Binding SpeedText}"
+                               IsVisible="{Binding HasSpeed}" />
+                    <TextBlock Classes="clip-duration"
+                               Text="fx"
+                               IsVisible="{Binding HasEffects}" />
+                </StackPanel>
 
-            <StackPanel Orientation="Horizontal"
-                        Spacing="4"
+                <c:KeyframeStrip x:Name="KeyframeStripControl"
+                                 VerticalAlignment="Bottom"
+                                 IsHitTestVisible="False"
+                                 Keyframes="{Binding Keyframes}"
+                                 PixelsPerSecond="{Binding PixelsPerSecond}"
+                                 IsVisible="{Binding HasKeyframes}" />
+
+                <!-- Смужки обрізки -->
+                <Border Classes="trim-grip trim-left"
+                        HorizontalAlignment="Left"
+                        IsVisible="{Binding ShowGrips}" />
+                <Border Classes="trim-grip trim-right"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Margin="0,2,8,0"
-                        IsHitTestVisible="False">
-                <TextBlock Classes="clip-duration"
-                           Text="{Binding SpeedText}"
-                           IsVisible="{Binding HasSpeed}" />
-                <TextBlock Classes="clip-duration"
-                           Text="fx"
-                           IsVisible="{Binding HasEffects}" />
-            </StackPanel>
+                        IsVisible="{Binding ShowGrips}" />
+            </Grid>
+        </Border>
 
-            <c:KeyframeStrip x:Name="KeyframeStripControl"
-                             VerticalAlignment="Bottom"
-                             IsHitTestVisible="False"
-                             Keyframes="{Binding Keyframes}"
-                             PixelsPerSecond="{Binding PixelsPerSecond}"
-                             IsVisible="{Binding HasKeyframes}" />
-
-            <!-- Смужки обрізки -->
-            <Border Classes="trim-grip trim-left"
-                    HorizontalAlignment="Left"
-                    IsVisible="{Binding ShowGrips}" />
-            <Border Classes="trim-grip trim-right"
-                    HorizontalAlignment="Right"
-                    IsVisible="{Binding ShowGrips}" />
-        </Grid>
-    </Border>
+        <Border Classes="transition-band"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Stretch"
+            Width="{Binding TransitionBandWidth}"
+            Margin="{Binding TransitionBandMargin}"
+            IsHitTestVisible="False"
+            IsVisible="{Binding HasTransition}"
+            ToolTip.Tip="Transition" />
+    </Panel>
 </UserControl>

@@ -107,6 +107,21 @@ namespace MisClipEditor.Domain.Projects
             return clip;
         }
 
+        public ClipTransition? TransitionIn { get; private set; }
+
+        public void SetTransitionIn(ClipTransition? transition)
+        {
+            if (transition is not null)
+            {
+                if (!Enum.IsDefined(transition.Type)
+                    || transition.Duration < TransitionLimits.MinDuration
+                    || transition.Duration > TransitionLimits.MaxDuration)
+                    throw new DomainException("Invalid transition.");
+            }
+
+            TransitionIn = transition;
+        }
+
         public static Clip CreateObject(ObjectContent content, TimeSpan timelineStart, TimeSpan duration) =>
             new(Guid.Empty, timelineStart, TimeSpan.Zero, duration, null, content);
 

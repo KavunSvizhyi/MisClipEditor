@@ -175,7 +175,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Inspector",
                 "Clip settings live in sections on the right side.",
                 [
-                    "The strip on the right is always there. Select a clip and buttons for the sections that fit it appear: Object (text and shapes), Transform, Crop, Animation, Audio and Effects.",
+                    "The strip on the right is always there. Select a clip and buttons for the sections that fit it appear: Object (text and shapes), Transform, Crop, Transition, Animation, Audio and Effects.",
                     "Click a button to open its panel. Click the active button again, or the ✕ in the panel header, to collapse the panel. The clip stays selected.",
                     "Drag the divider between the player and the panel to change its width. The width is remembered when you collapse and reopen the panel.",
                     "If a section does not fit the next clip you select, the first available one opens instead. When a later clip supports the section you chose, it comes back."
@@ -216,6 +216,16 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "A faster clip gets shorter and a slower clip gets longer. The clips after it on the same track move so they keep their distance from the clip's end. Clips on other tracks do not move.",
                     "The sound is retimed too and keeps its pitch. Fades keep their duration, and keyframes stretch together with the clip. A clip with a changed speed shows it (for example 2x) on the timeline.",
                     "Speed is not available for images, text and shapes. Ctrl+Z undoes a whole slider drag at once."
+                ],
+                null),
+
+            new("Transitions",
+                "Blend two neighbouring clips on one track.",
+                [
+                    "Place two clips edge to edge on one track, open the Transitions panel and click a card. The transition is added at the joint of the selected clip, or at the joint nearest to the playhead. A translucent band on the timeline shows where it plays.",
+                    "The transition is centered on the joint: the first clip plays a little past its end and the second one starts a little early, so the clips and the project length do not move. This needs spare source material, so a clip that is already trimmed right up to the end of its file cannot get a transition on that side. Images, text and shapes have unlimited spare material.",
+                    "Select the second clip and open the Transition section on the right to change the type, set the duration (0.1 to 4 s, limited by the available material) or remove the transition. Audio is crossfaded automatically.",
+                    "If you move the clips apart the transition pauses, and it comes back when they touch again. Ctrl+Z undoes every change."
                 ],
                 null),
 

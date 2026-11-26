@@ -25,23 +25,33 @@ namespace MisClipEditor.Infrastructure.Preview
             {
                 if (track.IsMuted) continue;
 
+                var durations = project.GetTransitionDurations(track);
+
                 foreach (var clip in track.Clips)
                 {
-                    if (clip.TimelineEnd <= from) continue;
                     if (clip.IsObject) continue;
 
                     var asset = project.GetAsset(clip.AssetId);
                     if (!asset.HasAudio || clip.AudioRemoved) continue;
 
-                    var offset = from > clip.TimelineStart ? from - clip.TimelineStart : TimeSpan.Zero;
-                    var delay = clip.TimelineStart > from ? clip.TimelineStart - from : TimeSpan.Zero;
+                    durations.TryGetValue(clip.Id, out var d);
+                    var head = d.In / 2;
+                    var tail = d.Out / 2;
+
+                    var extStart = clip.TimelineStart - head;
+                    var extEnd = clip.TimelineEnd + tail;
+                    if (extEnd <= from) continue;   
+
+                    var offset = from > extStart ? from - extStart : TimeSpan.Zero;
+                    var delay = extStart > from ? extStart - from : TimeSpan.Zero;
 
                     var index = inputs.Count;
                     inputs.Add(new FFmpegInput(
                         asset.FilePath,
-                        clip.SourceIn + Scaled(offset, clip.Speed),
-                        Scaled(clip.Duration - offset, clip.Speed)));
-                    chains.Add($"[{index}:a]{Chain(clip, offset, delay)}[a{index}]");
+                        AudioClipFilters.SourceStart(clip, head) + Scaled(offset, clip.Speed),
+                        Scaled(extEnd - extStart - offset, clip.Speed)));
+
+                    chains.Add($"[{index}:a]{AudioClipFilters.Chain(clip, head, tail, d.In, d.Out, offset, delay)}[a{index}]");
                     labels.Add($"[a{index}]");
                 }
             }
@@ -53,37 +63,5 @@ namespace MisClipEditor.Infrastructure.Preview
 
             return new AudioPreviewPlan(inputs, string.Join(";", chains));
         }
-
-        private static string Chain(Clip clip, TimeSpan offset, TimeSpan delay)
-        {
-            var f = new List<string> { "asetpts=PTS-STARTPTS" };
-            f.AddRange(AudioTempo.Filters(clip.Speed));
-            f.Add($"aresample={SampleRate}");
-            f.Add("aformat=sample_fmts=fltp:channel_layouts=stereo");
-
-            if (Math.Abs(clip.Volume - 1.0) > 1e-9)
-                f.Add($"volume={Num(clip.Volume)}");
-
-            f.Add($"asetpts=PTS+{Sec(offset)}/TB");
-
-            foreach (var e in clip.Effects.OfType<FadeInEffect>())
-                f.Add($"afade=t=in:st=0:d={Sec(Clamp(e.Duration, clip))}");
-
-            foreach (var e in clip.Effects.OfType<FadeOutEffect>())
-            {
-                var d = Clamp(e.Duration, clip);
-                f.Add($"afade=t=out:st={Sec(clip.Duration - d)}:d={Sec(d)}");
-            }
-
-            f.Add("asetpts=PTS-STARTPTS");
-
-            var delayMs = (long)Math.Round(delay.TotalMilliseconds);
-            f.Add($"adelay={delayMs}|{delayMs}");
-
-            return string.Join(",", f);
-        }
-
-        private static TimeSpan Clamp(TimeSpan fade, Clip clip) =>
-            fade > clip.Duration ? clip.Duration : fade;
     }
 }

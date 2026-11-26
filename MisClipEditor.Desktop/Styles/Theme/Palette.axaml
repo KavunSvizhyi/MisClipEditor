@@ -45,6 +45,9 @@
 
             <!-- Ключі для анімації -->
             <Color x:Key="ColorKeyframe">#FFD166</Color>
+
+            <!-- Переходи -->
+            <Color x:Key="ColorTransitionBand">#66FFFFFF</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -89,6 +92,9 @@
 
             <!-- Ключі для анімації -->
             <Color x:Key="ColorKeyframe">#E0A100</Color>
+
+            <!-- Переходи -->
+            <Color x:Key="ColorTransitionBand">#66FFFFFF</Color>
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

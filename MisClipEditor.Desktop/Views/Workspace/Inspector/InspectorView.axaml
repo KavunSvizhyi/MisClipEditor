@@ -184,6 +184,36 @@
                                TextWrapping="Wrap" />
                 </StackPanel>
 
+                <!-- Transition -->
+                <StackPanel IsVisible="{Binding TransitionItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
+
+                    <StackPanel Spacing="{DynamicResource SpaceXS}" IsVisible="{Binding ShowTransitionType}">
+                        <TextBlock Text="Type" />
+                        <ComboBox HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding TransitionTypes}"
+                                  SelectedItem="{Binding SelectedTransitionType}"
+                                  IsEnabled="{Binding IsEditable}" />
+                    </StackPanel>
+
+                    <local:ParameterSliderView DataContext="{Binding TransitionDurationParameter}" />
+
+                    <TextBlock Text="{Binding TransitionHint}"
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Text="Audio tracks always use a plain crossfade."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding !ShowTransitionType}" />
+
+                    <Button Content="Remove transition"
+                            Command="{Binding RemoveTransitionCommand}"
+                            IsEnabled="{Binding IsEditable}" />
+                </StackPanel>
+
                 <!-- Audio -->
                 <StackPanel IsVisible="{Binding AudioItem.IsSelected}"
                             Spacing="{DynamicResource SpaceXS}">

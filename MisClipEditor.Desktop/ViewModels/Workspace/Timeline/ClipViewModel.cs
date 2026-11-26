@@ -7,6 +7,7 @@ using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
 using System.Reflection.Metadata;
+using System.Transactions;
 using System.Xml.Linq;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
@@ -36,7 +37,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public ClipViewModel(
             Clip clip, Guid trackId, TrackKind kind, ClipSource source,
-            double pixelsPerSecond, Action<ClipViewModel> select)
+            double pixelsPerSecond, Action<ClipViewModel> select, TransitionState? transition = null)
         {
             Id = clip.Id;
             TrackId = trackId;
@@ -44,7 +45,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             _pixelsPerSecond = pixelsPerSecond;
             _select = select;
 
-            Refresh(clip, source);
+            Refresh(clip, source, transition);
         }
 
         public Guid Id { get; }
@@ -65,6 +66,19 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             ShapeContent => "Shape",
             _ => IsStill ? "Image" : IsVideo ? "Video" : "Audio"
         };
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasTransition))]
+        [NotifyPropertyChangedFor(nameof(TransitionBandWidth))]
+        [NotifyPropertyChangedFor(nameof(TransitionBandMargin))]
+        private TransitionState? _transition;
+
+        public bool HasTransition => Transition is not null;
+
+        public double TransitionBandWidth =>
+            Transition is null ? 0 : Math.Max(Transition.Duration.TotalSeconds * PixelsPerSecond, 2);
+
+        public Avalonia.Thickness TransitionBandMargin => new(-TransitionBandWidth / 2, 0, 0, 0);
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasSpeed))]
@@ -139,6 +153,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [NotifyPropertyChangedFor(nameof(Left))]
         [NotifyPropertyChangedFor(nameof(Width))]
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
+        [NotifyPropertyChangedFor(nameof(TransitionBandWidth))]
+        [NotifyPropertyChangedFor(nameof(TransitionBandMargin))]
         private double _pixelsPerSecond;
 
         [ObservableProperty]
@@ -156,7 +172,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public string DurationText => TimeFormat.Short(Duration);
 
-        public void Refresh(Clip clip, ClipSource source)
+        public void Refresh(Clip clip, ClipSource source, TransitionState? transition)
         {
             Name = source.Name;
             AssetDuration = source.Limit;
@@ -173,6 +189,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             Volume = clip.Volume;
             Transform = clip.Transform;
             Speed = clip.Speed;
+            Transition = transition;
 
             if (!Effects.SequenceEqual(clip.Effects))
                 Effects = clip.Effects.ToArray();
