@@ -496,7 +496,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             var min = clip.IsStill
                 ? previousEnd
-                : Later(previousEnd, Later(TimeSpan.Zero, clip.Start - clip.SourceIn));
+                : Later(previousEnd, Later(TimeSpan.Zero, clip.Start - clip.ToTimeline(clip.SourceIn)));
             var max = Later(min, clip.End - MinClipDuration);
 
             var start = snap ? SnapMove(proposedStart, TimeSpan.Zero, clip.Id) : proposedStart;
@@ -515,7 +515,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 .DefaultIfEmpty(TimeSpan.MaxValue)
                 .Min();
 
-            var sourceLimit = clip.Start + (clip.AssetDuration - clip.SourceIn);
+            var sourceLimit = clip.Start + clip.ToTimeline(clip.AssetDuration - clip.SourceIn);
             var max = Earlier(nextStart, sourceLimit);
             var min = Earlier(clip.Start + MinClipDuration, max);
 
@@ -607,7 +607,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             if (preview.Start == clip.Start) return Task.CompletedTask;
 
-            var sourceIn = clip.IsStill ? TimeSpan.Zero : clip.SourceIn + (preview.Start - clip.Start);
+            var sourceIn = clip.IsStill ? TimeSpan.Zero : clip.SourceIn + clip.ToSource(preview.Start - clip.Start);
             var sourceOut = clip.IsStill ? clip.End - preview.Start : clip.SourceOut;
 
             return TryAsync("Could not trim clip", () =>
@@ -618,7 +618,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             if (preview.Duration == clip.Duration) return Task.CompletedTask;
 
-            var sourceOut = clip.SourceIn + preview.Duration;
+            var sourceOut = clip.SourceIn + clip.ToSource(preview.Duration);
             return TryAsync("Could not trim clip", () =>
                 _clips.Trim(clip.TrackId, clip.Id, clip.SourceIn, sourceOut));
         }

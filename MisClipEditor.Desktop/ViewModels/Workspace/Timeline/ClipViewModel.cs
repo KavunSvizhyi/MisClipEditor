@@ -67,6 +67,17 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         };
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasSpeed))]
+        [NotifyPropertyChangedFor(nameof(SpeedText))]
+        private double _speed = 1;
+
+        public bool HasSpeed => Math.Abs(Speed - 1) > 1e-9;
+        public string SpeedText => $"{Speed:0.##}x";
+
+        public TimeSpan ToTimeline(TimeSpan source) => TimeSpan.FromTicks((long)Math.Round(source.Ticks / Speed));
+        public TimeSpan ToSource(TimeSpan timeline) => TimeSpan.FromTicks((long)Math.Round(timeline.Ticks * Speed));
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasKeyframes))]
         private IReadOnlyList<Keyframe> _keyframes = [];
 
@@ -161,6 +172,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             SourceOut = clip.SourceOut;
             Volume = clip.Volume;
             Transform = clip.Transform;
+            Speed = clip.Speed;
 
             if (!Effects.SequenceEqual(clip.Effects))
                 Effects = clip.Effects.ToArray();

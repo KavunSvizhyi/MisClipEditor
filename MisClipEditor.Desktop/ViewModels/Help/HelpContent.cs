@@ -209,6 +209,16 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 ],
                 null),
 
+            new("Speed",
+                "Make a video or audio clip play slower or faster.",
+                [
+                    "Select one video or audio clip and open the Speed section on the right. Drag the slider between 0.1x and 4x, or use the quick buttons. The reset button returns to 1x.",
+                    "A faster clip gets shorter and a slower clip gets longer. The clips after it on the same track move so they keep their distance from the clip's end. Clips on other tracks do not move.",
+                    "The sound is retimed too and keeps its pitch. Fades keep their duration, and keyframes stretch together with the clip. A clip with a changed speed shows it (for example 2x) on the timeline.",
+                    "Speed is not available for images, text and shapes. Ctrl+Z undoes a whole slider drag at once."
+                ],
+                null),
+
             new("Volume and Tracks",
                 "Adjust audio for an individual clip or an entire track.",
                 [

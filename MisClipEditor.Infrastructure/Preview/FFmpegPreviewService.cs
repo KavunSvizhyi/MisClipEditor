@@ -161,11 +161,11 @@ namespace MisClipEditor.Infrastructure.Preview
             }
             else
             {
-                args.AddRange(["-ss", Sec(clip.SourceIn + offset)]);
+                args.AddRange(["-ss", Sec(clip.SourceIn + Scaled(offset, clip.Speed))]);
             }
 
             if (length is { } span)
-                args.AddRange(["-t", Sec(span + TailMargin)]);
+                args.AddRange(["-t", Sec(Scaled(span + TailMargin, clip.IsStill ? 1 : clip.Speed))]);
 
             args.AddRange(["-i", clip.Path]);
         }

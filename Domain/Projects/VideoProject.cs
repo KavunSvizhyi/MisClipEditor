@@ -36,6 +36,16 @@ namespace MisClipEditor.Domain.Projects
         public Timeline Timeline { get; } = new();
         public IReadOnlyList<MediaAsset> Assets => _assets;
 
+        public void SetClipSpeed(Guid trackId, Guid clipId, double speed)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var clip = track.GetClip(clipId);
+
+            if (clip.IsObject || track.Kind == TrackKind.Text || GetAsset(clip.AssetId).IsStill)
+                throw new DomainException("Speed can only be changed for video and audio clips.");
+
+            track.SetClipSpeed(clipId, speed);
+        }
         public MediaAsset CheckAudioExtraction(Guid trackId, Guid clipId)
         {
             var track = Timeline.GetTrack(trackId);
@@ -77,13 +87,14 @@ namespace MisClipEditor.Domain.Projects
                 var audio = ImportAsset(item.Audio);
 
                 var sourceOut = original.SourceOut < audio.Duration ? original.SourceOut : audio.Duration;
-                var end = original.TimelineStart + (sourceOut - original.SourceIn);
+                var end = original.TimelineStart + original.ToTimelineLength(sourceOut - original.SourceIn);
 
                 var track = Timeline.Tracks.FirstOrDefault(t =>
                                 t.Kind == TrackKind.Audio && !t.IsLocked && t.IsFree(original.TimelineStart, end))
                             ?? Timeline.AddTrack(TrackKind.Audio);
 
                 var clip = new Clip(audio.Id, original.TimelineStart, original.SourceIn, sourceOut);
+                if (original.Speed != 1) clip.SetSpeed(original.Speed);
                 clip.SetVolume(original.Volume);
 
                 foreach (var fade in original.Effects.Where(e => e is FadeInEffect or FadeOutEffect))
@@ -182,7 +193,8 @@ namespace MisClipEditor.Domain.Projects
                 foreach (var template in templates.OrderBy(t => t.Offset))
                 {
                     var clipStart = start + template.Offset;
-                    var clipEnd = clipStart + (template.SourceOut - template.SourceIn);
+                    var clipEnd = clipStart + TimeSpan.FromTicks(
+                        (long)Math.Round((template.SourceOut - template.SourceIn).Ticks / template.Speed));
 
                     var track = FindPasteTrack(template, clipStart, clipEnd);
                     if (track is null)

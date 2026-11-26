@@ -40,12 +40,12 @@ namespace MisClipEditor.Infrastructure.Rendering
                     var index = inputs.Count;
                     inputs.Add(still
                         ? new FFmpegInput(path, TimeSpan.Zero, clip.Duration, Loop: true)
-                        : new FFmpegInput(path, clip.SourceIn, clip.Duration));
+                        : new FFmpegInput(path, clip.SourceIn, clip.SourceOut - clip.SourceIn));
 
                     if (track.Kind != TrackKind.Audio)
                     {
                         chains.Add(
-                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, clip.Keyframes, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart, still)}[v{index}]");
+                            $"[{index}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, clip.Keyframes, s.Width, s.Height, s.FrameRate, TimeSpan.Zero, clip.TimelineStart, still, clip.Speed)}[v{index}]");
 
                         var next = $"vmix{layer++}";
                         chains.Add($"[{current}][v{index}]{ClipVideoFilters.Overlay(clip.Transform, clip.Keyframes, clip.TimelineStart, TimeSpan.Zero)}[{next}]");
@@ -79,12 +79,10 @@ namespace MisClipEditor.Infrastructure.Rendering
 
         private static string AudioChain(Clip clip)
         {
-            var f = new List<string>
-        {
-            "asetpts=PTS-STARTPTS",
-            $"aresample={AudioSampleRate}",
-            "aformat=sample_fmts=fltp:channel_layouts=stereo"
-        };
+            var f = new List<string> { "asetpts=PTS-STARTPTS" };
+            f.AddRange(AudioTempo.Filters(clip.Speed));
+            f.Add($"aresample={AudioSampleRate}");
+            f.Add("aformat=sample_fmts=fltp:channel_layouts=stereo");
 
             if (Math.Abs(clip.Volume - 1.0) > 1e-9)
                 f.Add($"volume={Num(clip.Volume)}");

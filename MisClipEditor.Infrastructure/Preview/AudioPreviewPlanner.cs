@@ -37,7 +37,10 @@ namespace MisClipEditor.Infrastructure.Preview
                     var delay = clip.TimelineStart > from ? clip.TimelineStart - from : TimeSpan.Zero;
 
                     var index = inputs.Count;
-                    inputs.Add(new FFmpegInput(asset.FilePath, clip.SourceIn + offset, clip.Duration - offset));
+                    inputs.Add(new FFmpegInput(
+                        asset.FilePath,
+                        clip.SourceIn + Scaled(offset, clip.Speed),
+                        Scaled(clip.Duration - offset, clip.Speed)));
                     chains.Add($"[{index}:a]{Chain(clip, offset, delay)}[a{index}]");
                     labels.Add($"[a{index}]");
                 }
@@ -53,12 +56,10 @@ namespace MisClipEditor.Infrastructure.Preview
 
         private static string Chain(Clip clip, TimeSpan offset, TimeSpan delay)
         {
-            var f = new List<string>
-        {
-            "asetpts=PTS-STARTPTS",
-            $"aresample={SampleRate}",
-            "aformat=sample_fmts=fltp:channel_layouts=stereo"
-        };
+            var f = new List<string> { "asetpts=PTS-STARTPTS" };
+            f.AddRange(AudioTempo.Filters(clip.Speed));
+            f.Add($"aresample={SampleRate}");
+            f.Add("aformat=sample_fmts=fltp:channel_layouts=stereo");
 
             if (Math.Abs(clip.Volume - 1.0) > 1e-9)
                 f.Add($"volume={Num(clip.Volume)}");

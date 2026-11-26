@@ -9,6 +9,7 @@ using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 {
@@ -47,6 +48,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             TransformOpacity = new EffectParameterViewModel(
                 "Opacity", TransformLimits.MinOpacity * 100, TransformLimits.MaxOpacity * 100, 1, 100, 100,
                 false, PlainPercent, v => transform.SetOpacity(v / 100));
+            SpeedParameter = new EffectParameterViewModel(
+                "Speed", SpeedLimits.Min * 100, SpeedLimits.Max * 100, 1, 100, 100,
+                false, v => $"{v / 100:0.##}x", v => _ = SetSpeedAsync(Math.Round(v) / 100));
 
             CropLeftParameter = CropParameter("Left", CropSide.Left, transform);
             CropTopParameter = CropParameter("Top", CropSide.Top, transform);
@@ -59,7 +63,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             AnimationItem = new InspectorSectionItemViewModel(InspectorSectionKind.Animation, "Animation", "Icon.Keyframe", SelectSection);
             AudioItem = new InspectorSectionItemViewModel(InspectorSectionKind.Audio, "Audio", "Icon.Audio", SelectSection);
             EffectsItem = new InspectorSectionItemViewModel(InspectorSectionKind.Effects, "Effects", "Icon.Effects", SelectSection);
-            Items = [ObjectItem, TransformItem, CropItem, AnimationItem, AudioItem, EffectsItem];
+            SpeedItem = new InspectorSectionItemViewModel(InspectorSectionKind.Speed, "Speed", "Icon.Speed", SelectSection);
+            Items = [ObjectItem, TransformItem, CropItem, AnimationItem, SpeedItem, AudioItem, EffectsItem];
 
             Effects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEffects));
 
@@ -70,6 +75,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
             Refresh();
         }
+
+        public EffectParameterViewModel SpeedParameter { get; }
+        public InspectorSectionItemViewModel SpeedItem { get; }
 
         public ClipTransformViewModel Transform { get; }
         public ObjectInspectorViewModel ObjectEditor { get; }
@@ -147,6 +155,32 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         [RelayCommand]
         private void ClosePanel() => IsPanelOpen = false;
 
+        [RelayCommand]
+        private void SetSpeedPreset(string value) =>
+            SpeedParameter.Value = double.Parse(value, CultureInfo.InvariantCulture) * 100;
+
+        private async Task SetSpeedAsync(double speed)
+        {
+            if (_timeline.SelectedClip is not { } clip) return;
+            if (Math.Abs(clip.Speed - speed) < 1e-9) return;
+
+            try
+            {
+                _clips.SetSpeed(clip.TrackId, clip.Id, speed);
+            }
+            catch (DomainException e)
+            {
+                await _dialogs.ShowErrorAsync("Could not change the speed", e.Message);
+                Refresh();  
+            }
+        }
+
+        private void RefreshSpeed(ClipViewModel? clip)
+        {
+            SpeedParameter.SetFromModel(Math.Round((clip?.Speed ?? 1) * 100));
+            SpeedParameter.IsEditable = IsEditable;
+        }
+
         private static bool IsAvailable(InspectorSectionKind kind, IReadOnlyList<ClipViewModel> clips)
         {
             if (clips.Count == 0) return false;
@@ -158,6 +192,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 InspectorSectionKind.Object => single is { IsObject: true },
                 InspectorSectionKind.Transform or InspectorSectionKind.Crop or InspectorSectionKind.Animation => single is { IsVisual: true },
                 InspectorSectionKind.Audio => clips.All(c => c.HasAudio),
+                InspectorSectionKind.Speed => single is { IsObject: false, IsStill: false },
                 _ => single is not null
             };
         }
@@ -260,6 +295,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
                 RebuildEffects(single);
                 RefreshTransformSliders();
+                RefreshSpeed(single);
                 UpdateSections();
             }
             finally

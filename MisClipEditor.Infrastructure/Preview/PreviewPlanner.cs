@@ -16,7 +16,8 @@ namespace MisClipEditor.Infrastructure.Preview
         IReadOnlyList<ClipEffect> Effects,
         ClipTransform Transform,
         IReadOnlyList<Keyframe> Keyframes,
-        bool IsStill)
+        bool IsStill,
+        double Speed)
     {
         public TimeSpan Duration => TimelineEnd - TimelineStart;
     }
@@ -98,7 +99,7 @@ namespace MisClipEditor.Infrastructure.Preview
 
                     result.Add(new Layered(i, new PreviewClip(
                         clip.Id, path, clip.TimelineStart, clip.TimelineEnd, clip.SourceIn,
-                        clip.Effects.ToArray(), clip.Transform, clip.Keyframes.ToArray(), still)));
+                        clip.Effects.ToArray(), clip.Transform, clip.Keyframes.ToArray(), still, clip.Speed)));
                 }
             }
 

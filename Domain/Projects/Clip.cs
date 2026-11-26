@@ -41,7 +41,38 @@ namespace MisClipEditor.Domain.Projects
 
         public double Volume { get; private set; } = 1.0;
 
-        public TimeSpan Duration => SourceOut - SourceIn;
+        public double Speed { get; private set; } = 1;
+
+        public TimeSpan Duration => ToTimelineLength(SourceOut - SourceIn);
+
+        internal TimeSpan ToTimelineLength(TimeSpan sourceLength) =>
+            TimeSpan.FromTicks((long)Math.Round(sourceLength.Ticks / Speed));
+
+        public void SetSpeed(double speed)
+        {
+            if (!double.IsFinite(speed) || speed < SpeedLimits.Min - 1e-9 || speed > SpeedLimits.Max + 1e-9)
+                throw new DomainException("The speed must be between 0.1x and 4x.");
+            if (IsObject)
+                throw new DomainException("Speed cannot be changed for text and shapes.");
+
+            speed = Math.Clamp(speed, SpeedLimits.Min, SpeedLimits.Max);
+
+            ScaleKeyframes(Speed / speed);
+            Speed = speed;
+        }
+
+        private void ScaleKeyframes(double factor)
+        {
+            if (Math.Abs(factor - 1) < 1e-9) return;
+
+            for (var i = 0; i < _keyframes.Count; i++)
+            {
+                _keyframes[i] = _keyframes[i] with
+                {
+                    Time = TimeSpan.FromTicks((long)Math.Round(_keyframes[i].Time.Ticks * factor))
+                };
+            }
+        }
         public TimeSpan TimelineEnd => TimelineStart + Duration;
 
         public IReadOnlyList<ClipEffect> Effects => _effects;
@@ -58,11 +89,14 @@ namespace MisClipEditor.Domain.Projects
 
         public ClipTemplate ToTemplate(Guid trackId, TrackKind trackKind, TimeSpan offset) =>
             new(trackId, trackKind, AssetId, offset, SourceIn, SourceOut, Volume,
-            _effects.ToArray(), Transform, _keyframes.ToArray(), Content, AudioRemoved);
+                _effects.ToArray(), Transform, _keyframes.ToArray(), Content, AudioRemoved, Speed);
 
         internal static Clip FromTemplate(ClipTemplate template, TimeSpan start)
         {
             var clip = new Clip(template.AssetId, start, template.SourceIn, template.SourceOut, content: template.Content);
+
+            if (template.Speed != 1) clip.SetSpeed(template.Speed);
+
             clip.SetVolume(template.Volume);
             clip.SetTransform(template.Transform, template.Keyframes);
             clip.SetAudioRemoved(template.AudioRemoved);
@@ -171,6 +205,7 @@ namespace MisClipEditor.Domain.Projects
         internal Clip CreateCopy(TimeSpan timelineStart)
         {
             var copy = new Clip(AssetId, timelineStart, SourceIn, SourceOut, content: Content);
+            if (Speed != 1) copy.SetSpeed(Speed);
             copy.SetVolume(Volume);
             copy.SetTransform(Transform, _keyframes);
             copy.SetAudioRemoved(AudioRemoved);
@@ -199,9 +234,12 @@ namespace MisClipEditor.Domain.Projects
         {
             var offset = timelinePosition - TimelineStart;
             if (offset <= TimeSpan.Zero || offset >= Duration)
-                throw new DomainException("Offset should be on the clip.");
+                throw new DomainException("The split point must be inside the clip.");
 
-            var right = new Clip(AssetId, timelinePosition, SourceIn + offset, SourceOut, content: Content);
+            var sourceOffset = TimeSpan.FromTicks((long)Math.Round(offset.Ticks * Speed));
+
+            var right = new Clip(AssetId, timelinePosition, SourceIn + sourceOffset, SourceOut, content: Content);
+            right.Speed = Speed;
             right.SetVolume(Volume);
             right.Transform = Transform;
             right.AudioRemoved = AudioRemoved;
@@ -224,11 +262,10 @@ namespace MisClipEditor.Domain.Projects
                 right._keyframes.AddRange(rightKeys);
             }
 
-            foreach (var e in _effects.Where(e => e is not FadeInEffect))
-                right.AddEffect(e);
+            foreach (var effect in _effects.Where(e => e is not FadeInEffect)) right.AddEffect(effect);
             _effects.RemoveAll(e => e is FadeOutEffect);
 
-            SourceOut = SourceIn + offset;
+            SourceOut = SourceIn + sourceOffset;
             return right;
         }
 

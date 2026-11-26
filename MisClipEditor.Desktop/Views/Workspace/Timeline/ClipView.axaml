@@ -21,13 +21,19 @@
                            IsVisible="{Binding !IsText}" />
             </StackPanel>
 
-            <TextBlock Classes="clip-duration"
-                       Text="fx"
-                       HorizontalAlignment="Right"
-                       VerticalAlignment="Top"
-                       Margin="0,2,8,0"
-                       IsHitTestVisible="False"
-                       IsVisible="{Binding HasEffects}" />
+            <StackPanel Orientation="Horizontal"
+                        Spacing="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,2,8,0"
+                        IsHitTestVisible="False">
+                <TextBlock Classes="clip-duration"
+                           Text="{Binding SpeedText}"
+                           IsVisible="{Binding HasSpeed}" />
+                <TextBlock Classes="clip-duration"
+                           Text="fx"
+                           IsVisible="{Binding HasEffects}" />
+            </StackPanel>
 
             <c:KeyframeStrip x:Name="KeyframeStripControl"
                              VerticalAlignment="Bottom"

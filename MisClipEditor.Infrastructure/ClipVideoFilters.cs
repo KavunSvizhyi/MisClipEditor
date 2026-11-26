@@ -29,10 +29,13 @@ namespace MisClipEditor.Infrastructure
         public static string Chain(
             IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration, ClipTransform transform,
             IReadOnlyList<Keyframe> keyframes, int width, int height, double? fps,
-            TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false)
+            TimeSpan offset, TimeSpan placeAt, bool hasAlpha = false, double speed = 1)
         {
             var motion = Motion.From(transform, keyframes);
-            var f = new List<string> { "setpts=PTS-STARTPTS" };
+            var f = new List<string>
+            {
+                Math.Abs(speed - 1) < Epsilon ? "setpts=PTS-STARTPTS" : $"setpts=(PTS-STARTPTS)/{Num(speed)}"
+            };
 
             if (fps is { } rate)
                 f.Add($"fps={Num(rate)}");

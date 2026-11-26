@@ -22,7 +22,7 @@ namespace MisClipEditor.Infrastructure.Preview
                 var offset = segmentStart - clip.TimelineStart; 
 
                 chains.Add(
-                    $"[{i}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, clip.Keyframes, size.Width, size.Height, fps, offset, TimeSpan.Zero, clip.IsStill)}[v{i}]");
+                    $"[{i}:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, clip.Transform, clip.Keyframes, size.Width, size.Height, fps, offset, TimeSpan.Zero, clip.IsStill, clip.Speed)}[v{i}]");
                 chains.Add($"[{current}][v{i}]{ClipVideoFilters.Overlay(clip.Transform, clip.Keyframes, TimeSpan.Zero, offset)}[m{i}]");
                 current = $"m{i}";
             }
@@ -36,7 +36,7 @@ namespace MisClipEditor.Infrastructure.Preview
             var flips = new ClipTransform(
                 FlipHorizontal: clip.Transform.FlipHorizontal, FlipVertical: clip.Transform.FlipVertical);
 
-            return $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, flips, [], size.Width, size.Height, null, offset, TimeSpan.Zero, clip.IsStill)}," +
+            return $"[0:v]{ClipVideoFilters.Chain(clip.Effects, clip.Duration, flips, [], size.Width, size.Height, null, offset, TimeSpan.Zero, clip.IsStill, clip.Speed)}," +
                    $"format=rgba,pad={size.Width}:{size.Height}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=bgra[vout]";
         }
     }

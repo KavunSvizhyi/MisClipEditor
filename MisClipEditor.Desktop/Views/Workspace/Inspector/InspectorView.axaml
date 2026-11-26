@@ -164,6 +164,26 @@
                                TextWrapping="Wrap" />
                 </StackPanel>
 
+                <!-- Speed -->
+                <StackPanel IsVisible="{Binding SpeedItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
+
+                    <local:ParameterSliderView DataContext="{Binding SpeedParameter}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
+                        <Button Content="0.25x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="0.25" IsEnabled="{Binding IsEditable}" />
+                        <Button Content="0.5x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="0.5" IsEnabled="{Binding IsEditable}" />
+                        <Button Content="1x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="1" IsEnabled="{Binding IsEditable}" />
+                        <Button Content="2x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="2" IsEnabled="{Binding IsEditable}" />
+                        <Button Content="4x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="4" IsEnabled="{Binding IsEditable}" />
+                    </StackPanel>
+
+                    <TextBlock Text="Changing the speed changes the clip length. The clips after it on the same track move to keep their distance from its end. Other tracks do not move. The sound keeps its pitch."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
                 <!-- Audio -->
                 <StackPanel IsVisible="{Binding AudioItem.IsSelected}"
                             Spacing="{DynamicResource SpaceXS}">

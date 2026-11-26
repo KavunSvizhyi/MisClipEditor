@@ -11,6 +11,12 @@ namespace MisClipEditor.Application.Services
 {
     public sealed class ClipService(ProjectSession session, ClipClipboard clipboard)
     {
+        public void SetSpeed(Guid trackId, Guid clipId, double speed)
+        {
+            session.Require().SetClipSpeed(trackId, clipId, speed);
+            session.NotifyChanged($"speed:{clipId}", "Change speed");
+        }
+
         public void FlipMany(IReadOnlyList<ClipRef> targets, bool horizontal)
         {
             EnsureUnlocked(targets);
