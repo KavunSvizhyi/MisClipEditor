@@ -210,6 +210,8 @@
                                IsVisible="{Binding !ShowTransitionType}" />
 
                     <Button Content="Remove transition"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
                             Command="{Binding RemoveTransitionCommand}"
                             IsEnabled="{Binding IsEditable}" />
                 </StackPanel>
