@@ -75,4 +75,23 @@
     <StreamGeometry x:Key="Icon.Crop">M7,3 L7,17 L21,17 M3,7 L17,7 L17,21</StreamGeometry>
     <StreamGeometry x:Key="Icon.Speed">M12,6 A7.5,7.5 0 1 1 11.99,6 M12,3 L12,6 M9.5,3 L14.5,3 M12,9 L12,13.5 L15,15.5</StreamGeometry>
 
+    <!-- Effects -->
+    <StreamGeometry x:Key="Icon.FadeIn">M3,19 L21,19 L21,5 Z M9,19 L9,15 M14,19 L14,12 M18,19 L18,8</StreamGeometry>
+    <StreamGeometry x:Key="Icon.FadeOut">M3,5 L3,19 L21,19 Z M6,19 L6,8 M10,19 L10,12 M15,19 L15,15</StreamGeometry>
+    <StreamGeometry x:Key="Icon.ColorAdjust">M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 M12,3 L12,21 M12,8 L17,8 M12,12 L20,12 M12,16 L17,16</StreamGeometry>
+
+    <!-- Transitions -->
+    <StreamGeometry x:Key="Icon.TrCross">M3,6 L15,6 L15,18 L3,18 Z M9,6 L21,6 L21,18 L9,18 Z</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrDip">M4,5 L20,5 L20,19 L4,19 Z M4,19 L11,5 M9,19 L16,5 M14,19 L20,7</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrWipeLeft">M4,5 L20,5 L20,19 L4,19 Z M12,5 L12,19 M10,12 L6,12 M8,10 L6,12 L8,14</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrWipeRight">M4,5 L20,5 L20,19 L4,19 Z M12,5 L12,19 M14,12 L18,12 M16,10 L18,12 L16,14</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrWipeUp">M4,5 L20,5 L20,19 L4,19 Z M4,12 L20,12 M12,10 L12,6.5 M10,8.5 L12,6.5 L14,8.5</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrWipeDown">M4,5 L20,5 L20,19 L4,19 Z M4,12 L20,12 M12,14 L12,17.5 M10,15.5 L12,17.5 L14,15.5</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrSlideLeft">M3,4 L11,4 L11,14 L3,14 Z M13,4 L21,4 L21,14 L13,14 Z M19,19 L5,19 M8,16.5 L5,19 L8,21.5</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrSlideRight">M3,4 L11,4 L11,14 L3,14 Z M13,4 L21,4 L21,14 L13,14 Z M5,19 L19,19 M16,16.5 L19,19 L16,21.5</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrSlideUp">M3,3 L15,3 L15,10 L3,10 Z M3,14 L15,14 L15,21 L3,21 Z M19,20 L19,4 M16.5,7 L19,4 L21.5,7</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrSlideDown">M3,3 L15,3 L15,10 L3,10 Z M3,14 L15,14 L15,21 L3,21 Z M19,4 L19,20 M16.5,17 L19,20 L21.5,17</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrCircleOpen">M3,5 L21,5 L21,19 L3,19 Z M12,9 A3,3 0 1 1 12,15 A3,3 0 1 1 12,9</StreamGeometry>
+    <StreamGeometry x:Key="Icon.TrCircleClose">M3,5 L21,5 L21,19 L3,19 Z M12,6 A6,6 0 1 1 12,18 A6,6 0 1 1 12,6 M12,10.5 A1.5,1.5 0 1 1 12,13.5 A1.5,1.5 0 1 1 12,10.5</StreamGeometry>
+
 </ResourceDictionary>

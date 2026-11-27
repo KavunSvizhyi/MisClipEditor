@@ -13,6 +13,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         public TransitionType Type => option.Type;
         public string Title => option.Title;
         public string Description => option.Description;
+        public string IconKey => option.IconKey;
 
         private bool CanAdd() => canAdd();
 

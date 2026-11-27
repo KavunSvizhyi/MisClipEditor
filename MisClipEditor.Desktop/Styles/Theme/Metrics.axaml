@@ -114,6 +114,7 @@
     <x:Double x:Key="HelpImageMaxHeight">380</x:Double>
     <x:Double x:Key="HelpShortcutKeyColumn">240</x:Double>
     <Thickness x:Key="PaddingKeycap">8,2</Thickness>
+    <x:Double x:Key="HelpVideoWidth">420</x:Double>
 
     <!-- Налаштування -->
     <x:Double x:Key="SettingsDialogWidth">580</x:Double>

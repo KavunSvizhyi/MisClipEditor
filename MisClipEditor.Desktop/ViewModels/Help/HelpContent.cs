@@ -6,7 +6,7 @@ using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Help
 {
-    public sealed record HelpTopic(string Title, string Summary, string[] Steps, string? Image);
+    public sealed record HelpTopic(string Title, string Summary, string[] Steps, string? Video);
 
     public sealed record ShortcutItem(string Gesture, string Description);
 
@@ -24,7 +24,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
                     "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
                 ],
-                "Kile.png"),
+                "ha.mp4"),
 
             new("Autosave and recovery",
                 "Unsaved changes survive a crash or power loss.",
@@ -35,7 +35,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The autosave is deleted only when you press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
                 ],
-                "ha.gif"),
+                "Solitude.mp4"),
 
             new("Importing Files",
                 "Import video and audio into the project before adding them to the timeline.",

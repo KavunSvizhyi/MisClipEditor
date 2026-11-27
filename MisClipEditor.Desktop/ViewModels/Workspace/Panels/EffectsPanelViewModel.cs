@@ -35,22 +35,19 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
         private IReadOnlyList<EffectTileViewModel> BuildItems() =>
         [
             new EffectTileViewModel(
-            "Fade In",
-            "Gradually fades in the clip's video and audio. Set the duration (up to 4 s) in the inspector.",
-            typeof(FadeInEffect), new FadeInEffect(TimeSpan.FromSeconds(1)),
-            videoOnly: false, AddAsync, CanAdd, IsApplied),
+                "Fade in", "Gradually fades in the clip's video and audio. Set the duration (up to 4 s) in the inspector.", "Icon.FadeIn",
+                typeof(FadeInEffect), new FadeInEffect(TimeSpan.FromSeconds(1)),
+                videoOnly: false, AddAsync, CanAdd, IsApplied),
 
-        new EffectTileViewModel(
-            "Fade Out",
-            "Gradually fades out the clip's video and audio. Set the duration (up to 4 s) in the inspector.",
-            typeof(FadeOutEffect), new FadeOutEffect(TimeSpan.FromSeconds(1)),
-            videoOnly: false, AddAsync, CanAdd, IsApplied),
+            new EffectTileViewModel(
+                "Fade out", "Gradually fades out the clip's video and audio. Set the duration (up to 4 s) in the inspector.", "Icon.FadeOut",
+                typeof(FadeOutEffect), new FadeOutEffect(TimeSpan.FromSeconds(1)),
+                videoOnly: false, AddAsync, CanAdd, IsApplied),
 
-        new EffectTileViewModel(
-            "Color Adjustment",
-            "Adjust brightness, contrast, and saturation. Video only. Configure the values in the inspector.",
-            typeof(ColorAdjustEffect), new ColorAdjustEffect(),
-            videoOnly: true, AddAsync, CanAdd, IsApplied)
+            new EffectTileViewModel(
+                "Color adjust", "Adjust brightness, contrast, and saturation. Video only. Configure the values in the inspector.", "Icon.ColorAdjust",
+                typeof(ColorAdjustEffect), new ColorAdjustEffect(),
+                videoOnly: true, AddAsync, CanAdd, IsApplied)
         ];
 
         private IReadOnlyList<ClipViewModel> Selected => _timeline.SelectedClips;
