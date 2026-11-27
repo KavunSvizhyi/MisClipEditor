@@ -17,7 +17,8 @@
 
             <TextBlock Text="Settings"
                        FontSize="{DynamicResource FontSizeTitle}"
-                       FontWeight="SemiBold" />
+                       FontWeight="SemiBold" 
+                       Margin="18 0 0 0"/>
 
             <!-- Вигляд -->
             <Border Classes="card">
@@ -35,7 +36,7 @@
                     <StackPanel Spacing="{DynamicResource SpaceXS}">
                         <TextBlock Text="Accent color" Classes="secondary" />
 
-                        <ItemsControl ItemsSource="{Binding Accents}">
+                        <ItemsControl ItemsSource="{Binding Accents}" HorizontalAlignment="Center">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -75,6 +76,8 @@
                 </StackPanel>
             </Border>
 
+            <Separator />
+
             <!-- FFmpeg -->
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">
@@ -112,6 +115,8 @@
                 </StackPanel>
             </Border>
 
+            <Separator />
+
             <!-- Експорт -->
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">
@@ -137,6 +142,8 @@
                 </StackPanel>
             </Border>
 
+            <Separator />
+
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">
 
@@ -152,6 +159,8 @@
 
                 </StackPanel>
             </Border>
+
+            <Separator />
 
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">
@@ -181,6 +190,8 @@
                 </StackPanel>
             </Border>
 
+            <Separator />
+
             <!-- Проксі -->
             <Border Classes="card">
                 <StackPanel Spacing="{DynamicResource SpaceM}">
@@ -208,7 +219,9 @@
                 </StackPanel>
             </Border>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal" 
+                        HorizontalAlignment="Right"
+                        Margin="0 0 20 0">
                 <Button Content="Close"
                         Classes="primary"
                         IsDefault="True"
