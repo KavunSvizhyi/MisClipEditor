@@ -24,7 +24,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Open a saved project with “Open Project…” or by selecting it in Recent Projects.",
                     "Select the logo in the upper-left corner to return to the start page. If there are unsaved changes, the application will ask what to do with them."
                 ],
-                "ha.mp4"),
+                "creating.mp4"),
 
             new("Autosave and recovery",
                 "Unsaved changes survive a crash or power loss.",
@@ -35,7 +35,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The autosave is deleted only when you press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
                 ],
-                "Solitude.mp4"),
+                "autosave.mp4"),
 
             new("Importing Files",
                 "Import video and audio into the project before adding them to the timeline.",
@@ -45,7 +45,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "A green checkmark in the corner of a tile means that the file is used on the timeline.",
                     "To remove a file from the project, select its tile and press Delete or right-click and select “Remove from Project.” Files used on the timeline cannot be removed."
                 ],
-                "media-import.png"),
+                "import.mp4"),
 
             new("Missing Files",
                 "If media files are moved or deleted, you can relink them without losing your edits.",
@@ -56,7 +56,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The new file must be the same type and at least as long as the portion used in the project. All clips, effects, and positions remain unchanged.",
                     "Export is unavailable while media used by the project is missing. The export window lists the missing files."
                 ],
-                null),
+                "recovery.mp4"),
 
             new("Images",
                 "Photos and images are imported like other files and placed on video tracks.",
@@ -65,7 +65,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag an image onto a video track. Images are 5 seconds long by default; adjust the duration by trimming either edge of the clip.",
                     "You can move, scale, rotate, crop, and adjust the opacity of an image. You can also apply fade-in and fade-out effects, just like with video."
                 ],
-                null),
+                "image.mp4"),
 
             new("Text and Shapes",
                 "Use the Objects tab to add text, rectangles, and ellipses.",
@@ -76,7 +76,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Canvas Width and Canvas Height set the object’s dimensions. You can then move, scale, rotate, and crop it in the player, just like video.",
                     "Upper tracks are layered above lower tracks. To select a smaller object layered over a larger one, click it in the player."
                 ],
-                null),
+                "object.mp4"),
 
             new("Adding Clips to the Timeline",
                 "Video goes on video tracks; audio goes on audio tracks.",
@@ -86,7 +86,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Alternatively, right-click a tile and select “Add to Timeline.” The clip is added to the end of the first available track.",
                     "Hold Alt to disable snapping to nearby clips and the playhead."
                 ],
-                "add-to-timeline.png"),
+                "adding.mp4"),
 
             new("Creating Tracks",
                 "Create additional tracks by dragging.",
@@ -97,7 +97,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Upper video tracks cover lower ones. To remove an empty or unlocked track, right-click its header.",
                     "Moving a track’s last clip to another track removes the now-empty track. Double-click a track header to rename it."
                 ],
-                "new-track.png"),
+                "track.mp4"),
 
             new("Moving and Trimming Clips",
                 "Move and shorten clips with the mouse.",
@@ -106,7 +106,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Point to either edge of a clip (↔ appears) and drag to trim it. A clip cannot be longer than its source file.",
                     "If a clip is very narrow, its trim handles are hidden. Zoom in on the timeline."
                 ],
-                "move-trim.png"),
+                "trim.mp4"),
 
             new("Splitting, Duplicating and Deleting Clips",
                 "Split a clip at the desired position.",
@@ -116,7 +116,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Ctrl+D (or the ⧉ button) duplicates the selected clip. The copy is placed immediately to its right, and later clips on that track shift by the copy’s duration. The copy retains its effects, volume, and transform.",
                     "Delete the selected clip with 🗑 or the Delete key."
                 ],
-                "split.png"),
+                "delete.mp4"),
 
             new("Selecting several clips",
                 "Work with a group of clips at once.",
@@ -127,7 +127,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Only the actions that fit every selected clip are available. For example, color adjust needs all clips to be on video tracks, volume needs audio in all of them, and delete, duplicate, cut and split need unlocked tracks.",
                     "With several clips selected the inspector shows only the sections that fit all of them (Audio). Effects from the left panel are added to every selected clip."
                 ],
-                null),
+                "selection.mp4"),
 
             new("Flip and extract audio",
                 "Mirror clips and pull the sound out of a video.",
@@ -136,7 +136,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Select video clips with sound and press Ctrl+E (or the speaker button on the toolbar) to extract the audio. The sound is copied to a separate audio file without re-encoding, added to the Media panel and placed on the first free audio track at the same position. The video clip becomes completely silent.",
                     "Extracted audio files are stored in %LOCALAPPDATA%\\VideoEditor\\extracted-audio. Ctrl+Z undoes the whole extraction at once."
                 ],
-                null),
+                "flip.mp4"),
 
             new("Copy and paste",
                 "Clips can be copied and pasted at the playhead.",
@@ -145,7 +145,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Each clip goes back to its original track if it is free there. Otherwise it goes to the first free track of the same type, or to a new track.",
                     "The clipboard belongs to the project: copied clips cannot be pasted into another project."
                 ],
-                null),
+                "copy.mp4"),
 
             new("Gaps",
                 "Empty space on a track can be removed.",
@@ -153,7 +153,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Hover an empty space between clips (or between the start of the track and the first clip). It lights up and shows a trash button. Click it to move all clips to the right of the gap on this track to the left.",
                     "The button at the left of the timeline toolbar removes all gaps on every unlocked track. Each track is closed separately, so clips on different tracks that were in sync may drift apart."
                 ],
-                null),
+                "gap.mp4"),
 
             new("Zooming and Scrolling",
                 "Zoom in on the timeline down to individual frames.",
@@ -162,7 +162,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Shift + scroll moves the timeline horizontally.",
                     "Ctrl + scroll over the tracks to zoom. The time under the pointer stays in place."
                 ],
-                "zoom.png"),
+                "scroll.png"),
 
             new("Effects",
                 "Apply effects to the selected clip.",
@@ -172,7 +172,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The button beside a slider resets it to its default value. Select ✕ next to an effect to remove it.",
                     "Color Adjustment is available for video only, and each effect can be added to a clip once."
                 ],
-                "effects.png"),
+                "effect.mp4"),
 
             new("Inspector",
                 "Clip settings live in sections on the right side.",
@@ -183,7 +183,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag the divider between the player and the panel to change its width. The width is remembered when you collapse and reopen the panel.",
                     "If a section does not fit the next clip you select, the first available one opens instead. When a later clip supports the section you chose, it comes back."
                 ],
-                null),
+                "inspector.mp4"),
 
             new("Position, Scale, Rotation, Opacity, and Cropping",
                 "A video clip is an object in the frame that you can move, scale, rotate, crop, and make transparent.",
@@ -196,7 +196,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "A smaller or transparent clip on an upper video track reveals lower tracks through empty areas, allowing picture-in-picture and overlays.",
                     "These controls are available only for clips on video tracks. The frame is hidden during playback."
                 ],
-                null),
+                "rotation.mp4"),
 
             new("Keyframes",
                 "Position, scale, rotation, and opacity can change over time.",
@@ -210,7 +210,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Drag a yellow diamond on the clip to change when its keyframe happens. It cannot pass the neighboring keyframes or leave the clip, and Alt turns off snapping to the clip edges and the playhead. Clicking a diamond moves the playhead to that keyframe.",
                     "Clip cropping is not animated; it remains the same throughout the clip."
                 ],
-                null),
+                "animation.mp4"),
 
             new("Speed",
                 "Make a video or audio clip play slower or faster.",
@@ -220,7 +220,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The sound is retimed too and keeps its pitch. Fades keep their duration, and keyframes stretch together with the clip. A clip with a changed speed shows it (for example 2x) on the timeline.",
                     "Speed is not available for images, text and shapes. Ctrl+Z undoes a whole slider drag at once."
                 ],
-                null),
+                "speed.mp4"),
 
             new("Transitions",
                 "Blend two neighbouring clips on one track.",
@@ -231,7 +231,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Select the second clip and open the Transition section on the right to change the type, set the duration (0.1 to 4 s, limited by the available material) or remove the transition. Audio is crossfaded automatically.",
                     "If you move the clips apart the transition pauses, and it comes back when they touch again. Ctrl+Z undoes every change."
                 ],
-                null),
+                "transition.mp4"),
 
             new("Volume and Tracks",
                 "Adjust audio for an individual clip or an entire track.",
@@ -240,7 +240,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "🔇 in a track header mutes its audio, including audio from video clips on that track.",
                     "🔒 locks a track so its clips cannot be moved, trimmed, or changed."
                 ],
-                "volume.png"),
+                "block.mp4"),
 
             new("Preview",
                 "The player shows how the finished video will look.",
@@ -249,7 +249,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "The audio button below the player mutes preview audio only. It does not affect exports.",
                     "Preview quality is reduced and playback may stutter with demanding sources (such as 4K). This does not affect exports."
                 ],
-                "player.png"),
+                "player.mp4"),
 
             new("Proxies for Preview",
                 "Smaller copies of demanding videos make playback smoother.",
@@ -259,7 +259,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Exports always use the original files, so proxies do not affect the quality of the finished video.",
                     "In Settings, you can disable proxies, enable them for all videos (useful for demanding codecs such as HEVC, even at Full HD), and clear the cache."
                 ],
-                null),
+                "proxi.mp4"),
 
             new("Saving and Undoing Changes",
                 "You can undo changes at any time.",
@@ -268,7 +268,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Ctrl+Z undoes the last change; Ctrl+Shift+Z or Ctrl+Y redoes it. Dragging a slider counts as one change.",
                     "The “Unsaved” indicator disappears when you undo all changes made since the last save."
                 ],
-                "save-undo.png"),
+                "save.mp4"),
 
             new("Export",
                 "Create a finished video from the entire timeline.",
@@ -278,7 +278,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "Export progress and the estimated remaining time are displayed. Cancel Export stops the process and removes the incomplete output.",
                     "When the export finishes, Show in Folder opens the file in your file manager."
                 ],
-                "export.png"),
+                "export.mp4"),
 
             new("Settings",
                 "Configure the appearance and FFmpeg location in one window.",
@@ -288,7 +288,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "FFmpeg folder: if ffmpeg and ffprobe are in a different location, select it with Browse…. The application checks that both tools can start.",
                     "Export folder: this location is suggested first. If it is not set, the project folder is used."
                 ],
-                null)
+                "settings.mp4")
         ];
 
         public static IReadOnlyList<ShortcutGroup> ShortcutGroups { get; } =
