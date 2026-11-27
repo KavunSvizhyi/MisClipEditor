@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using System.Diagnostics;
 using TrackKind = MisClipEditor.Domain.Projects.TrackKind;
+using TransitionJoint = MisClipEditor.Domain.Projects.TransitionJoint;
 
 namespace MisClipEditor.Desktop.Views.Workspace.Timeline
 {
@@ -29,7 +30,7 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private readonly List<Border> _groupGhosts = [];
         private int _keyframeIndex = -1;
         private TimeSpan? _keyframeTime;
-
+        private TransitionJoint? _transitionTarget;
         private ClipPreview? _dropPreview;
 
         public TimelineView()
@@ -599,7 +600,28 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         {
             if (AssetDragHub.Item is not { } item || DataContext is not TimelineViewModel timeline) return;
 
-            if (!TryGetContentPoint(windowPoint, out var point))
+            var inside = TryGetContentPoint(windowPoint, out var point);
+
+            if (item is TransitionDragItem)
+            {
+                _dropPreview = null;
+                HideGhost();
+
+                if (inside)
+                {
+                    var row = SlotAt(point.Y, timeline.Tracks, allowNewTrack: false).TrackIndex;
+                    _transitionTarget = timeline.FindTransitionJoint(row, Time(point.X / timeline.PixelsPerSecond));
+                }
+                else
+                {
+                    _transitionTarget = null;
+                }
+
+                timeline.ShowTransitionDrop(_transitionTarget);
+                return;
+            }
+
+            if (!inside)
             {
                 _dropPreview = null;
                 HideGhost();
@@ -616,15 +638,28 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         {
             var item = AssetDragHub.Item; 
             var preview = _dropPreview;
+            var joint = _transitionTarget;
 
             _dropPreview = null;
+            _transitionTarget = null;
             HideGhost();
 
-            if (item is null || preview is not { IsValid: true } || DataContext is not TimelineViewModel timeline)
-                return;
+            if (DataContext is not TimelineViewModel timeline) return;
 
             try
             {
+                if (item is TransitionDragItem transition)
+                {
+                    timeline.ClearTransitionDrop();
+
+                    if (joint is not null)
+                        await timeline.CommitTransitionDropAsync(joint, transition.Card.Type);
+
+                    return;
+                }
+
+                if (item is null || preview is not { IsValid: true }) return;
+
                 await timeline.CommitDropAsync(item, preview);
             }
             catch (Exception ex)
@@ -636,7 +671,11 @@ namespace MisClipEditor.Desktop.Views.Workspace.Timeline
         private void OnAssetCancelled()
         {
             _dropPreview = null;
+            _transitionTarget = null;
             HideGhost();
+
+            if (DataContext is TimelineViewModel timeline)
+                timeline.ClearTransitionDrop();
         }
 
         private bool TryGetContentPoint(Point windowPoint, out Point contentPoint)

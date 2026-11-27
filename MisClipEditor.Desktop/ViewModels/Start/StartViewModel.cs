@@ -73,6 +73,12 @@ namespace MisClipEditor.Desktop.ViewModels.Start
         public bool HasRecent => Recent.Count > 0;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasAutosaveNote))]
+        private string _autosaveNote = string.Empty;
+
+        public bool HasAutosaveNote => AutosaveNote.Length > 0;
+
+        [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
         private string _projectName = DefaultName;
 
@@ -119,7 +125,7 @@ namespace MisClipEditor.Desktop.ViewModels.Start
         {
             var confirmed = await _dialogs.ConfirmAsync(
                 "Discard autosave",
-                $"The autosaved changes of \"{AutosaveTitle}\" will be deleted. This cannot be undone.",
+                $"The autosaved copy of \"{AutosaveTitle}\" will be deleted. This cannot be undone.",
                 "Discard");
 
             if (confirmed)
@@ -130,6 +136,7 @@ namespace MisClipEditor.Desktop.ViewModels.Start
         {
             if (_autosave.Info is not { } info)
             {
+                AutosaveNote = string.Empty;
                 HasAutosave = false;
                 AutosaveTitle = string.Empty;
                 AutosaveTime = string.Empty;
@@ -142,6 +149,9 @@ namespace MisClipEditor.Desktop.ViewModels.Start
             AutosaveTitle = info.ProjectName;
             AutosaveTime = RelativeTime.Format(info.SavedAt);
             AutosaveSource = info.OriginalPath is { } path ? Path.GetFileName(path) : "Never saved";
+            AutosaveNote = info.IsOlderThanSavedFile()
+                ? "The project file was saved after this autosave. The autosave opens as a new unsaved project, so your saved file stays untouched."
+                : string.Empty;
 
             _ = LoadAutosaveThumbnailAsync(info.OriginalPath);
         }

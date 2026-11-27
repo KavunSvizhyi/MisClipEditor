@@ -157,7 +157,7 @@
                 <StackPanel Spacing="{DynamicResource SpaceM}">
 
                     <TextBlock Text="Autosave" FontWeight="SemiBold" />
-                    <TextBlock Text="While a project has unsaved changes, a separate copy is saved in the background. It does not touch your project file. If the app closes unexpectedly, you can restore it from the start page."
+                    <TextBlock Text="While a project has unsaved changes, a separate copy is saved in the background. It does not touch your project file. The latest autosave stays on the start page until the next autosave replaces it or you discard it."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
@@ -173,7 +173,7 @@
                                   SelectedItem="{Binding SelectedAutosaveInterval}" />
                     </StackPanel>
 
-                    <TextBlock Text="Turning autosave off keeps the existing autosave file. Delete it with Discard autosave on the start page."
+                    <TextBlock Text="Turning autosave off keeps the existing autosave. Delete it with Discard autosave on the start page."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />

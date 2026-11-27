@@ -36,6 +36,151 @@ namespace MisClipEditor.Domain.Projects
         public Timeline Timeline { get; } = new();
         public IReadOnlyList<MediaAsset> Assets => _assets;
 
+        private static readonly TimeSpan JointTolerance = TimeSpan.FromMilliseconds(2);
+
+        private static Clip? PreviousAdjacent(Track track, Clip clip)
+        {
+            Clip? previous = null;
+
+            foreach (var c in track.Clips)
+            {
+                if (c == clip) break;
+                previous = c;
+            }
+
+            return previous is not null && (clip.TimelineStart - previous.TimelineEnd).Duration() <= JointTolerance
+                ? previous
+                : null;
+        }
+
+        private static TimeSpan MaxDuration(Clip from, Clip to)
+        {
+            var limit = Math.Min(Math.Min(from.Duration.Ticks, to.Duration.Ticks), TransitionLimits.MaxDuration.Ticks);
+            return TimeSpan.FromTicks(Math.Max(0, limit));
+        }
+
+        public TimeSpan MaxTransitionDuration(Guid trackId, Guid toClipId)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var to = track.GetClip(toClipId);
+            var from = PreviousAdjacent(track, to);
+
+            return from is null ? TimeSpan.Zero : MaxDuration(from, to);
+        }
+
+        public IReadOnlyList<TransitionLink> GetTransitionLinks(Track track)
+        {
+            var links = new List<TransitionLink>();
+
+            for (var i = 1; i < track.Clips.Count; i++)
+            {
+                var from = track.Clips[i - 1];
+                var to = track.Clips[i];
+
+                if (to.TransitionIn is not { } stored) continue;
+                if ((to.TimelineStart - from.TimelineEnd).Duration() > JointTolerance) continue;
+
+                var duration = stored.Duration < MaxDuration(from, to) ? stored.Duration : MaxDuration(from, to);
+                if (duration < TransitionLimits.MinDuration) continue;
+
+                links.Add(new TransitionLink(from, to, stored.Type, duration));
+            }
+
+            return links;
+        }
+
+        public Dictionary<Guid, (TimeSpan In, TimeSpan Out)> GetTransitionDurations(Track track)
+        {
+            var result = new Dictionary<Guid, (TimeSpan In, TimeSpan Out)>();
+
+            foreach (var link in GetTransitionLinks(track))
+            {
+                result[link.From.Id] = (result.GetValueOrDefault(link.From.Id).In, link.Duration);
+                result[link.To.Id] = (link.Duration, result.GetValueOrDefault(link.To.Id).Out);
+            }
+
+            return result;
+        }
+
+        public IReadOnlyList<TransitionJoint> GetTransitionJoints()
+        {
+            var joints = new List<TransitionJoint>();
+
+            foreach (var track in Timeline.Tracks)
+            {
+                if (track.IsLocked) continue;
+
+                for (var i = 1; i < track.Clips.Count; i++)
+                {
+                    var from = track.Clips[i - 1];
+                    var to = track.Clips[i];
+
+                    if ((to.TimelineStart - from.TimelineEnd).Duration() > JointTolerance) continue;
+
+                    var max = MaxDuration(from, to);
+                    if (max >= TransitionLimits.MinDuration)
+                        joints.Add(new TransitionJoint(track.Id, from.Id, to.Id, to.TimelineStart, max));
+                }
+            }
+
+            return joints;
+        }
+
+        private (Track Track, Clip To, Clip From) ResolveJoint(Guid trackId, Guid toClipId)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var to = track.GetClip(toClipId);
+            var from = PreviousAdjacent(track, to) ?? throw new DomainException("There is no clip right before this one.");
+
+            return (track, to, from);
+        }
+
+        private static TransitionType Coerce(Track track, TransitionType type) =>
+            track.Kind == TrackKind.Audio ? TransitionType.CrossDissolve : type;
+
+        public void AddTransition(Guid trackId, Guid toClipId, TransitionType type)
+        {
+            var (track, to, from) = ResolveJoint(trackId, toClipId);
+
+            var max = MaxDuration(from, to);
+            if (max < TransitionLimits.MinDuration)
+                throw new DomainException("The clips are too short for a transition.");
+
+            var duration = max < TimeSpan.FromSeconds(1) ? max : TimeSpan.FromSeconds(1);
+            track.SetClipTransitionIn(toClipId, new ClipTransition(Coerce(track, type), duration));
+        }
+
+        public void UpdateTransition(Guid trackId, Guid toClipId, TransitionType type, TimeSpan duration)
+        {
+            var (track, to, from) = ResolveJoint(trackId, toClipId);
+
+            if (to.TransitionIn is null)
+                throw new DomainException("There is no transition here.");
+
+            var max = MaxDuration(from, to);
+            if (max < TransitionLimits.MinDuration)
+                throw new DomainException("The clips are too short for a transition.");
+
+            var clamped = duration < TransitionLimits.MinDuration ? TransitionLimits.MinDuration
+                : duration > max ? max
+                : duration;
+
+            track.SetClipTransitionIn(toClipId, new ClipTransition(Coerce(track, type), clamped));
+        }
+
+        public void RemoveTransition(Guid trackId, Guid toClipId) =>
+            Timeline.GetTrack(trackId).SetClipTransitionIn(toClipId, null);
+
+        public void SetClipSpeed(Guid trackId, Guid clipId, double speed)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var clip = track.GetClip(clipId);
+
+            if (clip.IsObject || track.Kind == TrackKind.Text || GetAsset(clip.AssetId).IsStill)
+                throw new DomainException("Speed can only be changed for video and audio clips.");
+
+            track.SetClipSpeed(clipId, speed);
+        }
         public MediaAsset CheckAudioExtraction(Guid trackId, Guid clipId)
         {
             var track = Timeline.GetTrack(trackId);
@@ -77,13 +222,14 @@ namespace MisClipEditor.Domain.Projects
                 var audio = ImportAsset(item.Audio);
 
                 var sourceOut = original.SourceOut < audio.Duration ? original.SourceOut : audio.Duration;
-                var end = original.TimelineStart + (sourceOut - original.SourceIn);
+                var end = original.TimelineStart + original.ToTimelineLength(sourceOut - original.SourceIn);
 
                 var track = Timeline.Tracks.FirstOrDefault(t =>
                                 t.Kind == TrackKind.Audio && !t.IsLocked && t.IsFree(original.TimelineStart, end))
                             ?? Timeline.AddTrack(TrackKind.Audio);
 
                 var clip = new Clip(audio.Id, original.TimelineStart, original.SourceIn, sourceOut);
+                if (original.Speed != 1) clip.SetSpeed(original.Speed);
                 clip.SetVolume(original.Volume);
 
                 foreach (var fade in original.Effects.Where(e => e is FadeInEffect or FadeOutEffect))
@@ -182,7 +328,8 @@ namespace MisClipEditor.Domain.Projects
                 foreach (var template in templates.OrderBy(t => t.Offset))
                 {
                     var clipStart = start + template.Offset;
-                    var clipEnd = clipStart + (template.SourceOut - template.SourceIn);
+                    var clipEnd = clipStart + TimeSpan.FromTicks(
+                        (long)Math.Round((template.SourceOut - template.SourceIn).Ticks / template.Speed));
 
                     var track = FindPasteTrack(template, clipStart, clipEnd);
                     if (track is null)

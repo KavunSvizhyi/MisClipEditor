@@ -7,6 +7,7 @@ using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
 using System.Reflection.Metadata;
+using System.Transactions;
 using System.Xml.Linq;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
@@ -36,7 +37,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public ClipViewModel(
             Clip clip, Guid trackId, TrackKind kind, ClipSource source,
-            double pixelsPerSecond, Action<ClipViewModel> select)
+            double pixelsPerSecond, Action<ClipViewModel> select, TransitionState? transition = null,
+            TimeSpan transitionIn = default, TimeSpan transitionOut = default)
         {
             Id = clip.Id;
             TrackId = trackId;
@@ -44,7 +46,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             _pixelsPerSecond = pixelsPerSecond;
             _select = select;
 
-            Refresh(clip, source);
+            Refresh(clip, source, transition, transitionIn, transitionOut);
         }
 
         public Guid Id { get; }
@@ -65,6 +67,39 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             ShapeContent => "Shape",
             _ => IsStill ? "Image" : IsVideo ? "Video" : "Audio"
         };
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(TransitionInWidth))]
+        [NotifyPropertyChangedFor(nameof(HasTransitionIn))]
+        private TimeSpan _transitionInDuration;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(TransitionOutWidth))]
+        [NotifyPropertyChangedFor(nameof(HasTransitionOut))]
+        private TimeSpan _transitionOutDuration;
+
+        public bool HasTransitionIn => TransitionInDuration > TimeSpan.Zero;
+        public bool HasTransitionOut => TransitionOutDuration > TimeSpan.Zero;
+
+        public double TransitionInWidth => Math.Min(TransitionInDuration.TotalSeconds / 2 * PixelsPerSecond, Width);
+        public double TransitionOutWidth => Math.Min(TransitionOutDuration.TotalSeconds / 2 * PixelsPerSecond, Width);
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasTransition))]
+        private TransitionState? _transition;
+
+        public bool HasTransition => Transition is not null;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasSpeed))]
+        [NotifyPropertyChangedFor(nameof(SpeedText))]
+        private double _speed = 1;
+
+        public bool HasSpeed => Math.Abs(Speed - 1) > 1e-9;
+        public string SpeedText => $"{Speed:0.##}x";
+
+        public TimeSpan ToTimeline(TimeSpan source) => TimeSpan.FromTicks((long)Math.Round(source.Ticks / Speed));
+        public TimeSpan ToSource(TimeSpan timeline) => TimeSpan.FromTicks((long)Math.Round(timeline.Ticks * Speed));
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasKeyframes))]
@@ -106,6 +141,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
         [NotifyPropertyChangedFor(nameof(DurationText))]
         [NotifyPropertyChangedFor(nameof(End))]
+        [NotifyPropertyChangedFor(nameof(TransitionInWidth))]
+        [NotifyPropertyChangedFor(nameof(TransitionOutWidth))]
         private TimeSpan _duration;
 
         [ObservableProperty]
@@ -128,6 +165,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         [NotifyPropertyChangedFor(nameof(Left))]
         [NotifyPropertyChangedFor(nameof(Width))]
         [NotifyPropertyChangedFor(nameof(ShowGrips))]
+        [NotifyPropertyChangedFor(nameof(TransitionInWidth))]
+        [NotifyPropertyChangedFor(nameof(TransitionOutWidth))]
         private double _pixelsPerSecond;
 
         [ObservableProperty]
@@ -145,7 +184,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public string DurationText => TimeFormat.Short(Duration);
 
-        public void Refresh(Clip clip, ClipSource source)
+        public void Refresh(Clip clip, ClipSource source, TransitionState? transition, TimeSpan transitionIn, TimeSpan transitionOut)
         {
             Name = source.Name;
             AssetDuration = source.Limit;
@@ -161,6 +200,10 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             SourceOut = clip.SourceOut;
             Volume = clip.Volume;
             Transform = clip.Transform;
+            Speed = clip.Speed;
+            Transition = transition;
+            TransitionInDuration = transitionIn;
+            TransitionOutDuration = transitionOut;
 
             if (!Effects.SequenceEqual(clip.Effects))
                 Effects = clip.Effects.ToArray();

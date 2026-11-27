@@ -28,6 +28,7 @@
             <Color x:Key="ColorDanger">#E5484D</Color>
             <Color x:Key="ColorSuccess">#30A46C</Color>
             <Color x:Key="ColorWarning">#F5A524</Color>
+            <Color x:Key="ColorRemoving">#99D93036</Color>
 
             <!-- Кліпи на таймлайні -->
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
@@ -42,9 +43,13 @@
             <Color x:Key="ColorGhost">#554C8DFF</Color>
             <Color x:Key="ColorGhostInvalid">#55E5484D</Color>
             <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+            <Color x:Key="ColorTransitionGhostHover">#55D129C7</Color>
 
             <!-- Ключі для анімації -->
             <Color x:Key="ColorKeyframe">#FFD166</Color>
+
+            <!-- Переходи -->
+            <Color x:Key="ColorTransitionBand">#66FFFFFF</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -72,6 +77,7 @@
             <Color x:Key="ColorDanger">#D93036</Color>
             <Color x:Key="ColorSuccess">#1F8A5B</Color>
             <Color x:Key="ColorWarning">#D98A00</Color>
+            <Color x:Key="ColorRemoving">#99D93036</Color>
 
             <!-- Кліпи на таймлайні -->
             <Color x:Key="ColorClipVideo">#3B6FD4</Color>
@@ -86,9 +92,14 @@
             <Color x:Key="ColorGhost">#552F6FE4</Color>
             <Color x:Key="ColorGhostInvalid">#55D93036</Color>
             <Color x:Key="ColorGripHover">#40FFFFFF</Color>
+            <Color x:Key="ColorTransitionGhostHover">#55D129C7</Color>
+            <Color x:Key="ColorTransitionGhostBorderHover">#D129C7</Color>
 
             <!-- Ключі для анімації -->
             <Color x:Key="ColorKeyframe">#E0A100</Color>
+
+            <!-- Переходи -->
+            <Color x:Key="ColorTransitionBand">#66FFFFFF</Color>
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

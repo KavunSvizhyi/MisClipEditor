@@ -73,5 +73,6 @@
     <!-- Інспектор -->
     <StreamGeometry x:Key="Icon.Transform">M12,3 L12,21 M3,12 L21,12 M9,6 L12,3 L15,6 M9,18 L12,21 L15,18 M6,9 L3,12 L6,15 M18,9 L21,12 L18,15</StreamGeometry>
     <StreamGeometry x:Key="Icon.Crop">M7,3 L7,17 L21,17 M3,7 L17,7 L17,21</StreamGeometry>
+    <StreamGeometry x:Key="Icon.Speed">M12,6 A7.5,7.5 0 1 1 11.99,6 M12,3 L12,6 M9.5,3 L14.5,3 M12,9 L12,13.5 L15,15.5</StreamGeometry>
 
 </ResourceDictionary>

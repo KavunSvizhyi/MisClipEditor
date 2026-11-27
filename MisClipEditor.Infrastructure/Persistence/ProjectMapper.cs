@@ -27,7 +27,8 @@ namespace MisClipEditor.Infrastructure.Persistence
                 c.Effects.Select(ToDto).ToList(),
                 TransformToDto(c.Transform),
                 c.Content is { } content ? ContentToDto(content) : null,
-                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList(), c.AudioRemoved)).ToList());
+                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList(), c.AudioRemoved, c.Speed,
+                c.TransitionIn is { } transition ? new TransitionDto(transition.Type, transition.Duration) : null)).ToList());
 
         private static EffectDto ToDto(ClipEffect e) => e switch
         {
@@ -60,6 +61,13 @@ namespace MisClipEditor.Infrastructure.Persistence
                 var clip = new Clip(
                     c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Id,
                     c.Content is { } contentDto ? ContentFromDto(contentDto) : null);
+
+                if (Math.Abs(c.Speed - 1) > 1e-9)
+                    clip.SetSpeed(c.Speed);
+
+                if (c.TransitionIn is { } storedTransition)
+                    clip.SetTransitionIn(new ClipTransition(storedTransition.Type, storedTransition.Duration));
+
                 clip.SetVolume(c.Volume);
 
                 var keys = c.Keyframes?.Select(KeyframeFromDto).ToList();

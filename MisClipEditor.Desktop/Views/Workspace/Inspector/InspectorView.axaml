@@ -164,32 +164,53 @@
                                TextWrapping="Wrap" />
                 </StackPanel>
 
-                <!-- Audio -->
-                <StackPanel IsVisible="{Binding AudioItem.IsSelected}"
-                            Spacing="{DynamicResource SpaceXS}">
+                <!-- Speed -->
+                <StackPanel IsVisible="{Binding SpeedItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
 
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Volume" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding VolumeText}"
-                                   Classes="secondary"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,8,0" />
-                        <Button Grid.Column="2"
-                                Classes="icon-button"
-                                Command="{Binding ResetVolumeCommand}"
-                                IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Reset to 100%">
-                            <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
-                        </Button>
-                    </Grid>
+                    <local:ParameterSliderView DataContext="{Binding SpeedParameter}" />
 
-                    <Slider Minimum="0"
-                            Maximum="400"
-                            TickFrequency="1"
-                            IsSnapToTickEnabled="True"
-                            Value="{Binding VolumePercent, Mode=TwoWay}"
+                    <TextBlock Text="Changing the speed changes the clip length. The slider snaps to marked values such as 0.5x, 1x and 2x (hold Alt to move freely). The clips after it on the same track move to keep their distance from its end. Other tracks do not move. The sound keeps its pitch."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Transition -->
+                <StackPanel IsVisible="{Binding TransitionItem.IsSelected}"
+                            Spacing="{DynamicResource SpaceS}">
+
+                    <StackPanel Spacing="{DynamicResource SpaceXS}" IsVisible="{Binding ShowTransitionType}">
+                        <TextBlock Text="Type" />
+                        <ComboBox HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding TransitionTypes}"
+                                  SelectedItem="{Binding SelectedTransitionType}"
+                                  IsEnabled="{Binding IsEditable}" />
+                    </StackPanel>
+
+                    <local:ParameterSliderView DataContext="{Binding TransitionDurationParameter}" />
+
+                    <TextBlock Text="{Binding TransitionHint}"
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Text="Audio tracks always use a plain crossfade."
+                               Classes="secondary"
+                               FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding !ShowTransitionType}" />
+
+                    <Button Content="Remove transition"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding RemoveTransitionCommand}"
                             IsEnabled="{Binding IsEditable}" />
+                </StackPanel>
+
+                <!-- Audio -->
+                <StackPanel IsVisible="{Binding AudioItem.IsSelected}">
+                    <local:ParameterSliderView DataContext="{Binding VolumeParameter}" />
                 </StackPanel>
 
                 <!-- Effects -->

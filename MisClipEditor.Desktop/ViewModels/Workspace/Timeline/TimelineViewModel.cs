@@ -51,6 +51,59 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public ObservableCollection<TrackViewModel> Tracks { get; } = [];
 
+        private static readonly TimeSpan DefaultTransitionLength = TimeSpan.FromSeconds(1);
+        private const double JointReachPixels = 40;
+
+        private (Guid? TrackId, TimeSpan Center, TimeSpan Duration) _panelHighlight;
+        private (Guid? TrackId, TimeSpan Center, TimeSpan Duration)? _dropHighlight;
+
+        public TransitionJoint? FindTransitionJoint(int trackIndex, TimeSpan time)
+        {
+            if (_session.Current is not { } project || trackIndex < 0 || trackIndex >= Tracks.Count) return null;
+
+            var trackId = Tracks[trackIndex].Id;
+            var reach = TimeSpan.FromSeconds(JointReachPixels / PixelsPerSecond);
+
+            return project.GetTransitionJoints()
+                .Where(j => j.TrackId == trackId && (j.Center - time).Duration() <= reach)
+                .OrderBy(j => (j.Center - time).Duration())
+                .FirstOrDefault();
+        }
+
+        public void ShowTransitionDrop(TransitionJoint? joint)
+        {
+            Guid? trackId = joint?.TrackId;
+            var center = joint?.Center ?? TimeSpan.Zero;
+            var duration = joint is null
+                ? TimeSpan.Zero
+                : (joint.Max < DefaultTransitionLength ? joint.Max : DefaultTransitionLength);
+
+            _dropHighlight = (trackId, center, duration);
+            ApplyHighlights();
+        }
+
+        public void ClearTransitionDrop()
+        {
+            _dropHighlight = null;
+            ApplyHighlights();
+        }
+
+        public async Task CommitTransitionDropAsync(TransitionJoint joint, TransitionType type)
+        {
+            var ok = await TryAsync("Could not add the transition",
+                () => _clips.AddTransition(joint.TrackId, joint.ToClipId, type));
+
+            if (ok) SelectByIds([joint.ToClipId]);
+        }
+
+        private void ApplyHighlights()
+        {
+            var highlight = _dropHighlight ?? _panelHighlight;
+
+            foreach (var track in Tracks)
+                track.SetHighlight(highlight.TrackId == track.Id ? highlight.Center : null, highlight.Duration);
+        }
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ContentWidth))]
         [NotifyPropertyChangedFor(nameof(ZoomText))]
@@ -77,6 +130,12 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public int SelectionCount => _selection.Count;
         public string SelectionText => _selection.Count > 1 ? $"{_selection.Count} clips selected" : string.Empty;
+
+        public void SetTransitionPreview(Guid? trackId, TimeSpan center, TimeSpan duration)
+        {
+            _panelHighlight = (trackId, center, duration);
+            ApplyHighlights();
+        }
 
         public void SelectClip(ClipViewModel? clip)
         {
@@ -496,7 +555,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
             var min = clip.IsStill
                 ? previousEnd
-                : Later(previousEnd, Later(TimeSpan.Zero, clip.Start - clip.SourceIn));
+                : Later(previousEnd, Later(TimeSpan.Zero, clip.Start - clip.ToTimeline(clip.SourceIn)));
             var max = Later(min, clip.End - MinClipDuration);
 
             var start = snap ? SnapMove(proposedStart, TimeSpan.Zero, clip.Id) : proposedStart;
@@ -515,7 +574,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
                 .DefaultIfEmpty(TimeSpan.MaxValue)
                 .Min();
 
-            var sourceLimit = clip.Start + (clip.AssetDuration - clip.SourceIn);
+            var sourceLimit = clip.Start + clip.ToTimeline(clip.AssetDuration - clip.SourceIn);
             var max = Earlier(nextStart, sourceLimit);
             var min = Earlier(clip.Start + MinClipDuration, max);
 
@@ -607,7 +666,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             if (preview.Start == clip.Start) return Task.CompletedTask;
 
-            var sourceIn = clip.IsStill ? TimeSpan.Zero : clip.SourceIn + (preview.Start - clip.Start);
+            var sourceIn = clip.IsStill ? TimeSpan.Zero : clip.SourceIn + clip.ToSource(preview.Start - clip.Start);
             var sourceOut = clip.IsStill ? clip.End - preview.Start : clip.SourceOut;
 
             return TryAsync("Could not trim clip", () =>
@@ -618,7 +677,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
         {
             if (preview.Duration == clip.Duration) return Task.CompletedTask;
 
-            var sourceOut = clip.SourceIn + preview.Duration;
+            var sourceOut = clip.SourceIn + clip.ToSource(preview.Duration);
             return TryAsync("Could not trim clip", () =>
                 _clips.Trim(clip.TrackId, clip.Id, clip.SourceIn, sourceOut));
         }

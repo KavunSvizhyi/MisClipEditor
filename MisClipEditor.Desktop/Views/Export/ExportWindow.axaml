@@ -9,7 +9,8 @@
         CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource PanelBackgroundBrush}">
+        Background="{DynamicResource PanelBackgroundBrush}"
+        Icon="/Assets/logo.ico">
 
     <StackPanel Margin="{DynamicResource PaddingL}" Spacing="{DynamicResource SpaceL}">
 

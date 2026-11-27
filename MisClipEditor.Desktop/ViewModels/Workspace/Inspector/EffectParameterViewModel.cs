@@ -7,7 +7,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
     {
         private readonly Func<double, string> _format;
         private readonly Action<double> _changed;
-        private bool _syncing;  
+        private bool _syncing;
+        private IReadOnlyList<double>? _snapPoints;
 
         public EffectParameterViewModel(
             string label, double minimum, double maximum, double step, double defaultValue,
@@ -15,9 +16,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         {
             Label = label;
             Minimum = minimum;
-            Maximum = maximum;
             Step = step;
             DefaultValue = defaultValue;
+            _maximum = maximum;
             _format = format;
             _changed = changed;
             _value = value;
@@ -26,7 +27,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         public string Label { get; }
         public double Minimum { get; }
-        public double Maximum { get; }
         public double Step { get; }
         public double DefaultValue { get; }
 
@@ -34,6 +34,12 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public string ValueText => _format(Value);
 
         public bool ShowReset { get; init; } = true;
+        public IReadOnlyList<double> Detents { get; init; } = [];
+        public IReadOnlyList<double> SnapPoints => _snapPoints ??=
+            (ShowReset ? Detents.Append(DefaultValue) : Detents).Distinct().Order().ToList();
+
+        [ObservableProperty]
+        private double _maximum;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ValueText))]
@@ -41,6 +47,19 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         [ObservableProperty]
         private bool _isEditable;
+
+        public void SetMaximum(double maximum)
+        {
+            _syncing = true;
+            try
+            {
+                Maximum = maximum;
+            }
+            finally
+            {
+                _syncing = false;
+            }
+        }
 
         partial void OnValueChanged(double value)
         {

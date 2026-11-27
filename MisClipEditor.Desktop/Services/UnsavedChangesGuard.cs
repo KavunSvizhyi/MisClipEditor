@@ -9,10 +9,10 @@ using System.Text;
 namespace MisClipEditor.Desktop.Services
 {
     public sealed class UnsavedChangesGuard(
-        ProjectSession session,
-        IDialogService dialogs,
-        IProjectFileService files,
-        IAutosaveService autosave) : IUnsavedChangesGuard
+    ProjectSession session,
+    IDialogService dialogs,
+    IProjectFileService files,
+    IAutosaveService autosave) : IUnsavedChangesGuard
     {
         public async Task<bool> ConfirmAsync()
         {
@@ -21,15 +21,15 @@ namespace MisClipEditor.Desktop.Services
 
             return await dialogs.AskUnsavedChangesAsync(project.Name) switch
             {
-                UnsavedChangesChoice.Discard => Discard(),
-                UnsavedChangesChoice.Save => await files.SaveAsync(),   
+                UnsavedChangesChoice.Discard => KeepAutosave(),
+                UnsavedChangesChoice.Save => await files.SaveAsync(),  
                 _ => false
             };
         }
 
-        private bool Discard()
+        private bool KeepAutosave()
         {
-            autosave.Clear();
+            autosave.Flush();
             return true;
         }
     }

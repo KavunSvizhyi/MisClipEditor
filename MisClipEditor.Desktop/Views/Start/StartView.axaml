@@ -75,7 +75,7 @@
                                    FontSize="{DynamicResource FontSizeTitle}"
                                    FontWeight="SemiBold" />
 
-                        <TextBlock Text="Nothing to restore. If the app closes unexpectedly while you have unsaved changes, they will wait for you here."
+                        <TextBlock Text="Nothing to restore yet. Your latest autosave is always kept here, even after you save the project or choose Don't save."
                                    Classes="secondary"
                                    TextWrapping="Wrap"
                                    IsVisible="{Binding NoAutosave}" />
@@ -111,6 +111,12 @@
                                                TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Grid>
+
+                            <TextBlock Text="{Binding AutosaveNote}"
+                                       Classes="secondary"
+                                       FontSize="{DynamicResource FontSizeCaption}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding HasAutosaveNote}" />
 
                             <Button Classes="primary"
                                     Content="Restore"

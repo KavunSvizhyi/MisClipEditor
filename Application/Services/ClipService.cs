@@ -11,6 +11,30 @@ namespace MisClipEditor.Application.Services
 {
     public sealed class ClipService(ProjectSession session, ClipClipboard clipboard)
     {
+        public void AddTransition(Guid trackId, Guid toClipId, TransitionType type)
+        {
+            session.Require().AddTransition(trackId, toClipId, type);
+            session.NotifyChanged(description: "Add transition");
+        }
+
+        public void UpdateTransition(Guid trackId, Guid toClipId, TransitionType type, TimeSpan duration)
+        {
+            session.Require().UpdateTransition(trackId, toClipId, type, duration);
+            session.NotifyChanged($"transition:{toClipId}", "Change transition");
+        }
+
+        public void RemoveTransition(Guid trackId, Guid toClipId)
+        {
+            session.Require().RemoveTransition(trackId, toClipId);
+            session.NotifyChanged(description: "Remove transition");
+        }
+
+        public void SetSpeed(Guid trackId, Guid clipId, double speed)
+        {
+            session.Require().SetClipSpeed(trackId, clipId, speed);
+            session.NotifyChanged($"speed:{clipId}", "Change speed");
+        }
+
         public void FlipMany(IReadOnlyList<ClipRef> targets, bool horizontal)
         {
             EnsureUnlocked(targets);

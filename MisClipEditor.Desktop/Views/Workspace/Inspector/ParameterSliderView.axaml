@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Inspector"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Inspector.ParameterSliderView"
              x:DataType="vm:EffectParameterViewModel">
@@ -14,20 +15,35 @@
                        Margin="0,0,8,0" />
             <Button Grid.Column="2"
                     Classes="icon-button"
-                    IsVisible="{Binding ShowReset}"
                     Command="{Binding ResetCommand}"
                     IsEnabled="{Binding IsEditable}"
+                    IsVisible="{Binding ShowReset}"
                     ToolTip.Tip="Reset value">
                 <TextBlock Text="{Binding DefaultText}"
                            FontSize="{DynamicResource FontSizeCaption}" />
             </Button>
         </Grid>
 
-        <Slider Minimum="{Binding Minimum}"
-                Maximum="{Binding Maximum}"
-                TickFrequency="{Binding Step}"
-                IsSnapToTickEnabled="True"
-                Value="{Binding Value, Mode=TwoWay}"
-                IsEnabled="{Binding IsEditable}" />
+        <Panel>
+            <c:DetentSlider Minimum="{Binding Minimum}"
+                            Maximum="{Binding Maximum}"
+                            TickFrequency="{Binding Step}"
+                            IsSnapToTickEnabled="True"
+                            Detents="{Binding SnapPoints}"
+                            Value="{Binding Value, Mode=TwoWay}"
+                            IsEnabled="{Binding IsEditable}"
+                            ToolTip.Tip="Hold Alt to move without snapping" />
+
+            <c:DetentMarks VerticalAlignment="Bottom"
+                           Height="6"
+                           Margin="0,0,0,1"
+                           IsHitTestVisible="False"
+                           Minimum="{Binding Minimum}"
+                           Maximum="{Binding Maximum}"
+                           Value="{Binding Value}"
+                           Detents="{Binding SnapPoints}"
+                           TickBrush="{DynamicResource IconMutedBrush}"
+                           ActiveBrush="{DynamicResource AccentBrush}" />
+        </Panel>
     </StackPanel>
 </UserControl>

@@ -158,4 +158,22 @@
         <Setter Property="Background" Value="{DynamicResource DragGhostInvalidBorderBrush}" />
     </Style>
 
+    <Style Selector="Border.transition-band">
+        <Setter Property="Background" Value="{DynamicResource TransitionBandBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TextOnAccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+    </Style>
+
+    <Style Selector="Border.transition-target">
+        <Setter Property="Background" Value="{DynamicResource TransitionHighlightBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TransitionHighlightBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ClipBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusS}" />
+        <Setter Property="Height" Value="{DynamicResource ClipHeight}" />
+    </Style>
+    <Style Selector="Border.track-lane.text Border.transition-target">
+        <Setter Property="Height" Value="{DynamicResource TextClipHeight}" />
+    </Style>
+
 </Styles>

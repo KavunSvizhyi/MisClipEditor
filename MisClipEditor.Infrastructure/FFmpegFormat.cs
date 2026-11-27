@@ -11,5 +11,8 @@ namespace MisClipEditor.Infrastructure
             value.ToString("0.######", CultureInfo.InvariantCulture);
 
         public static string Sec(TimeSpan time) => Num(time.TotalSeconds);
+
+        public static TimeSpan Scaled(TimeSpan time, double factor) =>
+            TimeSpan.FromTicks((long)Math.Round(time.Ticks * factor));
     }
 }

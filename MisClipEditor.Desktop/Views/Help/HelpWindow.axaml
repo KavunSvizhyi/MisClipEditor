@@ -8,7 +8,8 @@
         Height="{DynamicResource HelpWindowHeight}"
         MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource PanelBackgroundBrush}">
+        Background="{DynamicResource PanelBackgroundBrush}"
+        Icon="/Assets/logo.ico">
 
     <DockPanel>
 

@@ -47,6 +47,7 @@
     <SolidColorBrush x:Key="NavItemActiveBackgroundBrush" Color="{DynamicResource ColorGray800}" />
     <SolidColorBrush x:Key="NavItemActiveIndicatorBrush" Color="{DynamicResource ColorAccent}" />
     <SolidColorBrush x:Key="CloseButtonHoverBrush"       Color="{DynamicResource ColorDanger}" />
+    <SolidColorBrush x:Key="RemoveButtonHoverBrush"       Color="{DynamicResource ColorRemoving}" />
 
     <!-- Статуси -->
     <SolidColorBrush x:Key="DangerBrush"                 Color="{DynamicResource ColorDanger}" />
@@ -71,6 +72,8 @@
     <SolidColorBrush x:Key="DragGhostBorderBrush"            Color="{DynamicResource ColorAccent}" />
     <SolidColorBrush x:Key="DragGhostInvalidBackgroundBrush" Color="{DynamicResource ColorGhostInvalid}" />
     <SolidColorBrush x:Key="DragGhostInvalidBorderBrush"     Color="{DynamicResource ColorDanger}" />
+    <SolidColorBrush x:Key="TransitionHighlightBrush"        Color="{DynamicResource ColorTransitionGhostHover}" />
+    <SolidColorBrush x:Key="TransitionHighlightBorderBrush"  Color="{DynamicResource ColorTransitionGhostBorderHover}" />
     <SolidColorBrush x:Key="ClipGripHoverBrush"              Color="{DynamicResource ColorGripHover}" />
 
     <!-- Рамка перетворення в плеєрі -->
@@ -82,5 +85,8 @@
 
     <!-- Ключі для анімації -->
     <SolidColorBrush x:Key="KeyframeBrush" Color="{DynamicResource ColorKeyframe}" />
+
+    <!-- Переходи -->
+    <SolidColorBrush x:Key="TransitionBandBrush" Color="{DynamicResource ColorTransitionBand}" />
 
 </ResourceDictionary>

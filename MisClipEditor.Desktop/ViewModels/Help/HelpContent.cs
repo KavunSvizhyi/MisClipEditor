@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Avalonia.Controls;
+using NAudio.SoundFont;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -28,8 +30,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                 "Unsaved changes survive a crash or power loss.",
                 [
                     "While a project has unsaved changes, it is autosaved in the background (every 15 seconds by default). You can turn autosave off or change the interval in Settings. Your project file is not touched: the autosave is a separate copy.",
-                    "After an unexpected shutdown, the Restore autosave card on the start page offers the last autosave. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
-                    "The autosave is deleted when you save the project, choose Don't save when leaving it, or press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
+                    "The Restore autosave card on the start page always offers the latest autosave: after an unexpected shutdown, after you save the project, and after you choose Don't save. Restore opens it as an unsaved project: save it with Ctrl+S to keep the changes.",
+                    "If your project file was saved after the autosave, the restored project opens without a file path, so Ctrl+S asks where to save and your saved file is never overwritten by an older version.",
+                    "The autosave is deleted only when you press Discard autosave. There is a single autosave slot: the next autosaved project replaces it, so restore before you start editing something else.",
                     "The Recent list shows a thumbnail of each project. It is created when you save a project and the first time you open an older one."
                 ],
                 "ha.gif"),
@@ -174,8 +177,9 @@ namespace MisClipEditor.Desktop.ViewModels.Help
             new("Inspector",
                 "Clip settings live in sections on the right side.",
                 [
-                    "The strip on the right is always there. Select a clip and buttons for the sections that fit it appear: Object (text and shapes), Transform, Crop, Animation, Audio and Effects.",
-                    "Click a button to open its panel. Click the active button again, or the ✕ in the panel header, to collapse the panel. The clip stays selected.",
+                    "The strip on the right is always there. Select a clip and buttons for the sections that fit it appear: Object (text and shapes), Transform, Crop, Transition, Animation, Audio and Effects.",
+                    "Click a button to open its panel. Click the active button again to collapse the panel. The clip stays selected.",
+                    "Every slider has marked snap points. The thumb sticks to them when you drag past; hold Alt to move without snapping. The value button next to the slider resets it.",
                     "Drag the divider between the player and the panel to change its width. The width is remembered when you collapse and reopen the panel.",
                     "If a section does not fit the next clip you select, the first available one opens instead. When a later clip supports the section you chose, it comes back."
                 ],
@@ -205,6 +209,27 @@ namespace MisClipEditor.Desktop.ViewModels.Help
                     "On a keyframe, the Animation section lets you choose the easing to the next keyframe: Linear, Ease in, Ease out, Ease in-out or Hold (the value jumps when the next keyframe is reached). \"Apply easing to all keyframes\" sets the same easing everywhere.",
                     "Drag a yellow diamond on the clip to change when its keyframe happens. It cannot pass the neighboring keyframes or leave the clip, and Alt turns off snapping to the clip edges and the playhead. Clicking a diamond moves the playhead to that keyframe.",
                     "Clip cropping is not animated; it remains the same throughout the clip."
+                ],
+                null),
+
+            new("Speed",
+                "Make a video or audio clip play slower or faster.",
+                [
+                    "Drag the slider between 0.1x and 4x. It snaps to the marked values (0.25x, 0.5x, 1x, 2x, 4x and a few more). The reset button returns to 1x.",
+                    "A faster clip gets shorter and a slower clip gets longer. The clips after it on the same track move so they keep their distance from the clip's end. Clips on other tracks do not move.",
+                    "The sound is retimed too and keeps its pitch. Fades keep their duration, and keyframes stretch together with the clip. A clip with a changed speed shows it (for example 2x) on the timeline.",
+                    "Speed is not available for images, text and shapes. Ctrl+Z undoes a whole slider drag at once."
+                ],
+                null),
+
+            new("Transitions",
+                "Blend two neighbouring clips on one track.",
+                [
+                    "Place two clips edge to edge on one track, open the Transitions panel and click a card. While the panel is open, the place where the transition will be added is highlighted on the timeline: the joint of the selected clip, or the joint nearest to the playhead.",
+                    "You can also drag a card onto a joint on the timeline. The window the transition will take is highlighted while you drag. Dropping onto a joint that already has a transition replaces it.",
+                    "The transition is centered on the joint, so the clips and the project length do not move. Each clip shows its own part of the transition as a translucent band at the joint. If a clip has no spare material beyond its trimmed range, its first or last frame is held during the transition. Images, text and shapes have unlimited spare material.",
+                    "Select the second clip and open the Transition section on the right to change the type, set the duration (0.1 to 4 s, limited by the available material) or remove the transition. Audio is crossfaded automatically.",
+                    "If you move the clips apart the transition pauses, and it comes back when they touch again. Ctrl+Z undoes every change."
                 ],
                 null),
 

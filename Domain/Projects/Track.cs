@@ -12,6 +12,7 @@ namespace MisClipEditor.Domain.Projects
     public sealed class Track : Entity
     {
         private readonly List<Clip> _clips = [];
+        private static readonly TimeSpan OverlapTolerance = TimeSpan.FromMilliseconds(1);
 
         public Track(TrackKind kind, string name, Guid? id = null) : base(id ?? Guid.NewGuid())
         {
@@ -28,6 +29,29 @@ namespace MisClipEditor.Domain.Projects
         public TimeSpan Duration => _clips.Count == 0 ? TimeSpan.Zero : _clips.Max(c => c.TimelineEnd);
 
         public bool IsFree(TimeSpan start, TimeSpan end) => !Overlaps(start, end, ignore: null);
+
+        public void SetClipTransitionIn(Guid clipId, ClipTransition? transition)
+        {
+            EnsureUnlocked();
+            GetClip(clipId).SetTransitionIn(transition);
+        }
+
+        public void SetClipSpeed(Guid clipId, double speed)
+        {
+            EnsureUnlocked();
+
+            var clip = GetClip(clipId);
+            var oldEnd = clip.TimelineEnd;
+            var oldDuration = clip.Duration;
+
+            clip.SetSpeed(speed);   
+
+            var delta = clip.Duration - oldDuration;
+            if (delta == TimeSpan.Zero) return;
+
+            foreach (var other in _clips.Where(c => c != clip && c.TimelineStart >= oldEnd))
+                other.MoveTo(other.TimelineStart + delta);
+        }
 
         public void CloseGap(TimeSpan gapStart, TimeSpan gapEnd)
         {
@@ -132,7 +156,7 @@ namespace MisClipEditor.Domain.Projects
             if (sourceOut <= sourceIn)
                 throw new DomainException("Incorrect range for the trim.");
 
-            var newEnd = clip.TimelineStart + (sourceOut - sourceIn);
+            var newEnd = clip.TimelineStart + clip.ToTimelineLength(sourceOut - sourceIn);
             if (Overlaps(clip.TimelineStart, newEnd, ignore: clip))
                 throw new DomainException("Overlap after trim.");
 
@@ -181,7 +205,7 @@ namespace MisClipEditor.Domain.Projects
             if (sourceIn < TimeSpan.Zero || sourceOut <= sourceIn)
                 throw new DomainException("Invalid range for a clip.");
 
-            var newEnd = timelineStart + (sourceOut - sourceIn);
+            var newEnd = timelineStart + clip.ToTimelineLength(sourceOut - sourceIn);
             if (Overlaps(timelineStart, newEnd, ignore: clip))
                 throw new DomainException("The trim leads to overlap.");
 
@@ -219,7 +243,9 @@ namespace MisClipEditor.Domain.Projects
         }
 
         private bool Overlaps(TimeSpan start, TimeSpan end, Clip? ignore) =>
-            _clips.Any(c => c != ignore && start < c.TimelineEnd && c.TimelineStart < end);
+            _clips.Any(c => c != ignore
+                            && start < c.TimelineEnd - OverlapTolerance
+                            && c.TimelineStart + OverlapTolerance < end);
 
         private void EnsureUnlocked()
         {

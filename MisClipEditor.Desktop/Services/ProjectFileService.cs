@@ -82,9 +82,11 @@ namespace MisClipEditor.Desktop.Services
         {
             if (autosave.Info is not { } info) return false;
 
+            var originalPath = info.IsOlderThanSavedFile() ? null : info.OriginalPath;
+
             try
             {
-                await projects.RecoverAsync(autosave.ProjectFilePath, info.OriginalPath);
+                await projects.RecoverAsync(autosave.ProjectFilePath, originalPath);
             }
             catch (Exception e)
             {
