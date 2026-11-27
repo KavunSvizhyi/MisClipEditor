@@ -7,7 +7,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
     {
         private readonly Func<double, string> _format;
         private readonly Action<double> _changed;
-        private bool _syncing;  
+        private bool _syncing;
+        private IReadOnlyList<double>? _snapPoints;
 
         public EffectParameterViewModel(
             string label, double minimum, double maximum, double step, double defaultValue,
@@ -33,6 +34,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public string ValueText => _format(Value);
 
         public bool ShowReset { get; init; } = true;
+        public IReadOnlyList<double> Detents { get; init; } = [];
+        public IReadOnlyList<double> SnapPoints => _snapPoints ??=
+            (ShowReset ? Detents.Append(DefaultValue) : Detents).Distinct().Order().ToList();
 
         [ObservableProperty]
         private double _maximum;

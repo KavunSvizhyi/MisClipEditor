@@ -36,26 +36,39 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
             TransformX = new EffectParameterViewModel(
                 "Position X", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
-                false, SignedPercent, v => transform.SetX(v / 100));
+                false, SignedPercent, v => transform.SetX(v / 100))
+            { Detents = SliderDetents.Offset };
             TransformY = new EffectParameterViewModel(
                 "Position Y", -TransformLimits.MaxOffset * 100, TransformLimits.MaxOffset * 100, 0.1, 0, 0,
-                false, SignedPercent, v => transform.SetY(v / 100));
+                false, SignedPercent, v => transform.SetY(v / 100))
+            { Detents = SliderDetents.Offset };
             TransformScale = new EffectParameterViewModel(
                 "Scale", TransformLimits.MinScale * 100, TransformLimits.MaxScale * 100, 0.1, 100, 100,
-                false, PlainPercent, v => transform.SetScale(v / 100));
+                false, PlainPercent, v => transform.SetScale(v / 100))
+            { Detents = SliderDetents.Scale };
             TransformRotation = new EffectParameterViewModel(
                 "Rotation", -TransformLimits.MaxRotation, TransformLimits.MaxRotation, 0.1, 0, 0,
-                false, Degrees, v => transform.SetRotation(v));
+                false, Degrees, v => transform.SetRotation(v))
+            { Detents = SliderDetents.Rotation };
             TransformOpacity = new EffectParameterViewModel(
                 "Opacity", TransformLimits.MinOpacity * 100, TransformLimits.MaxOpacity * 100, 1, 100, 100,
-                false, PlainPercent, v => transform.SetOpacity(v / 100));
+                false, PlainPercent, v => transform.SetOpacity(v / 100))
+            { Detents = SliderDetents.Opacity };
+
             SpeedParameter = new EffectParameterViewModel(
                 "Speed", SpeedLimits.Min * 100, SpeedLimits.Max * 100, 1, 100, 100,
-                false, v => $"{v / 100:0.##}x", v => _ = SetSpeedAsync(Math.Round(v) / 100));
+                false, v => $"{v / 100:0.##}x", v => _ = SetSpeedAsync(Math.Round(v) / 100))
+            { Detents = SliderDetents.Speed };
+
             TransitionDurationParameter = new EffectParameterViewModel(
                 "Duration", 0.1, 4, 0.1, 1, 1, false, v => $"{v:0.0} s",
                 v => _ = UpdateTransitionAsync(null, TimeSpan.FromSeconds(Math.Round(v, 1))))
-                        { ShowReset = false };
+            { ShowReset = false, Detents = SliderDetents.Seconds };
+
+            VolumeParameter = new EffectParameterViewModel(
+                "Volume", 0, 400, 1, 100, 100, false, v => $"{v:0}%",
+                v => _ = SetVolumeAsync(_timeline.SelectedClips.ToList(), Math.Round(v) / 100))
+            { Detents = SliderDetents.Volume };
 
             CropLeftParameter = CropParameter("Left", CropSide.Left, transform);
             CropTopParameter = CropParameter("Top", CropSide.Top, transform);
@@ -114,6 +127,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         public IReadOnlyList<TransitionOption> TransitionTypes { get; } = TransitionCatalog.All;
 
         public InspectorSectionKind SelectedSection { get; private set; } = InspectorSectionKind.Transform;
+        public EffectParameterViewModel VolumeParameter { get; }
 
         [ObservableProperty]
         private TransitionOption? _selectedTransitionType;
@@ -210,13 +224,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         [ObservableProperty]
         private bool _isEditable;
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(VolumeText))]
-        private double _volumePercent = 100;
-
         public bool IsPanelVisible => HasClip && HasSections && IsPanelOpen;
-
-        public string VolumeText => $"{VolumePercent:0}%";
 
         partial void OnIsPanelOpenChanged(bool value) => UpdateSections();
 
@@ -235,10 +243,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
         [RelayCommand]
         private void ClosePanel() => IsPanelOpen = false;
-
-        [RelayCommand]
-        private void SetSpeedPreset(string value) =>
-            SpeedParameter.Value = double.Parse(value, CultureInfo.InvariantCulture) * 100;
 
         private async Task SetSpeedAsync(double speed)
         {
@@ -299,15 +303,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 item.IsHighlighted = item.IsSelected && IsPanelOpen;
             }
         }
-
-        partial void OnVolumePercentChanged(double value)
-        {
-            if (_syncing || _timeline.SelectedClips.Count == 0) return;
-            _ = SetVolumeAsync(_timeline.SelectedClips.ToList(), Math.Round(value) / 100);
-        }
-
-        [RelayCommand]
-        private void ResetVolume() => VolumePercent = 100;
 
         private async Task SetVolumeAsync(IReadOnlyList<ClipViewModel> clips, double volume)
         {
@@ -371,9 +366,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                 IsEditable = clips.Count > 0 && clips.All(_timeline.CanEdit);
 
                 var volume = clips.FirstOrDefault(c => c.HasAudio)?.Volume ?? 1;
-                var percent = Math.Round(volume * 100);
-                if (Math.Abs(VolumePercent - percent) > 0.01)
-                    VolumePercent = percent;
+                VolumeParameter.SetFromModel(Math.Round(volume * 100));
+                VolumeParameter.IsEditable = IsEditable;
 
                 RebuildEffects(single);
                 RefreshTransformSliders();
@@ -429,7 +423,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         }
 
         private static EffectParameterViewModel CropParameter(string label, CropSide side, ClipTransformViewModel transform) =>
-            new(label, 0, TransformLimits.MaxCrop * 100, 0.1, 0, 0, false, PlainPercent, v => transform.SetCrop(side, v / 100));
+            new(label, 0, TransformLimits.MaxCrop * 100, 0.1, 0, 0, false, PlainPercent, v => transform.SetCrop(side, v / 100))
+        { Detents = SliderDetents.Crop };
 
         private static string SignedPercent(double value) => $"{value:+0.#;-0.#;0}%";
         private static string PlainPercent(double value) => $"{value:0.#}%";

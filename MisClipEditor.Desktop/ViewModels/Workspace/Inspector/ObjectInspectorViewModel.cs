@@ -46,25 +46,27 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             WidthParameter = new EffectParameterViewModel(
                 "Canvas width", ObjectLimits.MinSize, ObjectLimits.MaxSize, 1, 1000, 1000, false, Pixels,
                 v => Change(c => c with { Width = (int)Math.Round(v) }))
-            { ShowReset = false };
+            { ShowReset = false, Detents = SliderDetents.CanvasWidth };
 
             HeightParameter = new EffectParameterViewModel(
                 "Canvas height", ObjectLimits.MinSize, ObjectLimits.MaxSize, 1, 600, 600, false, Pixels,
                 v => Change(c => c with { Height = (int)Math.Round(v) }))
-            { ShowReset = false };
+            { ShowReset = false, Detents = SliderDetents.CanvasHeight };
 
             FontSizeParameter = new EffectParameterViewModel(
                 "Font size", ObjectLimits.MinFontSize, 600, 1, 180, 180, false, Pixels,
                 v => Change(c => c is TextContent t ? t with { FontSize = (int)Math.Round(v) } : c))
-            { ShowReset = false };
+            { ShowReset = false, Detents = SliderDetents.FontSize };
 
             StrokeWidthParameter = new EffectParameterViewModel(
                 "Stroke width", 0, 100, 1, 0, 0, false, Pixels,
-                v => Change(c => c is ShapeContent s ? s with { StrokeWidth = (int)Math.Round(v) } : c));
+                v => Change(c => c is ShapeContent s ? s with { StrokeWidth = (int)Math.Round(v) } : c))
+            { Detents = SliderDetents.StrokeWidth };
 
             CornerRadiusParameter = new EffectParameterViewModel(
                 "Corner radius", 0, 1000, 1, 0, 0, false, Pixels,
-                v => Change(c => c is ShapeContent s ? s with { CornerRadius = (int)Math.Round(v) } : c));
+                v => Change(c => c is ShapeContent s ? s with { CornerRadius = (int)Math.Round(v) } : c))
+            { Detents = SliderDetents.CornerRadius };
 
             TextColor = new ColorFieldViewModel("Text color", false, hex =>
                 Change(c => c is TextContent t && hex is not null ? t with { Color = hex } : c));

@@ -98,7 +98,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 
             Status = joint is null
                 ? "No joint between two adjacent clips. Place two clips edge to edge on one track."
-                : $"The transition will be added at {TimeFormat.Short(joint.Center)} (highlighted on the timeline, up to {joint.Max.TotalSeconds:0.0} s).";
+                : $"Click a card to add the transition at {TimeFormat.Short(joint.Center)} (highlighted on the timeline, up to {joint.Max.TotalSeconds:0.0} s), or drag a card onto any joint.";
 
             var key = joint?.ToClipId;
             if (key == _jointKey) return;

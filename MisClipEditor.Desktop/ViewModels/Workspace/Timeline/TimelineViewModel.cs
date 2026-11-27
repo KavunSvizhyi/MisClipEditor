@@ -51,6 +51,59 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public ObservableCollection<TrackViewModel> Tracks { get; } = [];
 
+        private static readonly TimeSpan DefaultTransitionLength = TimeSpan.FromSeconds(1);
+        private const double JointReachPixels = 40;
+
+        private (Guid? TrackId, TimeSpan Center, TimeSpan Duration) _panelHighlight;
+        private (Guid? TrackId, TimeSpan Center, TimeSpan Duration)? _dropHighlight;
+
+        public TransitionJoint? FindTransitionJoint(int trackIndex, TimeSpan time)
+        {
+            if (_session.Current is not { } project || trackIndex < 0 || trackIndex >= Tracks.Count) return null;
+
+            var trackId = Tracks[trackIndex].Id;
+            var reach = TimeSpan.FromSeconds(JointReachPixels / PixelsPerSecond);
+
+            return project.GetTransitionJoints()
+                .Where(j => j.TrackId == trackId && (j.Center - time).Duration() <= reach)
+                .OrderBy(j => (j.Center - time).Duration())
+                .FirstOrDefault();
+        }
+
+        public void ShowTransitionDrop(TransitionJoint? joint)
+        {
+            Guid? trackId = joint?.TrackId;
+            var center = joint?.Center ?? TimeSpan.Zero;
+            var duration = joint is null
+                ? TimeSpan.Zero
+                : (joint.Max < DefaultTransitionLength ? joint.Max : DefaultTransitionLength);
+
+            _dropHighlight = (trackId, center, duration);
+            ApplyHighlights();
+        }
+
+        public void ClearTransitionDrop()
+        {
+            _dropHighlight = null;
+            ApplyHighlights();
+        }
+
+        public async Task CommitTransitionDropAsync(TransitionJoint joint, TransitionType type)
+        {
+            var ok = await TryAsync("Could not add the transition",
+                () => _clips.AddTransition(joint.TrackId, joint.ToClipId, type));
+
+            if (ok) SelectByIds([joint.ToClipId]);
+        }
+
+        private void ApplyHighlights()
+        {
+            var highlight = _dropHighlight ?? _panelHighlight;
+
+            foreach (var track in Tracks)
+                track.SetHighlight(highlight.TrackId == track.Id ? highlight.Center : null, highlight.Duration);
+        }
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(ContentWidth))]
         [NotifyPropertyChangedFor(nameof(ZoomText))]
@@ -80,8 +133,8 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 
         public void SetTransitionPreview(Guid? trackId, TimeSpan center, TimeSpan duration)
         {
-            foreach (var track in Tracks)
-                track.SetHighlight(trackId == track.Id ? center : null, duration);
+            _panelHighlight = (trackId, center, duration);
+            ApplyHighlights();
         }
 
         public void SelectClip(ClipViewModel? clip)

@@ -18,7 +18,7 @@
         </StackPanel>
 
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Items}" Margin="{DynamicResource PaddingS}">
+            <ItemsControl x:Name="CardList" ItemsSource="{Binding Items}" Margin="{DynamicResource PaddingS}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TransitionCardViewModel">
                         <Button Classes="effect-card" Command="{Binding AddCommand}">

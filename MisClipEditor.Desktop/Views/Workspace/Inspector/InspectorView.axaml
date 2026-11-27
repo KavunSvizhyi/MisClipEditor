@@ -170,15 +170,7 @@
 
                     <local:ParameterSliderView DataContext="{Binding SpeedParameter}" />
 
-                    <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpaceXS}">
-                        <Button Content="0.25x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="0.25" IsEnabled="{Binding IsEditable}" />
-                        <Button Content="0.5x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="0.5" IsEnabled="{Binding IsEditable}" />
-                        <Button Content="1x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="1" IsEnabled="{Binding IsEditable}" />
-                        <Button Content="2x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="2" IsEnabled="{Binding IsEditable}" />
-                        <Button Content="4x" Command="{Binding SetSpeedPresetCommand}" CommandParameter="4" IsEnabled="{Binding IsEditable}" />
-                    </StackPanel>
-
-                    <TextBlock Text="Changing the speed changes the clip length. The clips after it on the same track move to keep their distance from its end. Other tracks do not move. The sound keeps its pitch."
+                    <TextBlock Text="Changing the speed changes the clip length. The slider snaps to marked values such as 0.5x, 1x and 2x (hold Alt to move freely). The clips after it on the same track move to keep their distance from its end. Other tracks do not move. The sound keeps its pitch."
                                Classes="secondary"
                                FontSize="{DynamicResource FontSizeCaption}"
                                TextWrapping="Wrap" />
@@ -217,31 +209,8 @@
                 </StackPanel>
 
                 <!-- Audio -->
-                <StackPanel IsVisible="{Binding AudioItem.IsSelected}"
-                            Spacing="{DynamicResource SpaceXS}">
-
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <TextBlock Text="Volume" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding VolumeText}"
-                                   Classes="secondary"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,8,0" />
-                        <Button Grid.Column="2"
-                                Classes="icon-button"
-                                Command="{Binding ResetVolumeCommand}"
-                                IsEnabled="{Binding IsEditable}"
-                                ToolTip.Tip="Reset to 100%">
-                            <TextBlock Text="100%" FontSize="{DynamicResource FontSizeCaption}" />
-                        </Button>
-                    </Grid>
-
-                    <Slider Minimum="0"
-                            Maximum="400"
-                            TickFrequency="1"
-                            IsSnapToTickEnabled="True"
-                            Value="{Binding VolumePercent, Mode=TwoWay}"
-                            IsEnabled="{Binding IsEditable}" />
+                <StackPanel IsVisible="{Binding AudioItem.IsSelected}">
+                    <local:ParameterSliderView DataContext="{Binding VolumeParameter}" />
                 </StackPanel>
 
                 <!-- Effects -->
