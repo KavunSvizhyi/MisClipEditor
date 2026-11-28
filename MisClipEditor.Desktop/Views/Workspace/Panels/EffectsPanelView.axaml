@@ -1,6 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Panels"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:conv="using:MisClipEditor.Desktop.Converters"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Panels.EffectsPanelView"
              x:DataType="vm:EffectsPanelViewModel">
 
@@ -22,15 +24,19 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:EffectTileViewModel">
                         <Button Classes="effect-card" Command="{Binding AddCommand}">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="2">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+                                <c:Icon Size="{DynamicResource IconSizeL}"
+                                        VerticalAlignment="Center"
+                                        Data="{Binding IconKey,
+                                               Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}" />
+                                <StackPanel Grid.Column="1" Spacing="2">
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding Description}"
                                                Classes="secondary"
                                                FontSize="{DynamicResource FontSizeCaption}"
                                                TextWrapping="Wrap" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="1"
+                                <TextBlock Grid.Column="2"
                                            Text="Added"
                                            Classes="secondary"
                                            FontSize="{DynamicResource FontSizeCaption}"

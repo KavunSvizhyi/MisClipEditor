@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Help"
+        xmlns:c="using:MisClipEditor.Desktop.Controls"
         x:Class="MisClipEditor.Desktop.Views.Help.HelpWindow"
         x:DataType="vm:HelpViewModel"
         Title="Help"
         Width="{DynamicResource HelpWindowWidth}"
         Height="{DynamicResource HelpWindowHeight}"
-        MinWidth="720" MinHeight="480"
+        CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelBackgroundBrush}"
         Icon="/Assets/logo.ico">
@@ -63,11 +64,55 @@
                             <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Border Classes="help-image" IsVisible="{Binding HasImage}">
-                            <Image Source="{Binding Image}"
-                                   Stretch="Uniform"
-                                   StretchDirection="DownOnly"
-                                   MaxHeight="{DynamicResource HelpImageMaxHeight}" />
+                        <Border Classes="help-image"
+                                Width="{DynamicResource HelpVideoWidth}"
+                                IsVisible="{Binding HasVideo}">
+                            <Grid x:DataType="vm:HelpVideoViewModel"
+                                  DataContext="{Binding Video}"
+                                  RowDefinitions="Auto,Auto">
+
+                                <Panel MinHeight="200">
+                                    <Image Source="{Binding Frame}"
+                                           Stretch="Uniform"
+                                           StretchDirection="DownOnly"
+                                           MaxHeight="{DynamicResource HelpImageMaxHeight}"
+                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+
+                                    <TextBlock Text="Loading video…"
+                                               Classes="secondary"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               IsVisible="{Binding IsLoading}" />
+
+                                    <TextBlock Text="{Binding Error}"
+                                               Classes="danger"
+                                               TextWrapping="Wrap"
+                                               Margin="{DynamicResource PaddingM}"
+                                               VerticalAlignment="Center"
+                                               IsVisible="{Binding HasError}" />
+                                </Panel>
+
+                                <Grid Grid.Row="1"
+                                      ColumnDefinitions="Auto,*,Auto"
+                                      Margin="{DynamicResource PaddingS}">
+
+                                    <Button Classes="icon-button"
+                                            Command="{Binding TogglePlayCommand}"
+                                            ToolTip.Tip="Play / pause">
+                                        <Panel>
+                                            <c:Icon Data="{DynamicResource Icon.Play}" IsVisible="{Binding !IsPlaying}" />
+                                            <c:Icon Data="{DynamicResource Icon.Pause}" IsVisible="{Binding IsPlaying}" />
+                                        </Panel>
+                                    </Button>
+
+                                    <c:ScrubSlider Grid.Column="1"
+                                                   Minimum="0"
+                                                   Maximum="{Binding Length}"
+                                                   Value="{Binding Position, Mode=TwoWay}"
+                                                   IsScrubbing="{Binding IsScrubbing, Mode=TwoWay}"
+                                                   Margin="8,0" />
+                                </Grid>
+                            </Grid>
                         </Border>
 
                         <ItemsControl ItemsSource="{Binding Steps}">

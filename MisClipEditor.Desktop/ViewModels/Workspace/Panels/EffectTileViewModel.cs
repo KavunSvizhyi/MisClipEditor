@@ -9,6 +9,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
     public sealed partial class EffectTileViewModel(
         string title,
         string description,
+        string iconKey,
         Type effectType,
         ClipEffect defaultEffect,
         bool videoOnly,
@@ -18,6 +19,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
     {
         public string Title { get; } = title;
         public string Description { get; } = description;
+        public string IconKey { get; } = iconKey;
 
         public Type EffectType { get; } = effectType;
 

@@ -27,12 +27,17 @@ namespace MisClipEditor.Desktop.Services
 
             var viewModel = services.GetRequiredService<HelpViewModel>();
             viewModel.Select(page);
+            viewModel.Start();
 
             var window = new HelpWindow { DataContext = viewModel };
-            window.Closed += (_, _) => _window = null;
+            window.Closed += (_, _) =>
+            {
+                _window = null;
+                viewModel.Dispose();  
+            };
             _window = window;
 
-            window.Show(owner);   
+            window.Show(owner);
         }
     }
 }

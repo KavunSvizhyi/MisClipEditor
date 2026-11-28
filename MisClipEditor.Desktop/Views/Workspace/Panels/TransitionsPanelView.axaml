@@ -1,6 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MisClipEditor.Desktop.ViewModels.Workspace.Panels"
+             xmlns:c="using:MisClipEditor.Desktop.Controls"
+             xmlns:conv="using:MisClipEditor.Desktop.Converters"
              x:Class="MisClipEditor.Desktop.Views.Workspace.Panels.TransitionsPanelView"
              x:DataType="vm:TransitionsPanelViewModel">
 
@@ -22,13 +24,19 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TransitionCardViewModel">
                         <Button Classes="effect-card" Command="{Binding AddCommand}">
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Description}"
-                                           Classes="secondary"
-                                           FontSize="{DynamicResource FontSizeCaption}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+                                <c:Icon Size="{DynamicResource IconSizeL}"
+                                        VerticalAlignment="Center"
+                                        Data="{Binding IconKey,
+                                               Converter={x:Static conv:ResourceKeyToGeometryConverter.Instance}}" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Description}"
+                                               Classes="secondary"
+                                               FontSize="{DynamicResource FontSizeCaption}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
                         </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

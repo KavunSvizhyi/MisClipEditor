@@ -49,7 +49,7 @@ namespace MisClipEditor.Domain.Projects
             var delta = clip.Duration - oldDuration;
             if (delta == TimeSpan.Zero) return;
 
-            foreach (var other in _clips.Where(c => c != clip && c.TimelineStart >= oldEnd))
+            foreach (var other in _clips.Where(c => c != clip && c.TimelineStart >= oldEnd - OverlapTolerance))
                 other.MoveTo(other.TimelineStart + delta);
         }
 
@@ -97,7 +97,7 @@ namespace MisClipEditor.Domain.Projects
             var length = original.Duration;
             var copyStart = original.TimelineEnd;
 
-            foreach (var clip in _clips.Where(c => c.TimelineStart >= copyStart).ToList())
+            foreach (var clip in _clips.Where(c => c != original && c.TimelineStart >= copyStart - OverlapTolerance).ToList())
                 clip.MoveTo(clip.TimelineStart + length);
 
             var copy = original.CreateCopy(copyStart);

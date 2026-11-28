@@ -12,5 +12,7 @@
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
   </Folder>
-  <Folder Name="/Tests/" />
+  <Folder Name="/Tests/">
+    <Project Path="MisClipEditor.Tests/MisClipEditor.Tests.csproj" Id="926cbb51-b807-4d2a-8b1c-bd25a7bb3813" />
+  </Folder>
 </Solution>

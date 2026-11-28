@@ -29,6 +29,7 @@ namespace MisClipEditor.Infrastructure
             services.AddSingleton<IFFmpegToolchain, FFmpegToolchain>();
             services.AddSingleton<IProxyService, FFmpegProxyService>();
             services.AddSingleton<IAudioExtractor, FFmpegAudioExtractor>();
+            services.AddSingleton<IVideoFrameStreamer, FFmpegVideoFrameStreamer>();
 
             return services;
         }

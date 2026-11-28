@@ -32,7 +32,8 @@
                                    FontSize="{DynamicResource FontSizeTitle}"
                                    FontWeight="SemiBold" />
 
-                        <StackPanel Spacing="{DynamicResource SpaceXS}">
+                        <StackPanel Spacing="{DynamicResource SpaceXS}"
+                                    Margin="0 0 0 3">
                             <TextBlock Text="Name" Classes="secondary" />
                             <TextBox Text="{Binding ProjectName, Mode=TwoWay}"
                                      MaxLength="100"
@@ -43,7 +44,9 @@
                             </TextBox>
                         </StackPanel>
 
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceM}">
+                        <Grid ColumnDefinitions="*,*" 
+                              ColumnSpacing="{DynamicResource SpaceM}"
+                              Margin="0 0 0 3">
                             <StackPanel Grid.Column="0" Spacing="{DynamicResource SpaceXS}">
                                 <TextBlock Text="Resolution" Classes="secondary" />
                                 <ComboBox HorizontalAlignment="Stretch"
@@ -59,8 +62,11 @@
                             </StackPanel>
                         </Grid>
 
+                        <Separator />
+
                         <Button Classes="primary"
                                 Content="Create project"
+                                Margin="0 3 0 0"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center"
                                 Command="{Binding CreateCommand}" />
