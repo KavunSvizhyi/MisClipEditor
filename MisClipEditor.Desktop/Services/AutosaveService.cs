@@ -33,7 +33,7 @@ namespace MisClipEditor.Desktop.Services
 
             _folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppInfo.Name, "autosave");
-            ProjectFilePath = Path.Combine(_folder, "autosave.vep");
+            ProjectFilePath = Path.Combine(_folder, "autosave.mce");
             _metaPath = Path.Combine(_folder, "autosave.json");
 
             Info = ReadInfo();

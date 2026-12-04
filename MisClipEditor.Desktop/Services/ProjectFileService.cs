@@ -18,7 +18,7 @@ namespace MisClipEditor.Desktop.Services
         IAutosaveService autosave,
         IProjectThumbnailService thumbnails) : IProjectFileService
     {
-        private const string Extension = ".vep";
+        private const string Extension = ".mce";
         private const int MaxListedMissingFiles = 8;
 
         public void Create(string name, ProjectSettings settings)

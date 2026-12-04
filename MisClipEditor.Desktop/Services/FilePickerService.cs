@@ -27,11 +27,11 @@ namespace MisClipEditor.Desktop.Services
             {
                 Title = "Save the project",
                 SuggestedFileName = suggestedName,
-                DefaultExtension = "vep",
+                DefaultExtension = "mce",
                 ShowOverwritePrompt = true,
                 FileTypeChoices =
                 [
-                    new FilePickerFileType("MisClip Project") { Patterns = ["*.vep"] }
+                    new FilePickerFileType("MisClip Project") { Patterns = ["*.mce"] }
                 ]
             });
 
@@ -96,7 +96,7 @@ namespace MisClipEditor.Desktop.Services
                 AllowMultiple = false,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("VideoEditor project") { Patterns = ["*.vep"] }
+                    new FilePickerFileType("VideoEditor project") { Patterns = ["*.mce"] }
                 ]
             });
 

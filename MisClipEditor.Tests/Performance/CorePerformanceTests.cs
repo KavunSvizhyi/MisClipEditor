@@ -60,7 +60,7 @@ namespace MisClipEditor.Tests.Performance
         public void SaveAsync_RoundTrips1000ClipsWithin1500Ms()
         {
             var project = new Scene().Fill(1000).Project;
-            var path = Path.Combine(Path.GetTempPath(), $"ve_perf_{Guid.NewGuid():N}.vep");
+            var path = Path.Combine(Path.GetTempPath(), $"ve_perf_{Guid.NewGuid():N}.mce");
             var repository = new JsonProjectRepository();
 
             try

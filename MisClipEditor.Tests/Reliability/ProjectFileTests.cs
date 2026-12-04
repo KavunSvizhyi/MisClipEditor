@@ -14,7 +14,7 @@ namespace MisClipEditor.Tests.Reliability
         private readonly JsonProjectRepository _repository = new();
         private readonly JsonProjectSnapshotter _snapshotter = new();
 
-        private string PathFor(string name = "p.vep") => Path.Combine(_dir, name);
+        private string PathFor(string name = "p.mce") => Path.Combine(_dir, name);
 
         public void Dispose()
         {
@@ -63,7 +63,7 @@ namespace MisClipEditor.Tests.Reliability
         {
             Directory.CreateDirectory(_dir);  
 
-            var act = () => _repository.LoadAsync(PathFor("missing.vep"));
+            var act = () => _repository.LoadAsync(PathFor("missing.mce"));
 
             await act.Should().ThrowAsync<FileNotFoundException>();
         }
@@ -71,7 +71,7 @@ namespace MisClipEditor.Tests.Reliability
         [Fact]
         public async Task LoadAsync_ThrowsDirectoryNotFoundForMissingFolder()
         {
-            var act = () => _repository.LoadAsync(PathFor("missing.vep"));   
+            var act = () => _repository.LoadAsync(PathFor("missing.mce"));   
 
             await act.Should().ThrowAsync<DirectoryNotFoundException>();
         }

@@ -75,7 +75,7 @@ namespace MisClipEditor.Tests.Reliability
             sut.Create("P");
             sut.Rename("Q");
 
-            var act = () => sut.SaveAsync(@"C:\p.vep");
+            var act = () => sut.SaveAsync(@"C:\p.mce");
 
             await act.Should().ThrowAsync<IOException>();
             session.IsDirty.Should().BeTrue();
