@@ -3,9 +3,6 @@ using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
 using MisClipEditor.Infrastructure.Persistence.DTO;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Infrastructure.Persistence
 {
@@ -20,25 +17,6 @@ namespace MisClipEditor.Infrastructure.Persistence
                 a.Id, a.FilePath, a.Kind, a.Duration, a.Width, a.Height, a.FrameRate, a.HasAudio)).ToList(),
             p.Timeline.Tracks.Select(ToDto).ToList());
 
-        private static TrackDto ToDto(Track t) => new(
-            t.Id, t.Kind, t.Name, t.IsMuted, t.IsLocked,
-            t.Clips.Select(c => new ClipDto(
-                c.Id, c.AssetId, c.TimelineStart, c.SourceIn, c.SourceOut, c.Volume,
-                c.Effects.Select(ToDto).ToList(),
-                TransformToDto(c.Transform),
-                c.Content is { } content ? ContentToDto(content) : null,
-                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList(), c.AudioRemoved, c.Speed,
-                c.TransitionIn is { } transition ? new TransitionDto(transition.Type, transition.Duration) : null)).ToList());
-
-        private static EffectDto ToDto(ClipEffect e) => e switch
-        {
-            FadeInEffect f => new FadeInDto(f.Duration),
-            FadeOutEffect f => new FadeOutDto(f.Duration),
-            ColorAdjustEffect c => new ColorAdjustDto(c.Brightness, c.Contrast, c.Saturation),
-            _ => throw new NotSupportedException(
-                $"Effect {e.GetType().Name} is not supported by the project file format.")
-        };
-
         public static VideoProject ToDomain(ProjectFileDto dto)
         {
             var assets = dto.Assets.Select(a => new MediaAsset(
@@ -51,6 +29,35 @@ namespace MisClipEditor.Infrastructure.Persistence
                 assets,
                 dto.Tracks.Select(ToTrack));
         }
+
+
+        private static TrackDto ToDto(Track t)
+        {
+            return new TrackDto(t.Id, t.Kind, t.Name, t.IsMuted, t.IsLocked,
+            t.Clips.Select(c => new ClipDto(
+                c.Id, 
+                c.AssetId, 
+                c.TimelineStart, 
+                c.SourceIn, 
+                c.SourceOut, 
+                c.Volume,
+                c.Effects.Select(ToDto).ToList(),
+                TransformToDto(c.Transform),
+                c.Content is { } content ? ContentToDto(content) : null,
+                c.Keyframes.Count == 0 ? null : c.Keyframes.Select(KeyframeToDto).ToList(), 
+                c.AudioRemoved, 
+                c.Speed,
+                c.TransitionIn is { } transition ? new TransitionDto(transition.Type, transition.Duration) : null)).ToList());
+        }
+
+        private static EffectDto ToDto(ClipEffect e) => e switch
+        {
+            FadeInEffect f => new FadeInDto(f.Duration),
+            FadeOutEffect f => new FadeOutDto(f.Duration),
+            ColorAdjustEffect c => new ColorAdjustDto(c.Brightness, c.Contrast, c.Saturation),
+            _ => throw new NotSupportedException(
+                $"Effect {e.GetType().Name} is not supported by the project file format.")
+        };
 
         private static Track ToTrack(TrackDto t)
         {
@@ -98,16 +105,18 @@ namespace MisClipEditor.Infrastructure.Persistence
             _ => throw new NotSupportedException($"Unknown effect {e.GetType().Name}.")
         };
 
-        private static TransformDto? TransformToDto(ClipTransform t) =>
-            t.IsIdentity
-                ? null
-                : new TransformDto(
+        private static TransformDto? TransformToDto(ClipTransform t)
+        {
+            return t.IsIdentity ? null : new TransformDto(
                     t.X, t.Y, t.Scale, t.Rotation, t.Opacity,
                     t.CropLeft, t.CropTop, t.CropRight, t.CropBottom, t.FlipHorizontal, t.FlipVertical);
+        }
 
-        private static ClipTransform TransformFromDto(TransformDto d) =>
-            new(d.X, d.Y, d.Scale, d.Rotation, d.Opacity,
+        private static ClipTransform TransformFromDto(TransformDto d)
+        {
+            return new ClipTransform(d.X, d.Y, d.Scale, d.Rotation, d.Opacity,
                 d.CropLeft, d.CropTop, d.CropRight, d.CropBottom, d.FlipHorizontal, d.FlipVertical);
+        }
 
         private static ContentDto ContentToDto(ObjectContent c) => c switch
         {
@@ -127,10 +136,14 @@ namespace MisClipEditor.Infrastructure.Persistence
             _ => throw new NotSupportedException($"Unknown object type {c.GetType().Name}.")
         };
 
-        private static KeyframeDto KeyframeToDto(Keyframe k) =>
-            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity, k.Easing);
+        private static KeyframeDto KeyframeToDto(Keyframe k)
+        {
+            return new KeyframeDto(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity, k.Easing);
+        }
 
-        private static Keyframe KeyframeFromDto(KeyframeDto k) =>
-            new(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity, k.Easing);
+        private static Keyframe KeyframeFromDto(KeyframeDto k)
+        {
+            return new Keyframe(k.Time, k.X, k.Y, k.Scale, k.Rotation, k.Opacity, k.Easing);
+        }
     }
 }

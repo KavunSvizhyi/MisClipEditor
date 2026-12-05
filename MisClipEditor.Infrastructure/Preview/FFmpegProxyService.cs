@@ -1,7 +1,5 @@
 ﻿using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Domain.Media;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -320,19 +318,19 @@ namespace MisClipEditor.Infrastructure.Preview
                         ":force_original_aspect_ratio=decrease:force_divisible_by=2";
 
             var args = new List<string>
-        {
-            "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-            "-i", entry.SourcePath,
-            "-map", "0:v:0", "-an", "-sn", "-dn",
-            "-vf", scale,
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", Crf.ToString(CultureInfo.InvariantCulture),
-            "-g", KeyframeInterval.ToString(CultureInfo.InvariantCulture), "-bf", "0",
-            "-pix_fmt", "yuv420p",
-            "-threads", Math.Max(1, Environment.ProcessorCount / 2).ToString(CultureInfo.InvariantCulture),
-            "-movflags", "+faststart",
-            "-progress", "pipe:1", "-nostats",
-            "-f", "mp4", output
-        };
+            {
+                "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-i", entry.SourcePath,
+                "-map", "0:v:0", "-an", "-sn", "-dn",
+                "-vf", scale,
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", Crf.ToString(CultureInfo.InvariantCulture),
+                "-g", KeyframeInterval.ToString(CultureInfo.InvariantCulture), "-bf", "0",
+                "-pix_fmt", "yuv420p",
+                "-threads", Math.Max(1, Environment.ProcessorCount / 2).ToString(CultureInfo.InvariantCulture),
+                "-movflags", "+faststart",
+                "-progress", "pipe:1", "-nostats",
+                "-f", "mp4", output
+            };
 
             using var run = FFmpegRun.Start(args);
             run.SetLowPriority();

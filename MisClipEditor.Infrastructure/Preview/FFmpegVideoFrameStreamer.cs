@@ -8,17 +8,22 @@ namespace MisClipEditor.Infrastructure.Preview
     public sealed class FFmpegVideoFrameStreamer : IVideoFrameStreamer
     {
         public async IAsyncEnumerable<PreviewFrame> StreamAsync(
-            string path, TimeSpan from, int width, int height, double fps, int? maxFrames,
+            string path, 
+            TimeSpan from, 
+            int width, 
+            int height, 
+            double fps, 
+            int? maxFrames,
             [EnumeratorCancellation] CancellationToken ct = default)
         {
             var args = new List<string>
-        {
-            "-hide_banner", "-loglevel", "error", "-nostdin",
-            "-ss", Sec(from),
-            "-i", path,
-            "-an", "-sn",
-            "-vf", $"fps={Num(fps)},scale={width}:{height}:flags=lanczos"
-        };
+            {
+                "-hide_banner", "-loglevel", "error", "-nostdin",
+                "-ss", Sec(from),
+                "-i", path,
+                "-an", "-sn",
+                "-vf", $"fps={Num(fps)},scale={width}:{height}:flags=lanczos"
+            };
 
             if (maxFrames is { } limit)
                 args.AddRange(["-frames:v", limit.ToString(CultureInfo.InvariantCulture)]);

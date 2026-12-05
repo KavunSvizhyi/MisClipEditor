@@ -98,6 +98,7 @@ namespace MisClipEditor.Infrastructure.Preview
             _process.Dispose();
         }
 
+
         private void AppendError(string? line)
         {
             if (line is null) return;

@@ -1,7 +1,5 @@
 ﻿using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Infrastructure.Preview;
-using System;
-using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -35,9 +33,9 @@ namespace MisClipEditor.Infrastructure.Media
                 string[] args =
                 [
                     "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-                "-i", videoPath,
-                "-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy",
-                "-f", "matroska", temp
+                    "-i", videoPath,
+                    "-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy",
+                    "-f", "matroska", temp
                 ];
 
                 using var run = FFmpegRun.Start(args);

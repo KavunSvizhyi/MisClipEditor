@@ -1,9 +1,6 @@
 ﻿using MisClipEditor.Application.Abstractions;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Text;
 
 namespace MisClipEditor.Infrastructure.Media
 {
