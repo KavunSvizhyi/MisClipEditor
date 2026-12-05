@@ -16,7 +16,7 @@ namespace MisClipEditor.Infrastructure.Preview
 
         private const string Profile = "h264-960-crf26-g12-v1";
 
-        private const long HeavyPixels = 2_300_000;
+        private const long HeavyPixels = 2_000_000;
 
         private static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
 

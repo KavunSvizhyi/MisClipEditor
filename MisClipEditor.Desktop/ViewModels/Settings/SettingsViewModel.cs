@@ -73,7 +73,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             ProxyModes =
             [
                 new ProxyModeOption(ProxyMode.Off, "Disabled"),
-                new ProxyModeOption(ProxyMode.Auto, "High-resolution videos only (above Full HD)"),
+                new ProxyModeOption(ProxyMode.Auto, "High-resolution videos only (above HD)"),
                 new ProxyModeOption(ProxyMode.All, "All videos")
             ];
             _selectedProxyMode = ProxyModes.First(m => m.Mode == current.ProxyMode);
