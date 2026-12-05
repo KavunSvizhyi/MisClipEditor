@@ -1,9 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Application
 {
