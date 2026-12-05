@@ -388,7 +388,7 @@ namespace MisClipEditor.Infrastructure.Preview
             var path = OperatingSystem.IsWindows() ? fullPath.ToLowerInvariant() : fullPath;
             var text = $"{path}|{info.Length}|{info.LastWriteTimeUtc.Ticks}|{Profile}";
 
-            return Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(text)))[..24] + ".mp4";
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))) + ".mp4";
         }
 
         private void CleanOldFiles()

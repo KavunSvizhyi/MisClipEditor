@@ -10,7 +10,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 {
     public sealed partial class SettingsViewModel : ViewModelBase
     {
-        private static readonly Regex HexPattern = new("^#?[0-9A-Fa-f]{6}$");
+        private static readonly Regex HexPattern = new("^#?[0-9A-Fa-f]{6}$", RegexOptions.None, TimeSpan.FromSeconds(1));
 
         private const string DefaultExportText = "Project folder (or Videos)";
 

@@ -22,7 +22,7 @@ namespace MisClipEditor.Desktop.Services
         public string PathFor(string projectPath)
         {
             var full = Path.GetFullPath(projectPath).ToLowerInvariant();
-            var hash = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(full)))[..24];
+            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(full)));
 
             return Path.Combine(Folder, hash + ".png");
         }
