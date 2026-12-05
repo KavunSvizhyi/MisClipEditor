@@ -107,23 +107,25 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         private bool CanControl() => HasContent;
 
         [RelayCommand(CanExecute = nameof(CanControl))]
-        private void TogglePlay()
+        private async Task TogglePlay()
         {
-            if (IsPlaying) Stop();
-            else _ = PlayAsync();
+            if (IsPlaying) 
+                await StopAsync();
+            else 
+                _ = PlayAsync();
         }
 
         [RelayCommand(CanExecute = nameof(CanControl))]
-        private void StepBack() => Seek(_timeline.Playhead - FrameStep);
+        private Task StepBack() => SeekAsync(_timeline.Playhead - FrameStep);
 
         [RelayCommand(CanExecute = nameof(CanControl))]
-        private void StepForward() => Seek(_timeline.Playhead + FrameStep);
+        private Task StepForward() => SeekAsync(_timeline.Playhead + FrameStep);
 
         [RelayCommand(CanExecute = nameof(CanControl))]
-        private void GoToStart() => Seek(TimeSpan.Zero);
+        private Task GoToStart() => SeekAsync(TimeSpan.Zero);
 
         [RelayCommand(CanExecute = nameof(CanControl))]
-        private void GoToEnd() => Seek(_timeline.Duration);
+        private Task GoToEnd() => SeekAsync(_timeline.Duration);
 
         [RelayCommand]
         private void ToggleSound() => IsSoundMuted = !IsSoundMuted;
@@ -133,9 +135,9 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             if (IsPlaying) _ = PlayAsync();
         }
 
-        private void Seek(TimeSpan position)
+        private async Task SeekAsync(TimeSpan position)
         {
-            Stop();
+            await StopAsync();
 
             var limit = _timeline.Duration;
             _timeline.Playhead = position < TimeSpan.Zero ? TimeSpan.Zero : position > limit ? limit : position;
@@ -156,7 +158,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 
             if (IsPlaying)
             {
-                Stop();
+                _ = StopAsync();
                 return;
             }
 
@@ -235,11 +237,15 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 || _timeline.SelectedClip is not { IsVideo: true } clip)
                 return;
 
-            _liveCts?.Cancel();
+            var previous = _liveCts;
             var cts = _liveCts = new CancellationTokenSource();
 
             try
             {
+                if (previous is not null)
+                    await previous.CancelAsync();
+                if (cts.IsCancellationRequested || !_interacting) return;
+
                 var layers = await _preview.RenderLayersAsync(
                     project, _timeline.Playhead, clip.Id, StillWidth, cts.Token);
 
@@ -255,14 +261,24 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             {
                 Trace.WriteLine($"Could not prepare preview layers: {e.Message}");
             }
+            finally
+            {
+                if (ReferenceEquals(_liveCts, cts))
+                    _liveCts = null;
+
+                cts.Dispose();
+            }
         }
 
-        public void EndLive()
+        public async Task EndLiveAsync()
         {
             _interacting = false;
 
-            _liveCts?.Cancel();
-            _liveCts = null;
+            var cts = _liveCts;
+            if (cts is not null)
+                await cts.CancelAsync();
+            if (ReferenceEquals(_liveCts, cts))
+                _liveCts = null;
 
             RequestFrame();
         }
@@ -278,12 +294,14 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             if (_session.Current is not { } project || !HasContent) return;
 
             _interacting = false;
-            _liveCts?.Cancel();
+            if (_liveCts is { } liveCts)
+                await liveCts.CancelAsync();
             ClearLive();
 
             var previous = _playCts;
             var cts = _playCts = new CancellationTokenSource();
-            previous?.Cancel();
+            if (previous is not null)
+                await previous.CancelAsync();
 
             var end = _timeline.Duration;
             var from = _timeline.Playhead >= end ? TimeSpan.Zero : _timeline.Playhead;
@@ -383,7 +401,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                 if (cts.IsCancellationRequested) return;
 
                 Message = $"Could not play: {e.Message}";
-                cts.Cancel();
+                await cts.CancelAsync();
             }
         }
 
@@ -402,7 +420,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
                     if (position >= end)
                     {
                         SetPlayhead(end);
-                        cts.Cancel();
+                        await cts.CancelAsync();
                         return;
                     }
 
@@ -414,13 +432,13 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             }
         }
 
-        private void Stop()
+        private async Task StopAsync()
         {
             if (_playCts is not { } cts) return;
 
             _playCts = null;
             IsPlaying = false;
-            cts.Cancel();   
+            await cts.CancelAsync();
             RequestFrame();
         }
 

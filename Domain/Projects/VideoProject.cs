@@ -196,7 +196,7 @@ namespace MisClipEditor.Domain.Projects
                                     ?? Timeline.AddTrack(TrackKind.Audio);
 
                 var clip = new Clip(audio.Id, original.TimelineStart, original.SourceIn, sourceOut);
-                if (original.Speed != 1) 
+                if (Math.Abs(original.Speed - 1) > 1e-9)
                     clip.SetSpeed(original.Speed);
                 clip.SetVolume(original.Volume);
 

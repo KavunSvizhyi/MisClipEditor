@@ -40,6 +40,7 @@ namespace MisClipEditor.Infrastructure.Preview
         private readonly Dictionary<string, Entry> _entries = new(PathComparer);
         private readonly Channel<Entry> _queue = Channel.CreateUnbounded<Entry>();
         private readonly CancellationTokenSource _lifetime = new();
+        private int _disposed;
         private readonly string _folder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VideoEditor", "proxies");
 
@@ -48,8 +49,8 @@ namespace MisClipEditor.Infrastructure.Preview
 
         public FFmpegProxyService()
         {
-            _ = Task.Run(CleanOldFiles);
-            _ = Task.Run(() => WorkerAsync(_lifetime.Token));
+            _ = Task.Run(CleanOldFiles, _lifetime.Token);
+            _ = Task.Run(() => WorkerAsync(_lifetime.Token), _lifetime.Token);
         }
 
         public event Action<string, ProxyState>? StatusChanged;
@@ -423,8 +424,17 @@ namespace MisClipEditor.Infrastructure.Preview
 
         public void Dispose()
         {
-            _lifetime.Cancel();
-            _queue.Writer.TryComplete();
+            if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+
+            try
+            {
+                _lifetime.Cancel();
+            }
+            finally
+            {
+                _queue.Writer.TryComplete();
+                _lifetime.Dispose();
+            }
         }
     }
 }

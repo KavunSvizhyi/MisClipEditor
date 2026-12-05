@@ -50,7 +50,8 @@ namespace MisClipEditor.Infrastructure.Preview
                 if (playing) return;
                 playing = true;
                 output.Play();
-                _ = Task.Delay(DeviceLatencyMs).ContinueWith(_ => started?.Invoke(), TaskScheduler.Default);
+                _ = Task.Delay(DeviceLatencyMs, ct).ContinueWith(
+                    _ => started?.Invoke(), ct, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
             }
 
             var chunk = new byte[ChunkBytes];

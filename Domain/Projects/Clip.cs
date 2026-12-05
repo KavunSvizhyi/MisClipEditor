@@ -136,7 +136,7 @@ namespace MisClipEditor.Domain.Projects
         {
             var clip = new Clip(template.AssetId, start, template.SourceIn, template.SourceOut, content: template.Content);
 
-            if (template.Speed != 1) 
+            if (Math.Abs(template.Speed - 1) > 1e-9)
                 clip.SetSpeed(template.Speed);
 
             clip.SetVolume(template.Volume);
@@ -153,7 +153,7 @@ namespace MisClipEditor.Domain.Projects
         {
             var copy = new Clip(AssetId, timelineStart, SourceIn, SourceOut, content: Content);
 
-            if (Speed != 1) 
+            if (Math.Abs(Speed - 1) > 1e-9)
                 copy.SetSpeed(Speed);
             copy.SetVolume(Volume);
             copy.SetTransform(Transform, _keyframes);
