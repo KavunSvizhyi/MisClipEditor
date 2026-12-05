@@ -115,7 +115,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
                 return;
             }
 
-            // Файли, що лежали поруч, шукаємо автоматично
             if (Path.GetDirectoryName(path) is { Length: > 0 } folder)
                 await RelinkMissingInAsync(folder);
         }

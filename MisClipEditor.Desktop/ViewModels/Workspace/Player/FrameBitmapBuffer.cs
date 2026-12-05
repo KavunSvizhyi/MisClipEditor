@@ -2,10 +2,7 @@
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using MisClipEditor.Application.Abstractions;
-using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
 {
@@ -37,9 +34,14 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
             return bitmap;
         }
 
-        private static WriteableBitmap NewBitmap(PixelSize size, bool hasAlpha) =>
-            new(size, new Vector(96, 96), PixelFormat.Bgra8888,
+        private static WriteableBitmap NewBitmap(PixelSize size, bool hasAlpha)
+        {
+            return new WriteableBitmap(
+                size, 
+                new Vector(96, 96), 
+                PixelFormat.Bgra8888,
                 hasAlpha ? AlphaFormat.Unpremul : AlphaFormat.Opaque);
+        }
 
         private static void Copy(PreviewFrame frame, WriteableBitmap bitmap)
         {

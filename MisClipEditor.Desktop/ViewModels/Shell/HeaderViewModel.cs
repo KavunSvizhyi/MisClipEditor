@@ -5,9 +5,6 @@ using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Start;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Shell
 {
@@ -108,8 +105,10 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         public string ExportHint =>
             CanExport() ? "Export video (Ctrl+Shift+E)" : "Add clips to the timeline to export";
 
-        private static string Label(string action, string? description) =>
-            string.IsNullOrEmpty(description) ? action : $"{action}: {description}";
+        private static string Label(string action, string? description)
+        {
+            return string.IsNullOrEmpty(description) ? action : $"{action}: {description}";
+        }
 
         private bool CanGoToStart() => _navigation.CurrentPage is not StartViewModel;
 
@@ -140,8 +139,10 @@ namespace MisClipEditor.Desktop.ViewModels.Shell
         [RelayCommand(CanExecute = nameof(CanSave))]
         private Task SaveAsAsync() => _files.SaveAsAsync();
 
-        private bool CanExport() =>
-            _session.Current is { } project && project.Timeline.Duration > TimeSpan.Zero;
+        private bool CanExport()
+        {
+            return _session.Current is { } project && project.Timeline.Duration > TimeSpan.Zero;
+        }
 
         [RelayCommand(CanExecute = nameof(CanExport))]
         private Task ExportAsync() => _export.ShowAsync();

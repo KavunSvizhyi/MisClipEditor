@@ -91,10 +91,12 @@ namespace MisClipEditor.Desktop.ViewModels.Start
         private bool CanCreate() => !string.IsNullOrWhiteSpace(ProjectName);
 
         [RelayCommand(CanExecute = nameof(CanCreate))]
-        private void Create() =>
+        private void Create()
+        {
             _files.Create(
                 ProjectName,
                 new ProjectSettings(SelectedResolution.Width, SelectedResolution.Height, SelectedFrameRate.Value));
+        }
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(NoAutosave))]
@@ -167,8 +169,10 @@ namespace MisClipEditor.Desktop.ViewModels.Start
         [RelayCommand]
         private Task Open() => RunExclusiveAsync(() => _files.OpenAsync(null));
 
-        private Task OpenRecentAsync(RecentProjectViewModel item) =>
-            RunExclusiveAsync(() => _files.OpenAsync(item.FilePath));
+        private Task OpenRecentAsync(RecentProjectViewModel item)
+        {
+            return RunExclusiveAsync(() => _files.OpenAsync(item.FilePath));
+        }
 
         private void RemoveRecent(RecentProjectViewModel item) => _recents.Remove(item.FilePath);
 
@@ -193,8 +197,10 @@ namespace MisClipEditor.Desktop.ViewModels.Start
                 _ = LoadAutosaveThumbnailAsync(original);
         }
 
-        private static bool SamePath(string a, string b) =>
-            string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+        private static bool SamePath(string a, string b)
+        {
+            return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+        }
 
         private async Task RunExclusiveAsync(Func<Task> action)
         {

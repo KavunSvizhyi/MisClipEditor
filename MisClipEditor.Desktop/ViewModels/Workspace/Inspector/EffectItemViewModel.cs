@@ -2,9 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Domain.Effects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 {
@@ -78,26 +75,30 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             }
         }
 
-        private EffectParameterViewModel Fade(Func<TimeSpan, ClipEffect> create, Func<ClipEffect, TimeSpan> duration) =>
-            Parameter(
+        private EffectParameterViewModel Fade(Func<TimeSpan, ClipEffect> create, Func<ClipEffect, TimeSpan> duration)
+        {
+            return Parameter(
                 "Duration", 0.1, EffectLimits.MaxFade.TotalSeconds, 0.1, 1, SliderDetents.Seconds, Seconds,
                 read: e => Math.Round(duration(e).TotalSeconds, 2),
                 write: (_, value) => create(TimeSpan.FromSeconds(Math.Round(value, 2))));
+        }
 
         private EffectParameterViewModel Percent(
             string label, double min, double max, double defaultValue, bool signed, IReadOnlyList<double> detents,
-            Func<ColorAdjustEffect, double> get, Func<ColorAdjustEffect, double, ColorAdjustEffect> set) =>
-            Parameter(
+            Func<ColorAdjustEffect, double> get, Func<ColorAdjustEffect, double, ColorAdjustEffect> set)
+        {
+            return Parameter(
                 label, min * 100, max * 100, 1, defaultValue * 100, detents, signed ? SignedPercent : PlainPercent,
-                read: e => Math.Round(get((ColorAdjustEffect)e) * 100) + 0.0,   // «+ 0.0» прибирає від'ємний нуль
+                read: e => Math.Round(get((ColorAdjustEffect)e) * 100) + 0.0,
                 write: (e, value) => set((ColorAdjustEffect)e, value / 100));
+        }
 
         private EffectParameterViewModel Parameter(
             string label, double min, double max, double step, double defaultValue, IReadOnlyList<double> detents,
             Func<double, string> format, Func<ClipEffect, double> read, Func<ClipEffect, double, ClipEffect> write)
         {
             var parameter = new EffectParameterViewModel(
-                label, min, max, step, defaultValue, read(_effect), _isEditable, format,
+                label, min, max, step, defaultValue, read(_effect), IsEditable, format,
                 changed: value =>
                 {
                     var updated = write(_effect, value);

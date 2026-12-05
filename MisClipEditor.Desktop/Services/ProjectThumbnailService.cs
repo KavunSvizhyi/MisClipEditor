@@ -4,8 +4,6 @@ using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Player;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -49,7 +47,7 @@ namespace MisClipEditor.Desktop.Services
 
                 var temp = target + ".tmp";
                 using (var stream = File.Create(temp))
-                    FrameBitmapBuffer.Create(frame, hasAlpha: false).Save(stream);
+                    FrameBitmapBuffer.Create(frame, hasAlpha: false).Save(stream, new PngBitmapEncoderOptions());
 
                 File.Move(temp, target, overwrite: true);
                 Captured?.Invoke(projectPath);
@@ -95,7 +93,13 @@ namespace MisClipEditor.Desktop.Services
 
         private static void TryDelete(string path)
         {
-            try { File.Delete(path); } catch { }
+            try 
+            { 
+                File.Delete(path); 
+            } 
+            catch 
+            { 
+            }
         }
     }
 }

@@ -7,11 +7,8 @@ using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Export
 {
@@ -85,6 +82,17 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         public IReadOnlyList<FrameRateOption> FrameRates { get; }
         public IReadOnlyList<QualityOption> Qualities { get; }
 
+        public bool IsRendering => State == ExportState.Rendering;
+        public bool IsSucceeded => State == ExportState.Succeeded;
+        public bool IsFailed => State == ExportState.Failed;
+        public bool CanEditSettings => State != ExportState.Rendering;
+        public bool ShowProgress => State is ExportState.Rendering or ExportState.Succeeded;
+        public bool HasResult => State is ExportState.Succeeded or ExportState.Failed or ExportState.Cancelled;
+        public bool IsIndeterminate => IsRendering && Percent <= 0;
+        public bool HasError => !string.IsNullOrEmpty(ErrorDetails);
+        public string ProgressText => $"{Percent:0}%";
+
+
         [ObservableProperty]
         private FormatOption _selectedFormat = AllFormats[0];
 
@@ -127,15 +135,6 @@ namespace MisClipEditor.Desktop.ViewModels.Export
         [NotifyPropertyChangedFor(nameof(HasError))]
         private string _errorDetails = string.Empty;
 
-        public bool IsRendering => State == ExportState.Rendering;
-        public bool IsSucceeded => State == ExportState.Succeeded;
-        public bool IsFailed => State == ExportState.Failed;
-        public bool CanEditSettings => State != ExportState.Rendering;
-        public bool ShowProgress => State is ExportState.Rendering or ExportState.Succeeded;
-        public bool HasResult => State is ExportState.Succeeded or ExportState.Failed or ExportState.Cancelled;
-        public bool IsIndeterminate => IsRendering && Percent <= 0;
-        public bool HasError => !string.IsNullOrEmpty(ErrorDetails);
-        public string ProgressText => $"{Percent:0}%";
 
         partial void OnSelectedFormatChanged(FormatOption value)
         {

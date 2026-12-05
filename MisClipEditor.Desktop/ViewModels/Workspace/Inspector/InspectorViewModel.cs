@@ -9,7 +9,6 @@ using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Projects;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Diagnostics;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector

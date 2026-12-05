@@ -1,14 +1,10 @@
-﻿using Avalonia.Animation;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
-using System.Reflection.Metadata;
-using System.Transactions;
-using System.Xml.Linq;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
