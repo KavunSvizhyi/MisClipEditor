@@ -11,7 +11,7 @@
         public static readonly double[] Volume = [0, 15, 25, 50, 100, 200, 300, 400];
         public static readonly double[] Seconds = [0.5, 1, 2, 3, 4];
         public static readonly double[] Brightness = [-100, -50, -25, -10, 0, 10, 25, 50, 100];
-        public static readonly double[] Contrast = [0, 10, 25, 50, 100, 150, 200];
+        public static readonly double[] Contrast = [0, 75, 90, 100, 110, 125, 150, 200];
         public static readonly double[] Saturation = [0, 100, 125, 150, 175, 200, 300];
         public static readonly double[] CanvasWidth = [320, 640, 1280, 1920, 2560, 3840];
         public static readonly double[] CanvasHeight = [180, 360, 720, 1080, 1440, 2160];
