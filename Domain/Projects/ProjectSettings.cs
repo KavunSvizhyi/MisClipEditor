@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MisClipEditor.Domain.Projects
+﻿namespace MisClipEditor.Domain.Projects
 {
     public sealed record ProjectSettings(int Width, int Height, double FrameRate)
     {

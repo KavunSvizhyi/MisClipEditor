@@ -1,9 +1,6 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Objects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Domain.Projects
 {
@@ -14,7 +11,8 @@ namespace MisClipEditor.Domain.Projects
         private readonly List<Clip> _clips = [];
         private static readonly TimeSpan OverlapTolerance = TimeSpan.FromMilliseconds(1);
 
-        public Track(TrackKind kind, string name, Guid? id = null) : base(id ?? Guid.NewGuid())
+        public Track(TrackKind kind, string name, Guid? id = null) 
+            : base(id ?? Guid.NewGuid())
         {
             Kind = kind;
             Name = name;
@@ -22,6 +20,7 @@ namespace MisClipEditor.Domain.Projects
 
         public TrackKind Kind { get; }
         public string Name { get; set; }
+
         public bool IsMuted { get; set; }
         public bool IsLocked { get; set; }
 
@@ -163,6 +162,24 @@ namespace MisClipEditor.Domain.Projects
             clip.Trim(sourceIn, sourceOut);
         }
 
+        public void TrimClip(Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            EnsureUnlocked();
+            var clip = GetClip(clipId);
+
+            if (timelineStart < TimeSpan.Zero)
+                throw new DomainException("The position on the timeline cannot be a negative value.");
+            if (sourceIn < TimeSpan.Zero || sourceOut <= sourceIn)
+                throw new DomainException("Invalid range for a clip.");
+
+            var newEnd = timelineStart + clip.ToTimelineLength(sourceOut - sourceIn);
+            if (Overlaps(timelineStart, newEnd, ignore: clip))
+                throw new DomainException("The trim leads to overlap.");
+
+            clip.Resize(timelineStart, sourceIn, sourceOut);
+            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
+        }
+
         public void SetClipTransform(Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe>? keyframes = null)
         {
             EnsureUnlocked();
@@ -195,24 +212,6 @@ namespace MisClipEditor.Domain.Projects
             _clips.FirstOrDefault(c => c.Id == clipId)
             ?? throw new DomainException("Clip was not found.");
 
-        public void TrimClip(Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
-        {
-            EnsureUnlocked();
-            var clip = GetClip(clipId);
-
-            if (timelineStart < TimeSpan.Zero)
-                throw new DomainException("The position on the timeline cannot be a negative value.");
-            if (sourceIn < TimeSpan.Zero || sourceOut <= sourceIn)
-                throw new DomainException("Invalid range for a clip.");
-
-            var newEnd = timelineStart + clip.ToTimelineLength(sourceOut - sourceIn);
-            if (Overlaps(timelineStart, newEnd, ignore: clip))
-                throw new DomainException("The trim leads to overlap.");
-
-            clip.Resize(timelineStart, sourceIn, sourceOut);
-            _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
-        }
-
         public void ApplyEffect(Guid clipId, ClipEffect effect)
         {
             EnsureUnlocked();
@@ -223,11 +222,14 @@ namespace MisClipEditor.Domain.Projects
             GetClip(clipId).ApplyEffect(effect);
         }
 
+
         internal Clip Detach(Guid clipId)
         {
             EnsureUnlocked();
+
             var clip = GetClip(clipId);
             _clips.Remove(clip);
+
             return clip;
         }
 
@@ -242,14 +244,18 @@ namespace MisClipEditor.Domain.Projects
             _clips.Sort((a, b) => a.TimelineStart.CompareTo(b.TimelineStart));
         }
 
-        private bool Overlaps(TimeSpan start, TimeSpan end, Clip? ignore) =>
-            _clips.Any(c => c != ignore
-                            && start < c.TimelineEnd - OverlapTolerance
-                            && c.TimelineStart + OverlapTolerance < end);
+
+        private bool Overlaps(TimeSpan start, TimeSpan end, Clip? ignore)
+        {
+            return _clips.Any(c => c != ignore
+                                && start < c.TimelineEnd - OverlapTolerance
+                                && c.TimelineStart + OverlapTolerance < end);
+        }
 
         private void EnsureUnlocked()
         {
-            if (IsLocked) throw new DomainException("Track is locked.");
+            if (IsLocked) 
+                throw new DomainException("Track is locked.");
         }
     }
 }

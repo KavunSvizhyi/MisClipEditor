@@ -2,14 +2,13 @@
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Domain.Projects
 {
     public sealed class VideoProject : Entity
     {
+        private static readonly TimeSpan JointTolerance = TimeSpan.FromMilliseconds(2);
+
         private readonly List<MediaAsset> _assets = [];
 
         public VideoProject(string name, ProjectSettings settings) 
@@ -35,29 +34,6 @@ namespace MisClipEditor.Domain.Projects
         public ProjectSettings Settings { get; private set; }
         public Timeline Timeline { get; } = new();
         public IReadOnlyList<MediaAsset> Assets => _assets;
-
-        private static readonly TimeSpan JointTolerance = TimeSpan.FromMilliseconds(2);
-
-        private static Clip? PreviousAdjacent(Track track, Clip clip)
-        {
-            Clip? previous = null;
-
-            foreach (var c in track.Clips)
-            {
-                if (c == clip) break;
-                previous = c;
-            }
-
-            return previous is not null && (clip.TimelineStart - previous.TimelineEnd).Duration() <= JointTolerance
-                ? previous
-                : null;
-        }
-
-        private static TimeSpan MaxDuration(Clip from, Clip to)
-        {
-            var limit = Math.Min(Math.Min(from.Duration.Ticks, to.Duration.Ticks), TransitionLimits.MaxDuration.Ticks);
-            return TimeSpan.FromTicks(Math.Max(0, limit));
-        }
 
         public TimeSpan MaxTransitionDuration(Guid trackId, Guid toClipId)
         {
@@ -126,18 +102,6 @@ namespace MisClipEditor.Domain.Projects
             return joints;
         }
 
-        private (Track Track, Clip To, Clip From) ResolveJoint(Guid trackId, Guid toClipId)
-        {
-            var track = Timeline.GetTrack(trackId);
-            var to = track.GetClip(toClipId);
-            var from = PreviousAdjacent(track, to) ?? throw new DomainException("There is no clip right before this one.");
-
-            return (track, to, from);
-        }
-
-        private static TransitionType Coerce(Track track, TransitionType type) =>
-            track.Kind == TrackKind.Audio ? TransitionType.CrossDissolve : type;
-
         public void AddTransition(Guid trackId, Guid toClipId, TransitionType type)
         {
             var (track, to, from) = ResolveJoint(trackId, toClipId);
@@ -168,8 +132,10 @@ namespace MisClipEditor.Domain.Projects
             track.SetClipTransitionIn(toClipId, new ClipTransition(Coerce(track, type), clamped));
         }
 
-        public void RemoveTransition(Guid trackId, Guid toClipId) =>
+        public void RemoveTransition(Guid trackId, Guid toClipId)
+        {
             Timeline.GetTrack(trackId).SetClipTransitionIn(toClipId, null);
+        }
 
         public void SetClipSpeed(Guid trackId, Guid clipId, double speed)
         {
@@ -181,6 +147,7 @@ namespace MisClipEditor.Domain.Projects
 
             track.SetClipSpeed(clipId, speed);
         }
+
         public MediaAsset CheckAudioExtraction(Guid trackId, Guid clipId)
         {
             var track = Timeline.GetTrack(trackId);
@@ -226,10 +193,11 @@ namespace MisClipEditor.Domain.Projects
 
                 var track = Timeline.Tracks.FirstOrDefault(t =>
                                 t.Kind == TrackKind.Audio && !t.IsLocked && t.IsFree(original.TimelineStart, end))
-                            ?? Timeline.AddTrack(TrackKind.Audio);
+                                    ?? Timeline.AddTrack(TrackKind.Audio);
 
                 var clip = new Clip(audio.Id, original.TimelineStart, original.SourceIn, sourceOut);
-                if (original.Speed != 1) clip.SetSpeed(original.Speed);
+                if (original.Speed != 1) 
+                    clip.SetSpeed(original.Speed);
                 clip.SetVolume(original.Volume);
 
                 foreach (var fade in original.Effects.Where(e => e is FadeInEffect or FadeOutEffect))
@@ -357,16 +325,6 @@ namespace MisClipEditor.Domain.Projects
             return added.Select(a => a.Clip).ToList();
         }
 
-        private Track? FindPasteTrack(ClipTemplate template, TimeSpan start, TimeSpan end)
-        {
-            var candidates = Timeline.Tracks.Where(t => t.Kind == template.TrackKind && !t.IsLocked).ToList();
-            var preferred = candidates.FirstOrDefault(t => t.Id == template.TrackId);
-
-            return preferred is not null && preferred.IsFree(start, end)
-                ? preferred
-                : candidates.FirstOrDefault(t => t.IsFree(start, end));
-        }
-
         public MediaAsset ImportAsset(MediaAsset asset)
         {
             var existing = _assets.FirstOrDefault(a =>
@@ -379,13 +337,13 @@ namespace MisClipEditor.Domain.Projects
             return asset;
         }
 
-        public MediaAsset GetAsset(Guid assetId) =>
-            _assets.FirstOrDefault(a => a.Id == assetId)
-            ?? throw new DomainException("The media file was not found in the project.");
+        public MediaAsset GetAsset(Guid assetId)
+        {
+            return _assets.FirstOrDefault(a => a.Id == assetId)
+                ?? throw new DomainException("The media file was not found in the project.");
+        }
 
-        public Clip AddClip(
-            Guid trackId, Guid assetId, TimeSpan timelineStart,
-            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+        public Clip AddClip(Guid trackId, Guid assetId, TimeSpan timelineStart, TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
         {
             var asset = GetAsset(assetId);
             var track = Timeline.GetTrack(trackId);
@@ -401,19 +359,6 @@ namespace MisClipEditor.Domain.Projects
             return clip;
         }
 
-        private static void EnsureAssetFitsTrack(Track track, MediaAsset asset)
-        {
-            switch (track.Kind)
-            {
-                case TrackKind.Video when asset.Kind == MediaKind.Audio:
-                    throw new DomainException("Only videos and images can be added to a video track.");
-                case TrackKind.Audio when !asset.HasAudio:
-                    throw new DomainException("The file does not contain an audio track.");
-                case TrackKind.Text:
-                    throw new DomainException("Only text can be added to a text track.");
-            }
-        }
-
         public void MoveClipToTrack(Guid sourceTrackId, Guid clipId, Guid targetTrackId, TimeSpan newStart)
         {
             var source = Timeline.GetTrack(sourceTrackId);
@@ -426,8 +371,10 @@ namespace MisClipEditor.Domain.Projects
 
             var target = Timeline.GetTrack(targetTrackId);
             var clip = source.GetClip(clipId);
-            if (clip.Content is { } content) EnsureObjectFitsTrack(target, content);
-            else EnsureAssetFitsTrack(target, GetAsset(clip.AssetId));
+            if (clip.Content is { } content) 
+                EnsureObjectFitsTrack(target, content);
+            else 
+                EnsureAssetFitsTrack(target, GetAsset(clip.AssetId));
 
             var originalStart = clip.TimelineStart;
             source.Detach(clipId);
@@ -446,9 +393,7 @@ namespace MisClipEditor.Domain.Projects
                 Timeline.RemoveTrack(source.Id);
         }
 
-        public Clip AddClipOnNewTrack(
-            Guid assetId, int trackGap, TimeSpan timelineStart,
-            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+        public Clip AddClipOnNewTrack(Guid assetId, int trackGap, TimeSpan timelineStart, TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
         {
             var asset = GetAsset(assetId);
             var kind = TrackKindFor(asset);
@@ -490,19 +435,12 @@ namespace MisClipEditor.Domain.Projects
             track.TrimClip(clipId, sourceIn, sourceOut);
         }
 
-        public void TrimClip(
-            Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        public void TrimClip(Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
         {
             var track = Timeline.GetTrack(trackId);
             EnsureWithinSource(track.GetClip(clipId), sourceOut);
 
             track.TrimClip(clipId, timelineStart, sourceIn, sourceOut);
-        }
-
-        private void EnsureWithinSource(Clip clip, TimeSpan sourceOut)
-        {
-            if (sourceOut > SourceLimitOf(clip))
-                throw new DomainException("The clip end exceeds the media file duration.");
         }
 
         public void RemoveAsset(Guid assetId)
@@ -521,12 +459,7 @@ namespace MisClipEditor.Domain.Projects
             Name = name;
         }
 
-        public static VideoProject Restore(
-            Guid id, 
-            string name, 
-            ProjectSettings settings, 
-            IEnumerable<MediaAsset> assets, 
-            IEnumerable<Track> tracks)
+        public static VideoProject Restore(Guid id, string name, ProjectSettings settings, IEnumerable<MediaAsset> assets, IEnumerable<Track> tracks)
         {
             var project = new VideoProject(id, name, settings, addDefaultTracks: false);
 
@@ -547,9 +480,7 @@ namespace MisClipEditor.Domain.Projects
             return project;
         }
 
-        public Clip AddObject(
-            Guid trackId, ObjectContent content, TimeSpan timelineStart, TimeSpan duration,
-            ClipTransform? transform = null)
+        public Clip AddObject(Guid trackId, ObjectContent content, TimeSpan timelineStart, TimeSpan duration, ClipTransform? transform = null)
         {
             var track = Timeline.GetTrack(trackId);
             EnsureObjectFitsTrack(track, content);
@@ -561,9 +492,7 @@ namespace MisClipEditor.Domain.Projects
             return clip;
         }
 
-        public Clip AddObjectOnNewTrack(
-            ObjectContent content, int trackGap, TimeSpan timelineStart, TimeSpan duration,
-            ClipTransform? transform = null)
+        public Clip AddObjectOnNewTrack(ObjectContent content, int trackGap, TimeSpan timelineStart, TimeSpan duration, ClipTransform? transform = null)
         {
             var track = Timeline.InsertTrack(TrackKindFor(content), trackGap);
             try
@@ -577,9 +506,7 @@ namespace MisClipEditor.Domain.Projects
             }
         }
 
-        public MediaAsset RelinkAsset(
-            Guid assetId, string filePath, MediaKind kind, TimeSpan duration,
-            int width, int height, double frameRate, bool hasAudio)
+        public MediaAsset RelinkAsset(Guid assetId, string filePath, MediaKind kind, TimeSpan duration, int width, int height, double frameRate, bool hasAudio)
         {
             var index = _assets.FindIndex(a => a.Id == assetId);
             if (index < 0)
@@ -611,11 +538,81 @@ namespace MisClipEditor.Domain.Projects
             return replacement;
         }
 
-        private static TrackKind TrackKindFor(MediaAsset asset) =>
-            asset.Kind == MediaKind.Audio ? TrackKind.Audio : TrackKind.Video;
 
-        private static TrackKind TrackKindFor(ObjectContent content) =>
-            content is TextContent ? TrackKind.Text : TrackKind.Video;
+        private static Clip? PreviousAdjacent(Track track, Clip clip)
+        {
+            Clip? previous = null;
+
+            foreach (var c in track.Clips)
+            {
+                if (c == clip) break;
+                previous = c;
+            }
+
+            return previous is not null && (clip.TimelineStart - previous.TimelineEnd).Duration() <= JointTolerance
+                ? previous
+                : null;
+        }
+
+        private static TimeSpan MaxDuration(Clip from, Clip to)
+        {
+            var limit = Math.Min(Math.Min(from.Duration.Ticks, to.Duration.Ticks), TransitionLimits.MaxDuration.Ticks);
+
+            return TimeSpan.FromTicks(Math.Max(0, limit));
+        }
+
+        private (Track Track, Clip To, Clip From) ResolveJoint(Guid trackId, Guid toClipId)
+        {
+            var track = Timeline.GetTrack(trackId);
+            var to = track.GetClip(toClipId);
+            var from = PreviousAdjacent(track, to) ?? throw new DomainException("There is no clip right before this one.");
+
+            return (track, to, from);
+        }
+
+        private static TransitionType Coerce(Track track, TransitionType type)
+        {
+            return track.Kind == TrackKind.Audio ? TransitionType.CrossDissolve : type;
+        }
+
+        private Track? FindPasteTrack(ClipTemplate template, TimeSpan start, TimeSpan end)
+        {
+            var candidates = Timeline.Tracks.Where(t => t.Kind == template.TrackKind && !t.IsLocked).ToList();
+            var preferred = candidates.FirstOrDefault(t => t.Id == template.TrackId);
+
+            return preferred is not null && preferred.IsFree(start, end)
+                ? preferred
+                : candidates.FirstOrDefault(t => t.IsFree(start, end));
+        }
+
+        private static void EnsureAssetFitsTrack(Track track, MediaAsset asset)
+        {
+            switch (track.Kind)
+            {
+                case TrackKind.Video when asset.Kind == MediaKind.Audio:
+                    throw new DomainException("Only videos and images can be added to a video track.");
+                case TrackKind.Audio when !asset.HasAudio:
+                    throw new DomainException("The file does not contain an audio track.");
+                case TrackKind.Text:
+                    throw new DomainException("Only text can be added to a text track.");
+            }
+        }
+
+        private void EnsureWithinSource(Clip clip, TimeSpan sourceOut)
+        {
+            if (sourceOut > SourceLimitOf(clip))
+                throw new DomainException("The clip end exceeds the media file duration.");
+        }
+
+        private static TrackKind TrackKindFor(MediaAsset asset)
+        {
+            return asset.Kind == MediaKind.Audio ? TrackKind.Audio : TrackKind.Video;
+        }
+
+        private static TrackKind TrackKindFor(ObjectContent content)
+        {
+            return content is TextContent ? TrackKind.Text : TrackKind.Video;
+        }
 
         private static void EnsureObjectFitsTrack(Track track, ObjectContent content)
         {
@@ -625,7 +622,9 @@ namespace MisClipEditor.Domain.Projects
                     : "Shapes can only be added to a video track.");
         }
 
-        private TimeSpan SourceLimitOf(Clip clip) =>
-            clip.IsObject ? MediaAsset.MaxStillDuration : GetAsset(clip.AssetId).SourceLimit;
+        private TimeSpan SourceLimitOf(Clip clip)
+        {
+            return clip.IsObject? MediaAsset.MaxStillDuration: GetAsset(clip.AssetId).SourceLimit;
+        }
     }
 }
