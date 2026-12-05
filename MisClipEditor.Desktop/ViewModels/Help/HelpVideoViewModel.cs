@@ -89,7 +89,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
         {
             try
             {
-                var info = await analyzer.AnalyzeAsync(path);
+                var info = await analyzer.AnalyzeAsync(path, CancellationToken.None);
                 if (info.Width <= 0 || info.Height <= 0)
                     throw new InvalidDataException("The file has no video stream.");
 

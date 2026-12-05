@@ -74,7 +74,7 @@ namespace MisClipEditor.Infrastructure.Rendering
             bool ok;
             try
             {
-                ok = (await processor.ProcessAsynchronously()).Success;
+                ok = (await processor.ProcessAsynchronously(cancellationToken: ct)).Success;
             }
             catch when (ct.IsCancellationRequested)
             {

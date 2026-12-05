@@ -37,7 +37,8 @@ namespace MisClipEditor.Domain.Objects
         public const int MaxTextLength = 2000;
 
         public static bool IsColor(string? value) =>
-            value is not null && Regex.IsMatch(value, "^#[0-9A-Fa-f]{6}$");
+            value is not null && Regex.IsMatch(
+                value, "^#[0-9A-Fa-f]{6}$", RegexOptions.None, TimeSpan.FromSeconds(1));
 
         public static void Validate(ObjectContent content)
         {

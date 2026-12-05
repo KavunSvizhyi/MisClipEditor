@@ -1,7 +1,5 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using Avalonia.VisualTree;
 using MisClipEditor.Desktop.ViewModels.Workspace.Player;
 
@@ -31,10 +29,10 @@ namespace MisClipEditor.Desktop.Views.Workspace.Player
                     _ = player.BeginLiveAsync();
             };
 
-            TransformBox.InteractionEnded += () =>
+            TransformBox.InteractionEnded += async () =>
             {
                 if (DataContext is PlayerViewModel player)
-                    player.EndLive();
+                    await player.EndLiveAsync();
             };
 
             TransformBox.CoverTest = (fx, fy) =>

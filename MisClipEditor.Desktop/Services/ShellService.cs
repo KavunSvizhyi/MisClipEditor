@@ -9,15 +9,22 @@ namespace MisClipEditor.Desktop.Services
         {
             try
             {
+                var fullPath = Path.GetFullPath(filePath);
+
                 if (OperatingSystem.IsWindows())
-                    Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{filePath}\"")
+                {
+                    var startInfo = new ProcessStartInfo(
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"))
                     {
                         UseShellExecute = true
-                    });
+                    };
+                    startInfo.ArgumentList.Add($"/select,{fullPath}");
+                    Process.Start(startInfo);
+                }
                 else if (OperatingSystem.IsMacOS())
-                    Process.Start("open", ["-R", filePath]);
+                    Process.Start("/usr/bin/open", ["-R", fullPath]);
                 else
-                    Process.Start("xdg-open", Path.GetDirectoryName(filePath) ?? "/");
+                    Process.Start("/usr/bin/xdg-open", Path.GetDirectoryName(fullPath) ?? "/");
             }
             catch (Exception e)
             {

@@ -9,7 +9,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
     public sealed partial class ColorFieldViewModel : ViewModelBase
     {
-        private static readonly Regex HexPattern = new("^#?([0-9A-Fa-f]{6})$");
+        private static readonly Regex HexPattern = new("^#?([0-9A-Fa-f]{6})$", RegexOptions.None, TimeSpan.FromSeconds(1));
 
         private static readonly string[] Presets =
             ["#FFFFFF", "#000000", "#FF3B30", "#FF9500", "#FFCC00", "#34C759", "#4C8DFF", "#AF52DE"];

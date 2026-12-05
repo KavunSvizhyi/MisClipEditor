@@ -16,8 +16,8 @@ namespace MisClipEditor.Infrastructure.Media
             if (!info.Exists)
                 throw new FileNotFoundException("The video file was not found.", videoPath);
 
-            var key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(
-                $"{info.FullName.ToLowerInvariant()}|{info.Length}|{info.LastWriteTimeUtc.Ticks}")))[..16];
+            var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+                $"{info.FullName.ToLowerInvariant()}|{info.Length}|{info.LastWriteTimeUtc.Ticks}")));
 
             var directory = Path.Combine(Folder, key);
             var target = Path.Combine(directory, SafeName(Path.GetFileNameWithoutExtension(videoPath)) + " (audio).mka");

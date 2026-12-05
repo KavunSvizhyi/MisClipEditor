@@ -474,7 +474,11 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Player
         }
 
         private static bool SamePose(ClipTransform a, ClipTransform b) =>
-            a.X == b.X && a.Y == b.Y && a.Scale == b.Scale && a.Rotation == b.Rotation && a.Opacity == b.Opacity;
+            Math.Abs(a.X - b.X) < 1e-9
+            && Math.Abs(a.Y - b.Y) < 1e-9
+            && Math.Abs(a.Scale - b.Scale) < 1e-9
+            && Math.Abs(a.Rotation - b.Rotation) < 1e-9
+            && Math.Abs(a.Opacity - b.Opacity) < 1e-9;
 
         private void Commit(ClipTransform value)
         {
