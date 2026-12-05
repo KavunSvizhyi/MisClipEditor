@@ -1,8 +1,5 @@
 ﻿using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Infrastructure.Compositing
 {
@@ -40,9 +37,7 @@ namespace MisClipEditor.Infrastructure.Compositing
             return result;
         }
 
-        private static VisualPiece Make(
-            VideoProject project, Clip clip, Func<Clip, (string Path, bool Still)> resolve,
-            TimeSpan start, TimeSpan end, PieceRole role, TransitionLink? link)
+        private static VisualPiece Make(VideoProject project, Clip clip, Func<Clip, (string Path, bool Still)> resolve, TimeSpan start, TimeSpan end, PieceRole role, TransitionLink? link)
         {
             var (path, still) = resolve(clip);
             var limit = clip.IsObject ? MediaAsset.MaxStillDuration : project.GetAsset(clip.AssetId).SourceLimit;

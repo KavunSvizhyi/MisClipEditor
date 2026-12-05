@@ -26,9 +26,7 @@ namespace MisClipEditor.Infrastructure
             return Scaled(length, clip.Speed);
         }
 
-        public static string Chain(
-            Clip clip, TimeSpan head, TimeSpan inDuration, TimeSpan outDuration,
-            TimeSpan offset, TimeSpan silence, TimeSpan delay)
+        public static string Chain(Clip clip, TimeSpan head, TimeSpan inDuration, TimeSpan outDuration, TimeSpan offset, TimeSpan silence, TimeSpan delay)
         {
             var f = new List<string> { "asetpts=PTS-STARTPTS" };
             f.AddRange(AudioTempo.Filters(clip.Speed));
@@ -71,7 +69,9 @@ namespace MisClipEditor.Infrastructure
             return string.Join(",", f);
         }
 
-        private static TimeSpan Clamp(TimeSpan fade, Clip clip) =>
-            fade > clip.Duration ? clip.Duration : fade;
+        private static TimeSpan Clamp(TimeSpan fade, Clip clip)
+        {
+            return fade > clip.Duration ? clip.Duration : fade;
+        }
     }
 }

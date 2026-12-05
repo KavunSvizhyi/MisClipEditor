@@ -1,5 +1,4 @@
-﻿using MisClipEditor.Domain.Projects;
-using static MisClipEditor.Infrastructure.FFmpegFormat;
+﻿using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure.Compositing
 {
@@ -9,9 +8,7 @@ namespace MisClipEditor.Infrastructure.Compositing
 
     internal static class LayerComposer
     {
-        public static Composition Compose(
-            IReadOnlyList<VisualPiece> pieces, TimeSpan graphStart, TimeSpan graphEnd,
-            int width, int height, double? chainFps, TimeSpan inputMargin)
+        public static Composition Compose(IReadOnlyList<VisualPiece> pieces, TimeSpan graphStart, TimeSpan graphEnd, int width, int height, double? chainFps, TimeSpan inputMargin)
         {
             var inputs = new List<ComposeInput>();
             var chains = new List<string>

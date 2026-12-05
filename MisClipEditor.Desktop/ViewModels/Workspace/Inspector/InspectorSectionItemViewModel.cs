@@ -1,13 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 {
-    public sealed partial class InspectorSectionItemViewModel(
-        InspectorSectionKind kind, string title, string iconKey, Action<InspectorSectionKind> select) : ViewModelBase
+    public sealed partial class InspectorSectionItemViewModel(InspectorSectionKind kind, string title, string iconKey, Action<InspectorSectionKind> select) : ViewModelBase
     {
         public InspectorSectionKind Kind { get; } = kind;
         public string Title { get; } = title;

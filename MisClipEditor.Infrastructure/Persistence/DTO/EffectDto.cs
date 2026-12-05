@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
 namespace MisClipEditor.Infrastructure.Persistence.DTO
 {
@@ -10,4 +7,8 @@ namespace MisClipEditor.Infrastructure.Persistence.DTO
     [JsonDerivedType(typeof(FadeOutDto), "fadeOut")]
     [JsonDerivedType(typeof(ColorAdjustDto), "colorAdjust")]
     internal abstract record EffectDto;
+
+    internal sealed record FadeInDto(TimeSpan Duration) : EffectDto;
+
+    internal sealed record FadeOutDto(TimeSpan Duration) : EffectDto;
 }

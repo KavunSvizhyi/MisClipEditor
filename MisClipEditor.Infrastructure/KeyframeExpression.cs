@@ -5,8 +5,7 @@ namespace MisClipEditor.Infrastructure
 {
     internal static class KeyframeExpression
     {
-        public static string Build(
-            IReadOnlyList<Keyframe> keys, Func<Keyframe, double> value, string variable, double shift = 0)
+        public static string Build(IReadOnlyList<Keyframe> keys, Func<Keyframe, double> value, string variable, double shift = 0)
         {
             var last = keys.Count - 1;
             var expression = Sign(value(keys[last]));
@@ -31,13 +30,16 @@ namespace MisClipEditor.Infrastructure
             return expression;
         }
 
-        private static string Eased(Easing easing, string progress) => easing switch
+        private static string Eased(Easing easing, string progress)
         {
-            Easing.EaseIn => $"(1-cos(PI/2*{progress}))",
-            Easing.EaseOut => $"sin(PI/2*{progress})",
-            Easing.EaseInOut => $"(0.5-0.5*cos(PI*{progress}))",
-            _ => progress
-        };
+            return easing switch
+            {
+                Easing.EaseIn => $"(1-cos(PI/2*{progress}))",
+                Easing.EaseOut => $"sin(PI/2*{progress})",
+                Easing.EaseInOut => $"(0.5-0.5*cos(PI*{progress}))",
+                _ => progress
+            };
+        }
 
         private static string Sign(double value) => value < 0 ? $"({Num(value)})" : Num(value);
     }

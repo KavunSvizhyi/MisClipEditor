@@ -1,8 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Domain.Effects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {

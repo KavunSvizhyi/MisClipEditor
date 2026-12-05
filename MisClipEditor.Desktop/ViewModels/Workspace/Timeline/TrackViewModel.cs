@@ -2,11 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
-using System.Xml.Linq;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {

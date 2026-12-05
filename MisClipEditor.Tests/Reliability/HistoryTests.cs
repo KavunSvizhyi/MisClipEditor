@@ -38,7 +38,7 @@ namespace MisClipEditor.Tests.Reliability
         {
             var ws = new Workspace();
             ws.Clips.Add(ws.VideoTrackId, ws.VideoId, S(0), S(0), S(2));
-            ws.Session.MarkSaved(@"C:\p.vep");
+            ws.Session.MarkSaved(@"C:\p.mce");
             ws.Clips.Add(ws.VideoTrackId, ws.VideoId, S(5), S(0), S(2));
 
             ws.History.Undo();

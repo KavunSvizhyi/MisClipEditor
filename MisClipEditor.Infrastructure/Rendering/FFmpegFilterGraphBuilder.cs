@@ -1,7 +1,5 @@
 ﻿using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Application.Rendering;
-using MisClipEditor.Domain.Effects;
-using MisClipEditor.Domain.Projects;
 using MisClipEditor.Infrastructure.Compositing;
 using static MisClipEditor.Infrastructure.FFmpegFormat;
 

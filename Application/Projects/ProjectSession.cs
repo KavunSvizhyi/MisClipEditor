@@ -1,7 +1,4 @@
 ﻿using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Application.Projects
 {
@@ -40,8 +37,10 @@ namespace MisClipEditor.Application.Projects
             Changed?.Invoke();
         }
 
-        public VideoProject Require() =>
-            Current ?? throw new InvalidOperationException("No project is open.");
+        public VideoProject Require()
+        {
+            return Current ?? throw new InvalidOperationException("No project is open.");
+        }
 
         public void NotifyChanged(string? coalesceKey = null, string? description = null)
         {

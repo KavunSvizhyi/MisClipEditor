@@ -1,8 +1,7 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using MisClipEditor.Desktop.ViewModels;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MisClipEditor.Desktop;
 

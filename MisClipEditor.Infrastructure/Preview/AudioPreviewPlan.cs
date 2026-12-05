@@ -14,11 +14,11 @@ namespace MisClipEditor.Infrastructure.Preview
 
             args.AddRange([
                 "-filter_complex", FilterComplex,
-            "-map", "[aout]",
-            "-f", "s16le", "-acodec", "pcm_s16le",
-            "-ar", AudioPreviewPlanner.SampleRate.ToString(),
-            "-ac", AudioPreviewPlanner.Channels.ToString(),
-            "pipe:1"
+                "-map", "[aout]",
+                "-f", "s16le", "-acodec", "pcm_s16le",
+                "-ar", AudioPreviewPlanner.SampleRate.ToString(),
+                "-ac", AudioPreviewPlanner.Channels.ToString(),
+                "pipe:1"
             ]);
 
             return args;

@@ -60,7 +60,7 @@ namespace MisClipEditor.Tests.Performance
         public void SaveAsync_ScalesLinearlyWithClipCount()
         {
             var repository = new JsonProjectRepository();
-            var path = Path.Combine(Path.GetTempPath(), $"ve_sweep_{Guid.NewGuid():N}.vep");
+            var path = Path.Combine(Path.GetTempPath(), $"ve_sweep_{Guid.NewGuid():N}.mce");
 
             try
             {

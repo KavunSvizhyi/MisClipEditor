@@ -64,9 +64,12 @@ namespace MisClipEditor.Desktop.Services
             Set("SystemAccentColorDark3", Mix(accent, Colors.Black, 0.45));
         }
 
-        private static Color Mix(Color from, Color to, double amount) => Color.FromRgb(
-            (byte)Math.Round(from.R + (to.R - from.R) * amount),
-            (byte)Math.Round(from.G + (to.G - from.G) * amount),
-            (byte)Math.Round(from.B + (to.B - from.B) * amount));
+        private static Color Mix(Color from, Color to, double amount)
+        {
+            return Color.FromRgb(
+                (byte)Math.Round(from.R + (to.R - from.R) * amount),
+                (byte)Math.Round(from.G + (to.G - from.G) * amount),
+                (byte)Math.Round(from.B + (to.B - from.B) * amount));
+        } 
     }
 }

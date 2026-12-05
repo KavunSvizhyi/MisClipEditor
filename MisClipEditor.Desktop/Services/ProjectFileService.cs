@@ -2,9 +2,6 @@
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.Services
 {
@@ -18,7 +15,7 @@ namespace MisClipEditor.Desktop.Services
         IAutosaveService autosave,
         IProjectThumbnailService thumbnails) : IProjectFileService
     {
-        private const string Extension = ".vep";
+        private const string Extension = ".mce";
         private const int MaxListedMissingFiles = 8;
 
         public void Create(string name, ProjectSettings settings)
@@ -98,6 +95,7 @@ namespace MisClipEditor.Desktop.Services
             await ReportMissingMediaAsync(session.Require());
             return true;
         }
+
 
         private async Task<bool> TrySaveAsync(string path)
         {

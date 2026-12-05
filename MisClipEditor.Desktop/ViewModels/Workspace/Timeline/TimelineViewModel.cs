@@ -3,11 +3,9 @@ using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
-using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Projects;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
@@ -429,8 +427,7 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return new ClipPreview(targetIndex, start, clip.Duration, IsFree(target, start, clip.Duration, clip.Id));
         }
 
-        public GroupPreview PreviewMoveGroup(
-            IReadOnlyList<ClipViewModel> group, TimeSpan proposedDelta, int rowDelta, bool snap)
+        public GroupPreview PreviewMoveGroup(IReadOnlyList<ClipViewModel> group, TimeSpan proposedDelta, int rowDelta, bool snap)
         {
             var ids = group.Select(c => c.Id).ToHashSet();
             var minStart = group.Min(c => c.Start);
@@ -489,9 +486,11 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             return result;
         }
 
-        private static bool IsFreeIgnoring(TrackViewModel track, TimeSpan start, TimeSpan duration, HashSet<Guid> ignore) =>
-            start >= TimeSpan.Zero
-            && track.Clips.All(c => ignore.Contains(c.Id) || start >= c.End || start + duration <= c.Start);
+        private static bool IsFreeIgnoring(TrackViewModel track, TimeSpan start, TimeSpan duration, HashSet<Guid> ignore)
+        {
+            return start >= TimeSpan.Zero
+                && track.Clips.All(c => ignore.Contains(c.Id) || start >= c.End || start + duration <= c.Start);
+        }
 
         private TimeSpan SnapGroupDelta(IReadOnlyList<ClipViewModel> group, TimeSpan delta, HashSet<Guid> ignore)
         {
@@ -801,15 +800,21 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
             }
         }
 
-        public Task ReportErrorAsync(string title, Exception e) =>
-            _dialogs.ShowErrorAsync(title, $"{e.GetType().Name}: {e.Message}");
+        public Task ReportErrorAsync(string title, Exception e)
+        {
+            return _dialogs.ShowErrorAsync(title, $"{e.GetType().Name}: {e.Message}");
+        }
 
-        private ClipViewModel? FindClip(Guid id) =>
-            Tracks.SelectMany(t => t.Clips).FirstOrDefault(c => c.Id == id);
+        private ClipViewModel? FindClip(Guid id)
+        {
+            return Tracks.SelectMany(t => t.Clips).FirstOrDefault(c => c.Id == id);
+        }
 
-        private static bool IsFree(TrackViewModel track, TimeSpan start, TimeSpan duration, Guid? ignoreId) =>
-            start >= TimeSpan.Zero &&
-            track.Clips.All(c => c.Id == ignoreId || start >= c.End || start + duration <= c.Start);
+        private static bool IsFree(TrackViewModel track, TimeSpan start, TimeSpan duration, Guid? ignoreId)
+        {
+            return start >= TimeSpan.Zero &&
+                track.Clips.All(c => c.Id == ignoreId || start >= c.End || start + duration <= c.Start);
+        }
 
         private TimeSpan SnapMove(TimeSpan start, TimeSpan duration, Guid? ignoreId)
         {

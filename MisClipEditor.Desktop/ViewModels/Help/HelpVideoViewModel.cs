@@ -5,12 +5,10 @@ using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.ViewModels.Workspace.Player;
 using System.Diagnostics;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MisClipEditor.Desktop.ViewModels.Help
 {
-    public sealed partial class HelpVideoViewModel(
-    string path, IMediaAnalyzer analyzer, IVideoFrameStreamer streamer) : ViewModelBase, IDisposable
+    public sealed partial class HelpVideoViewModel(string path, IMediaAnalyzer analyzer, IVideoFrameStreamer streamer) : ViewModelBase, IDisposable
     {
         private const int MaxWidth = 800;
         private static readonly TimeSpan SeekDelay = TimeSpan.FromMilliseconds(40);

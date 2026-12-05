@@ -14,8 +14,10 @@ namespace MisClipEditor.Infrastructure.Persistence
             RespectNullableAnnotations = true
         };
 
-        public ProjectSnapshot Capture(VideoProject project) =>
-            new(JsonSerializer.Serialize(ProjectMapper.ToDto(project), Options));
+        public ProjectSnapshot Capture(VideoProject project)
+        {
+            return new ProjectSnapshot(JsonSerializer.Serialize(ProjectMapper.ToDto(project), Options));
+        }
 
         public VideoProject Restore(ProjectSnapshot snapshot)
         {

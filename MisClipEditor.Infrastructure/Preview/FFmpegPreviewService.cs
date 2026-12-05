@@ -14,37 +14,15 @@ namespace MisClipEditor.Infrastructure.Preview
         private const long SlowStartMs = 80;
 
         private static readonly TimeSpan TailMargin = TimeSpan.FromSeconds(1);
-
         private static readonly TimeSpan WarmUpLead = TimeSpan.FromSeconds(3);
 
-        public Task<PreviewFrame> RenderFrameAsync(
-            VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
+        public Task<PreviewFrame> RenderFrameAsync(VideoProject project, TimeSpan time, int width, CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
             return RenderCompositeAsync(PreviewPlanner.PiecesAt(project, time, objects, proxies), time, size, ct);
         }
 
-        private static async Task<PreviewFrame> RenderCompositeAsync(
-            IReadOnlyList<VisualPiece> pieces, TimeSpan time, PreviewSize size, CancellationToken ct)
-        {
-            if (pieces.Count == 0)
-                return PreviewFrame.Black(time, size.Width, size.Height);
-
-            var pixels = new byte[size.FrameBytes];
-            using var run = FFmpegRun.Start(Arguments(pieces, time, time + TimeSpan.FromSeconds(1), size, null, 1));
-
-            if (await run.ReadFrameAsync(pixels, ct))
-                return new PreviewFrame(time, size.Width, size.Height, pixels);
-
-            await run.WaitForExitAsync(ct);
-            if (run.ExitCode != 0)
-                throw new InvalidOperationException(run.Describe());
-
-            return PreviewFrame.Black(time, size.Width, size.Height);
-        }
-
-        public async Task<PreviewLayers> RenderLayersAsync(
-            VideoProject project, TimeSpan time, Guid clipId, int width, CancellationToken ct = default)
+        public async Task<PreviewLayers> RenderLayersAsync(VideoProject project, TimeSpan time, Guid clipId, int width, CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
             var visible = PreviewPlanner.PiecesAt(project, time, objects, proxies);
@@ -56,44 +34,11 @@ namespace MisClipEditor.Infrastructure.Preview
                 ? Task.FromResult<PreviewFrame?>(null)
                 : RenderLayerAsync(selected, time, size, ct);
 
-            await Task.WhenAll(background, layer);
+            await Task.WhenAll(background, layer!);
             return new PreviewLayers(background.Result, layer.Result);
         }
 
-        private static async Task<PreviewFrame?> RenderLayerAsync(
-            VisualPiece piece, TimeSpan time, PreviewSize size, CancellationToken ct)
-        {
-            var offset = time - piece.ClipStart;
-            var args = new List<string> { "-hide_banner", "-loglevel", "error", "-nostdin" };
-
-            if (piece.IsStill)
-                args.AddRange(["-loop", "1"]);
-            else
-                args.AddRange(["-ss", Sec(piece.SourceIn + Scaled(offset, piece.Speed))]);
-
-            args.AddRange([
-                "-i", piece.Path,
-            "-filter_complex", PreviewFilters.Layer(piece, offset, size),
-            "-map", "[vout]", "-frames:v", "1",
-            "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"
-            ]);
-
-            var pixels = new byte[size.FrameBytes];
-            using var run = FFmpegRun.Start(args);
-
-            if (await run.ReadFrameAsync(pixels, ct))
-                return new PreviewFrame(time, size.Width, size.Height, pixels);
-
-            await run.WaitForExitAsync(ct);
-            if (run.ExitCode != 0)
-                throw new InvalidOperationException(run.Describe());
-
-            return null;
-        }
-
-        public async IAsyncEnumerable<PreviewFrame> PlayAsync(
-            VideoProject project, TimeSpan from, int width,
-            [EnumeratorCancellation] CancellationToken ct = default)
+        public async IAsyncEnumerable<PreviewFrame> PlayAsync(VideoProject project, TimeSpan from, int width, [EnumeratorCancellation] CancellationToken ct = default)
         {
             var size = PreviewSize.For(project.Settings, width);
             var fps = Math.Min(project.Settings.FrameRate, MaxPreviewFps);
@@ -168,15 +113,67 @@ namespace MisClipEditor.Infrastructure.Preview
             }
         }
 
-        private static FFmpegRun StartSegment(PreviewSegment segment, PreviewSize size, double fps) =>
-            FFmpegRun.Start(Arguments(
+
+        private static async Task<PreviewFrame> RenderCompositeAsync(IReadOnlyList<VisualPiece> pieces, TimeSpan time, PreviewSize size, CancellationToken ct)
+        {
+            if (pieces.Count == 0)
+                return PreviewFrame.Black(time, size.Width, size.Height);
+
+            var pixels = new byte[size.FrameBytes];
+            using var run = FFmpegRun.Start(Arguments(pieces, time, time + TimeSpan.FromSeconds(1), size, null, 1));
+
+            if (await run.ReadFrameAsync(pixels, ct))
+                return new PreviewFrame(time, size.Width, size.Height, pixels);
+
+            await run.WaitForExitAsync(ct);
+            if (run.ExitCode != 0)
+                throw new InvalidOperationException(run.Describe());
+
+            return PreviewFrame.Black(time, size.Width, size.Height);
+        }
+
+        private static async Task<PreviewFrame?> RenderLayerAsync(VisualPiece piece, TimeSpan time, PreviewSize size, CancellationToken ct)
+        {
+            var offset = time - piece.ClipStart;
+            var args = new List<string> { "-hide_banner", "-loglevel", "error", "-nostdin" };
+
+            if (piece.IsStill)
+                args.AddRange(["-loop", "1"]);
+            else
+                args.AddRange(["-ss", Sec(piece.SourceIn + Scaled(offset, piece.Speed))]);
+
+            args.AddRange([
+                "-i", piece.Path,
+                "-filter_complex", PreviewFilters.Layer(piece, offset, size),
+                "-map", "[vout]", "-frames:v", "1",
+                "-pix_fmt", "bgra", "-f", "rawvideo", "pipe:1"
+            ]);
+
+            var pixels = new byte[size.FrameBytes];
+            using var run = FFmpegRun.Start(args);
+
+            if (await run.ReadFrameAsync(pixels, ct))
+                return new PreviewFrame(time, size.Width, size.Height, pixels);
+
+            await run.WaitForExitAsync(ct);
+            if (run.ExitCode != 0)
+                throw new InvalidOperationException(run.Describe());
+
+            return null;
+        }
+
+        private static FFmpegRun StartSegment(PreviewSegment segment, PreviewSize size, double fps)
+        {
+            return FFmpegRun.Start(Arguments(
                 segment.Pieces, segment.Start, segment.End, size, fps, FrameCount(segment.End - segment.Start, fps)));
+        }
 
-        private static int FrameCount(TimeSpan length, double fps) =>
-            (int)Math.Max(1, Math.Ceiling(length.TotalSeconds * fps - 1e-6));
+        private static int FrameCount(TimeSpan length, double fps)
+        {
+            return (int)Math.Max(1, Math.Ceiling(length.TotalSeconds * fps - 1e-6));
+        }
 
-        private static List<string> Arguments(
-            IReadOnlyList<VisualPiece> pieces, TimeSpan start, TimeSpan end, PreviewSize size, double? fps, int frames)
+        private static List<string> Arguments(IReadOnlyList<VisualPiece> pieces, TimeSpan start, TimeSpan end, PreviewSize size, double? fps, int frames)
         {
             var graphStart = start;
             var graphEnd = end;

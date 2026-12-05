@@ -6,7 +6,6 @@ using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Projects;
-using System.Reflection;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {

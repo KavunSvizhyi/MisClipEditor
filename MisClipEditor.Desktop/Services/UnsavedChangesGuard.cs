@@ -1,18 +1,14 @@
 ﻿using MisClipEditor.Application.Projects;
-using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.Services.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.Services
 {
     public sealed class UnsavedChangesGuard(
-    ProjectSession session,
-    IDialogService dialogs,
-    IProjectFileService files,
-    IAutosaveService autosave) : IUnsavedChangesGuard
+        ProjectSession session,
+        IDialogService dialogs,
+        IProjectFileService files,
+        IAutosaveService autosave) : IUnsavedChangesGuard
     {
         public async Task<bool> ConfirmAsync()
         {

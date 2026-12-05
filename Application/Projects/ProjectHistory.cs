@@ -1,8 +1,5 @@
 ﻿using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Application.Projects
 {
@@ -10,6 +7,14 @@ namespace MisClipEditor.Application.Projects
     {
         private const int MaxEntries = 100;
         private const long CoalesceWindowMs = 1000;
+
+        private VideoProject? _project;
+        private Entry? _current;
+        private long _version;
+        private long _savedVersion = -1;
+        private string? _lastKey;
+        private long _lastEditTick;
+        private bool _restoring;
 
         private sealed record Entry(ProjectSnapshot Snapshot, long Version);
 
@@ -19,14 +24,6 @@ namespace MisClipEditor.Application.Projects
         private readonly IProjectSnapshotter _snapshotter;
         private readonly List<Step> _undo = [];
         private readonly List<Step> _redo = [];
-
-        private VideoProject? _project;
-        private Entry? _current;
-        private long _version;
-        private long _savedVersion = -1;
-        private string? _lastKey;
-        private long _lastEditTick;
-        private bool _restoring;
 
         public ProjectHistory(ProjectSession session, IProjectSnapshotter snapshotter)
         {
@@ -50,7 +47,8 @@ namespace MisClipEditor.Application.Projects
 
         public void Undo()
         {
-            if (_undo.Count == 0 || _current is null) return;
+            if (_undo.Count == 0 || _current is null) 
+                return;
 
             var step = _undo[^1];
             var previous = _current;
@@ -63,7 +61,8 @@ namespace MisClipEditor.Application.Projects
 
         public void Redo()
         {
-            if (_redo.Count == 0 || _current is null) return;
+            if (_redo.Count == 0 || _current is null) 
+                return;
 
             var step = _redo[^1];
             var previous = _current;
@@ -73,6 +72,7 @@ namespace MisClipEditor.Application.Projects
             _undo.Add(new Step(previous, step.Description));
             Changed?.Invoke();
         }
+
 
         private void OnSessionChanged()
         {
@@ -84,7 +84,8 @@ namespace MisClipEditor.Application.Projects
 
         private void OnEdited(ProjectEdit edit)
         {
-            if (_restoring || _current is null) return;
+            if (_restoring || _current is null) 
+                return;
 
             if (!ReferenceEquals(_session.Current, _project))
             {
@@ -116,7 +117,8 @@ namespace MisClipEditor.Application.Projects
 
         private void OnSaved()
         {
-            if (_current is null) return;
+            if (_current is null) 
+                return;
 
             _savedVersion = _current.Version;
             _lastKey = null;

@@ -1,7 +1,5 @@
-﻿using MisClipEditor.Domain.Effects;
-using MisClipEditor.Domain.Projects;
+﻿using MisClipEditor.Domain.Projects;
 using MisClipEditor.Infrastructure.Compositing;
-using static MisClipEditor.Infrastructure.FFmpegFormat;
 
 namespace MisClipEditor.Infrastructure.Preview
 {

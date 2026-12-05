@@ -5,10 +5,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using MisClipEditor.Desktop.Formatting;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 
 namespace MisClipEditor.Desktop.Controls
 {

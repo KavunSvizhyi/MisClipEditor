@@ -27,10 +27,13 @@ namespace MisClipEditor.Desktop.Services
             }
         }
 
-        public string GetImagePath(ObjectContent content) =>
-            Dispatcher.UIThread.CheckAccess()
+        public string GetImagePath(ObjectContent content)
+        {
+            return Dispatcher.UIThread.CheckAccess()
                 ? GetOnUiThread(content)
                 : Dispatcher.UIThread.Invoke(() => GetOnUiThread(content));
+        }
+
 
         private string GetOnUiThread(ObjectContent content)
         {
@@ -65,7 +68,7 @@ namespace MisClipEditor.Desktop.Services
 
             var bitmap = new RenderTargetBitmap(new PixelSize(content.Width, content.Height), new Vector(96, 96));
             bitmap.Render(root);
-            bitmap.Save(path);
+            bitmap.Save(path, new PngBitmapEncoderOptions());
         }
 
         private static Control BuildText(TextContent t)
@@ -89,7 +92,6 @@ namespace MisClipEditor.Desktop.Services
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
 
-            // Текст, що не вмістився, обрізається краєм полотна
             return new Grid { ClipToBounds = true, Children = { block } };
         }
 
@@ -127,7 +129,9 @@ namespace MisClipEditor.Desktop.Services
             };
         }
 
-        private static Color ParseColor(string? hex, Color fallback) =>
-            hex is not null && Color.TryParse(hex, out var color) ? color : fallback;
+        private static Color ParseColor(string? hex, Color fallback)
+        {
+            return hex is not null && Color.TryParse(hex, out var color) ? color : fallback;
+        }
     }
 }

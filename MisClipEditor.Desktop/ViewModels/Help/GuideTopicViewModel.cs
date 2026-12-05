@@ -1,5 +1,4 @@
-﻿using Avalonia.Media;
-using MisClipEditor.Application.Abstractions;
+﻿using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Services;
 
 namespace MisClipEditor.Desktop.ViewModels.Help
