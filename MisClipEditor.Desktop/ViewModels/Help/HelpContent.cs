@@ -1,10 +1,4 @@
-﻿using Avalonia.Controls;
-using NAudio.SoundFont;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MisClipEditor.Desktop.ViewModels.Help
+﻿namespace MisClipEditor.Desktop.ViewModels.Help
 {
     public sealed record HelpTopic(string Title, string Summary, string[] Steps, string? Video);
 

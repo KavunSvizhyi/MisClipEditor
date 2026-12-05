@@ -3,11 +3,8 @@ using Avalonia.Media.Imaging;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Media;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
 
 namespace MisClipEditor.Desktop.Services
 {

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
+﻿namespace MisClipEditor.Desktop.ViewModels.Workspace.Timeline
 {
     public readonly record struct TrackSlot(int TrackIndex, int Gap)
     {

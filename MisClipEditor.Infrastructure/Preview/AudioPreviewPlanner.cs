@@ -1,5 +1,4 @@
-﻿using MisClipEditor.Domain.Effects;
-using MisClipEditor.Domain.Projects;
+﻿using MisClipEditor.Domain.Projects;
 using MisClipEditor.Infrastructure.Rendering;
 using static MisClipEditor.Infrastructure.FFmpegFormat;
 

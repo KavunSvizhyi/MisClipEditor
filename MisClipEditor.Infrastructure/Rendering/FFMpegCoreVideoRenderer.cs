@@ -1,5 +1,4 @@
 ﻿using FFMpegCore;
-using FFMpegCore.Arguments;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Application.Rendering;
 using System.Text;
@@ -8,10 +7,7 @@ namespace MisClipEditor.Infrastructure.Rendering
 {
     public sealed class FFMpegCoreVideoRenderer(FFmpegFilterGraphBuilder builder) : IVideoRenderer
     {
-        public async Task RenderAsync(
-            RenderRequest request,
-            IProgress<RenderProgress>? progress = null,
-            CancellationToken ct = default)
+        public async Task RenderAsync(RenderRequest request, IProgress<RenderProgress>? progress = null, CancellationToken ct = default)
         {
             var plan = builder.Build(request);
             var outputPath = Path.GetFullPath(request.OutputPath);
@@ -22,6 +18,7 @@ namespace MisClipEditor.Infrastructure.Rendering
                 o.WithCustomArgument(first.Loop
                     ? $"-loop 1 -t {FFmpegFormat.Sec(first.Duration)}"
                     : $"-ss {FFmpegFormat.Sec(first.Start)} -t {FFmpegFormat.Sec(first.Duration)}"));
+
             foreach (var input in plan.Inputs.Skip(1))
                 arguments = arguments.AddFileInput(input.Path, true, o =>
                     o.WithCustomArgument(input.Loop

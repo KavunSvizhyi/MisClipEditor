@@ -176,11 +176,15 @@ namespace MisClipEditor.Desktop.Controls
             return new Rect((Bounds.Width - width) / 2, (Bounds.Height - height) / 2, width, height);
         }
 
-        private Box CurrentBox(Rect frame) => new(
-            new Point(frame.X + (0.5 + PositionX) * frame.Width, frame.Y + (0.5 + PositionY) * frame.Height),
-            FullWidth * frame.Width * ScaleFactor * (1 - CropLeft - CropRight),
-            FullHeight * frame.Height * ScaleFactor * (1 - CropTop - CropBottom),
-            Rotation * Math.PI / 180);
+        private Box CurrentBox(Rect frame)
+        {
+            return new Box(
+                new Point(
+                    frame.X + (0.5 + PositionX) * frame.Width, frame.Y + (0.5 + PositionY) * frame.Height),
+                    FullWidth * frame.Width * ScaleFactor * (1 - CropLeft - CropRight),
+                    FullHeight * frame.Height * ScaleFactor * (1 - CropTop - CropBottom),
+                    Rotation * Math.PI / 180);
+        }
 
         private bool HandleAvailable(Box box, int index)
         {
@@ -192,8 +196,10 @@ namespace MisClipEditor.Desktop.Controls
             return true;
         }
 
-        private Point HandleLocal(Box box, int index) =>
-            new(Handles[index].X * box.Width / 2, Handles[index].Y * box.Height / 2);
+        private Point HandleLocal(Box box, int index)
+        {
+            return new Point(Handles[index].X * box.Width / 2, Handles[index].Y * box.Height / 2);
+        }
 
         private int HitHandle(Box box, Point local)
         {
@@ -466,8 +472,10 @@ namespace MisClipEditor.Desktop.Controls
             InvalidateVisual();
         }
 
-        private void Request(double x, double y, double scale, double rotation, double left, double top, double right, double bottom) =>
+        private void Request(double x, double y, double scale, double rotation, double left, double top, double right, double bottom)
+        {
             TransformRequested?.Invoke(x, y, scale, rotation, left, top, right, bottom);
+        }
 
         private void DoMove(Point point, bool snap)
         {

@@ -3,9 +3,6 @@ using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Application.Services
 {
@@ -62,9 +59,7 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged(description: horizontal ? "Flip horizontally" : "Flip vertically");
         }
 
-        public Clip Add(
-            Guid trackId, Guid assetId, TimeSpan timelineStart,
-            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+        public Clip Add(Guid trackId, Guid assetId, TimeSpan timelineStart, TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
         {
             var clip = session.Require()
                 .AddClip(trackId, assetId, timelineStart, sourceIn, sourceOut);
@@ -236,21 +231,25 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged(description: "Trim clip");
         }
 
+        public void Trim(Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
+        {
+            session.Require().TrimClip(trackId, clipId, timelineStart, sourceIn, sourceOut);
+            session.NotifyChanged(description: "Trim clip");
+        }
+
         public void SetVolume(Guid trackId, Guid clipId, double volume)
         {
             GetTrack(trackId).SetClipVolume(clipId, volume);
             session.NotifyChanged($"volume:{clipId}", "Change volume");
         }
 
-        public void SetTransform(
-            Guid trackId, Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe>? keyframes = null)
+        public void SetTransform(Guid trackId, Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe>? keyframes = null)
         {
             GetTrack(trackId).SetClipTransform(clipId, transform, keyframes);
             session.NotifyChanged($"transform:{clipId}", "Change position and appearance");
         }
 
-        public void SetAnimation(
-            Guid trackId, Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe> keyframes, string description)
+        public void SetAnimation(Guid trackId, Guid clipId, ClipTransform transform, IReadOnlyList<Keyframe> keyframes, string description)
         {
             GetTrack(trackId).SetClipTransform(clipId, transform, keyframes);
             session.NotifyChanged(description: description);
@@ -274,13 +273,6 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged(description: "Move clip");
         }
 
-        public void Trim(
-            Guid trackId, Guid clipId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan sourceOut)
-        {
-            session.Require().TrimClip(trackId, clipId, timelineStart, sourceIn, sourceOut);
-            session.NotifyChanged(description: "Trim clip");
-        }
-
         public void ApplyEffect(Guid trackId, Guid clipId, ClipEffect effect)
         {
             var track = GetTrack(trackId);
@@ -290,9 +282,7 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged($"effect:{clipId}:{effect.GetType().Name}", existed ? "Change effect" : "Add effect");
         }
 
-        public Clip AddOnNewTrack(
-            Guid assetId, int trackGap, TimeSpan timelineStart,
-            TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
+        public Clip AddOnNewTrack(Guid assetId, int trackGap, TimeSpan timelineStart, TimeSpan? sourceIn = null, TimeSpan? sourceOut = null)
         {
             var clip = session.Require().AddClipOnNewTrack(assetId, trackGap, timelineStart, sourceIn, sourceOut);
             session.NotifyChanged(description: "Add clip to new track");
@@ -305,18 +295,14 @@ namespace MisClipEditor.Application.Services
             session.NotifyChanged(description: "Move clip to new track");
         }
 
-        public Clip AddObject(
-            Guid trackId, ObjectContent content, TimeSpan timelineStart, TimeSpan duration,
-            ClipTransform? transform = null)
+        public Clip AddObject(Guid trackId, ObjectContent content, TimeSpan timelineStart, TimeSpan duration, ClipTransform? transform = null)
         {
             var clip = session.Require().AddObject(trackId, content, timelineStart, duration, transform);
             session.NotifyChanged(description: "Add object");
             return clip;
         }
 
-        public Clip AddObjectOnNewTrack(
-            ObjectContent content, int trackGap, TimeSpan timelineStart, TimeSpan duration,
-            ClipTransform? transform = null)
+        public Clip AddObjectOnNewTrack(ObjectContent content, int trackGap, TimeSpan timelineStart, TimeSpan duration, ClipTransform? transform = null)
         {
             var clip = session.Require().AddObjectOnNewTrack(content, trackGap, timelineStart, duration, transform);
             session.NotifyChanged(description: "Add object");
@@ -328,6 +314,7 @@ namespace MisClipEditor.Application.Services
             GetTrack(trackId).SetClipContent(clipId, content);
             session.NotifyChanged($"content:{clipId}", "Change object");
         }
+
 
         private Track GetTrack(Guid trackId) => session.Require().Timeline.GetTrack(trackId);
     }

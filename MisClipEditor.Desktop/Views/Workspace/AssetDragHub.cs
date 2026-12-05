@@ -1,5 +1,4 @@
 ﻿using Avalonia;
-using MisClipEditor.Desktop.ViewModels.Workspace.Panels;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 
 namespace MisClipEditor.Desktop.Views.Workspace

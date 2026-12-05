@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MisClipEditor.Desktop.Services.Contracts
+﻿namespace MisClipEditor.Desktop.Services.Contracts
 {
     public sealed record AutosaveInfo(Guid ProjectId, string ProjectName, string? OriginalPath, DateTimeOffset SavedAt)
     {

@@ -1,7 +1,4 @@
 ﻿using MisClipEditor.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Domain.Media
 {

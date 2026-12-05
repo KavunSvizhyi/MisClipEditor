@@ -88,8 +88,7 @@ namespace MisClipEditor.Infrastructure
             return string.Join(",", f);
         }
 
-        public static string Overlay(
-            ClipTransform transform, IReadOnlyList<Keyframe> keyframes, TimeSpan placeAt, TimeSpan offset)
+        public static string Overlay(ClipTransform transform, IReadOnlyList<Keyframe> keyframes, TimeSpan placeAt, TimeSpan offset)
         {
             var motion = Motion.From(transform, keyframes);
 
@@ -101,8 +100,7 @@ namespace MisClipEditor.Infrastructure
             return $"overlay=x='(W-w)/2+({x})*W':y='(H-h)/2+({y})*H':eof_action=pass:format=auto";
         }
 
-        private static void AddRotationAndOpacity(
-            List<string> f, Motion motion, IReadOnlyList<Keyframe> keyframes, TimeSpan lead)
+        private static void AddRotationAndOpacity(List<string> f, Motion motion, IReadOnlyList<Keyframe> keyframes, TimeSpan lead)
         {
             var rotated = motion.RotationAnimated || Math.Abs(motion.Rotation) > Epsilon;
             var translucent = motion.OpacityAnimated || motion.Opacity < 1 - Epsilon;
@@ -135,8 +133,7 @@ namespace MisClipEditor.Infrastructure
             }
         }
 
-        private static void AddFades(
-            List<string> f, IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration, TimeSpan lead)
+        private static void AddFades(List<string> f, IReadOnlyList<ClipEffect> effects, TimeSpan clipDuration, TimeSpan lead)
         {
             var fadeIns = effects.OfType<FadeInEffect>().ToList();
             var fadeOuts = effects.OfType<FadeOutEffect>().ToList();
@@ -154,7 +151,9 @@ namespace MisClipEditor.Infrastructure
             }
         }
 
-        private static TimeSpan Clamp(TimeSpan fade, TimeSpan clipDuration) =>
-            fade > clipDuration ? clipDuration : fade;
+        private static TimeSpan Clamp(TimeSpan fade, TimeSpan clipDuration)
+        {
+            return fade > clipDuration ? clipDuration : fade;
+        }
     }
 }

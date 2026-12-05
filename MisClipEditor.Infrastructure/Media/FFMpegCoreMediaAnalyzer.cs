@@ -62,7 +62,7 @@ namespace MisClipEditor.Infrastructure.Media
                 return true;
 
             return AudioExtensions.Contains(Path.GetExtension(path))
-                   && ImageCodecs.Contains(video.CodecName);
+                   && ImageCodecs.Contains(video.CodecName!);
         }
     }
 }

@@ -1,10 +1,6 @@
-﻿using Avalonia.Controls;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Application.Abstractions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Help
 {
@@ -43,7 +39,7 @@ namespace MisClipEditor.Desktop.ViewModels.Help
 
         public void Select(HelpPage page) => Page = page;
 
-        partial void OnSelectedTopicChanged(GuideTopicViewModel oldValue, GuideTopicViewModel newValue)
+        partial void OnSelectedTopicChanged(GuideTopicViewModel? oldValue, GuideTopicViewModel newValue)
         {
             oldValue?.Deactivate();
             if (_started && IsGuide) newValue.Activate();

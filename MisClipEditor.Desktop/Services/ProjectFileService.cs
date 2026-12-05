@@ -2,9 +2,6 @@
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.Services
 {
@@ -98,6 +95,7 @@ namespace MisClipEditor.Desktop.Services
             await ReportMissingMediaAsync(session.Require());
             return true;
         }
+
 
         private async Task<bool> TrySaveAsync(string path)
         {

@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using MisClipEditor.Application.Projects;
+﻿using MisClipEditor.Application.Projects;
 using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.ViewModels.Shell;
 

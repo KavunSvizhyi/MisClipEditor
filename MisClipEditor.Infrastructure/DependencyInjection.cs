@@ -4,9 +4,6 @@ using MisClipEditor.Infrastructure.Media;
 using MisClipEditor.Infrastructure.Persistence;
 using MisClipEditor.Infrastructure.Preview;
 using MisClipEditor.Infrastructure.Rendering;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Infrastructure
 {

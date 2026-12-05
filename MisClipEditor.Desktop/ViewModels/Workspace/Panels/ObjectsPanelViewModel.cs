@@ -6,9 +6,6 @@ using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Media;
 using MisClipEditor.Domain.Objects;
 using MisClipEditor.Domain.Projects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Panels
 {

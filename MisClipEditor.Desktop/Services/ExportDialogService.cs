@@ -2,9 +2,6 @@
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Export;
 using MisClipEditor.Desktop.Views.Export;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.Services
 {

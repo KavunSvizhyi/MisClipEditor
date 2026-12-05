@@ -20,8 +20,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
         private readonly IProxyService _proxies;
         private bool _syncing; 
 
-        public SettingsViewModel(
-            ISettingsService settings, IFFmpegToolchain toolchain, IFilePickerService files, IProxyService proxies)
+        public SettingsViewModel(ISettingsService settings, IFFmpegToolchain toolchain, IFilePickerService files, IProxyService proxies)
         {
             _settings = settings;
             _toolchain = toolchain;
@@ -87,10 +86,56 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 
             _ = CheckFfmpegAsync(); 
         }
+
         public IReadOnlyList<PreviewQualityOption> PreviewQualities { get; }
+        public IReadOnlyList<ThemeOption> Themes { get; }
+        public IReadOnlyList<AccentOption> Accents { get; }
+        public IReadOnlyList<ProxyModeOption> ProxyModes { get; }
+        public IReadOnlyList<AutosaveIntervalOption> AutosaveIntervals { get; }
+
 
         [ObservableProperty]
         private PreviewQualityOption? _selectedPreviewQuality;
+
+        [ObservableProperty]
+        private ThemeOption? _selectedTheme;
+
+        [ObservableProperty]
+        private string _accentText;
+
+        [ObservableProperty]
+        private bool _hasAccentError;
+
+        [ObservableProperty]
+        private string _ffmpegFolderText;
+
+        [ObservableProperty]
+        private string _ffmpegStatus = "Checking…";
+
+        [ObservableProperty]
+        private bool _isFfmpegOk;
+
+        [ObservableProperty]
+        private bool _isFfmpegFailed;
+
+        [ObservableProperty]
+        private bool _hasCustomFfmpeg;
+
+        [ObservableProperty]
+        private string _exportFolderText;
+
+        [ObservableProperty]
+        private bool _hasExportFolder;
+
+        [ObservableProperty]
+        private ProxyModeOption? _selectedProxyMode;
+
+        [ObservableProperty]
+        private bool _autosaveEnabled;
+
+        [ObservableProperty]
+        private AutosaveIntervalOption? _selectedAutosaveInterval;
+
 
         partial void OnSelectedPreviewQualityChanged(PreviewQualityOption? value)
         {
@@ -98,23 +143,11 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             _settings.Update(s => s with { PreviewQuality = value.Quality });
         }
 
-        public IReadOnlyList<ThemeOption> Themes { get; }
-        public IReadOnlyList<AccentOption> Accents { get; }
-
-        [ObservableProperty]
-        private ThemeOption? _selectedTheme;
-
         partial void OnSelectedThemeChanged(ThemeOption? value)
         {
             if (value is null) return;
             _settings.Update(s => s with { Theme = value.Mode });
         }
-
-        [ObservableProperty]
-        private string _accentText;
-
-        [ObservableProperty]
-        private bool _hasAccentError;
 
         partial void OnAccentTextChanged(string value)
         {
@@ -165,21 +198,6 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
                 option.IsSelected = string.Equals(option.Hex, hex, StringComparison.OrdinalIgnoreCase);
         }
 
-        [ObservableProperty]
-        private string _ffmpegFolderText;
-
-        [ObservableProperty]
-        private string _ffmpegStatus = "Checking…";
-
-        [ObservableProperty]
-        private bool _isFfmpegOk;
-
-        [ObservableProperty]
-        private bool _isFfmpegFailed;
-
-        [ObservableProperty]
-        private bool _hasCustomFfmpeg;
-
         [RelayCommand]
         private async Task BrowseFfmpegAsync()
         {
@@ -222,8 +240,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             SetFfmpegStatus(result.Found, result.Message);
         }
 
-        private string FfmpegFolderDisplay() =>
-            _toolchain.Folder ?? "System PATH";
+        private string FfmpegFolderDisplay() => _toolchain.Folder ?? "System PATH";
 
         private void BeginFfmpegCheck()
         {
@@ -238,12 +255,6 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             IsFfmpegOk = ok;
             IsFfmpegFailed = !ok;
         }
-
-        [ObservableProperty]
-        private string _exportFolderText;
-
-        [ObservableProperty]
-        private bool _hasExportFolder;
 
         [RelayCommand]
         private async Task BrowseExportFolderAsync()
@@ -264,11 +275,6 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             ExportFolderText = DefaultExportText;
             HasExportFolder = false;
         }
-
-        public IReadOnlyList<ProxyModeOption> ProxyModes { get; }
-
-        [ObservableProperty]
-        private ProxyModeOption? _selectedProxyMode;
 
         partial void OnSelectedProxyModeChanged(ProxyModeOption? value)
         {
@@ -292,23 +298,20 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
             ProxyCacheText = $"Proxy cache size: {FormatSize(size)}";
         }
 
-        private static string FormatSize(long bytes) => bytes switch
+        private static string FormatSize(long bytes)
         {
-            < 1024 * 1024 => $"{bytes / 1024.0:0} KB",
-            < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} MB",
-            _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} GB"
-        };
+            return bytes switch
+            {
+                < 1024 * 1024 => $"{bytes / 1024.0:0} KB",
+                < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024):0.#} MB",
+                _ => $"{bytes / (1024.0 * 1024 * 1024):0.##} GB"
+            };
+        }
 
-        public IReadOnlyList<AutosaveIntervalOption> AutosaveIntervals { get; }
-
-        [ObservableProperty]
-        private bool _autosaveEnabled;
-
-        [ObservableProperty]
-        private AutosaveIntervalOption? _selectedAutosaveInterval;
-
-        partial void OnAutosaveEnabledChanged(bool value) =>
+        partial void OnAutosaveEnabledChanged(bool value)
+        {
             _settings.Update(s => s with { AutosaveEnabled = value });
+        }
 
         partial void OnSelectedAutosaveIntervalChanged(AutosaveIntervalOption? value)
         {

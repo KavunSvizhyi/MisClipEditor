@@ -1,17 +1,11 @@
-﻿using Avalonia.Controls.Documents;
-using Avalonia.Controls.Shapes;
-using Avalonia.Media;
+﻿using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MisClipEditor.Application.Services;
 using MisClipEditor.Desktop.Services.Contracts;
 using MisClipEditor.Desktop.ViewModels.Workspace.Timeline;
 using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Objects;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Runtime.InteropServices.JavaScript;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 {
@@ -112,7 +106,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
         [ObservableProperty]
         private bool _isRectangle;
 
-        /// <summary>false, якщо доріжка кліпа заблокована.</summary>
         [ObservableProperty]
         private bool _isEditable;
 
@@ -155,7 +148,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
             Change(c => c is TextContent t ? t with { Align = value.Align } : c);
         }
 
-        /// <summary>Єдине місце, де вміст об'єкта змінюється з інспектора.</summary>
         private void Change(Func<ObjectContent, ObjectContent> change)
         {
             if (_syncing || _timeline.SelectedClip is not { Content: { } content } clip) return;
@@ -165,12 +157,12 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
 
             try
             {
-                _clips.SetContent(clip.TrackId, clip.Id, updated);   // Changed → усе оновиться з проєкту
+                _clips.SetContent(clip.TrackId, clip.Id, updated); 
             }
             catch (DomainException e)
             {
                 _ = _dialogs.ShowErrorAsync("Could not change object", e.Message);
-                Refresh();   // повертаємо елементи керування до реальних значень
+                Refresh(); 
             }
         }
 
@@ -207,7 +199,6 @@ namespace MisClipEditor.Desktop.ViewModels.Workspace.Inspector
                     case TextContent t:
                         if (TextValue != t.Text) TextValue = t.Text;
 
-                        // Якщо шрифту немає в системі, додаємо його до списку, щоб вибір не загубився
                         if (!Fonts.Contains(t.FontFamily)) Fonts.Add(t.FontFamily);
                         SelectedFont = t.FontFamily;
 

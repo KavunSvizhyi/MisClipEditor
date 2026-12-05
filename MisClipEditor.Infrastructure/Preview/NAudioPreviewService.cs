@@ -1,4 +1,6 @@
-﻿using NAudio.Wave;
+﻿#pragma warning disable CA1416
+
+using NAudio.Wave;
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Domain.Projects;
 
@@ -13,8 +15,7 @@ namespace MisClipEditor.Infrastructure.Preview
 
         private static readonly TimeSpan MaxBuffered = TimeSpan.FromSeconds(2);
 
-        public Task PlayAsync(
-            VideoProject project, TimeSpan from, Action? started = null, CancellationToken ct = default)
+        public Task PlayAsync(VideoProject project, TimeSpan from, Action? started = null, CancellationToken ct = default)
         {
             var plan = AudioPreviewPlanner.Plan(project, from);
             if (plan is null)
@@ -22,7 +23,6 @@ namespace MisClipEditor.Infrastructure.Preview
                 started?.Invoke();  
                 return Task.CompletedTask;
             }
-
             return Task.Run(() => PlayCoreAsync(plan, started, ct), ct);
         }
 
@@ -91,3 +91,5 @@ namespace MisClipEditor.Infrastructure.Preview
         }
     }
 }
+
+#pragma warning restore CA1416

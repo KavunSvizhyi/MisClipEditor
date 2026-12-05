@@ -4,8 +4,7 @@ using MisClipEditor.Desktop.Services.Contracts;
 
 namespace MisClipEditor.Desktop.Services
 {
-    public sealed class ProxyCoordinator(
-        IProxyService proxies, ProjectSession session, ISettingsService settings)
+    public sealed class ProxyCoordinator(IProxyService proxies, ProjectSession session, ISettingsService settings)
     {
         private readonly HashSet<(Guid Id, string Path)> _known = [];
         private Guid? _projectId;
@@ -25,7 +24,8 @@ namespace MisClipEditor.Desktop.Services
 
         private void OnSettingsChanged()
         {
-            if (proxies.Mode == settings.Current.ProxyMode) return;
+            if (proxies.Mode == settings.Current.ProxyMode) 
+                return;
 
             proxies.Mode = settings.Current.ProxyMode;
             _known.Clear(); 

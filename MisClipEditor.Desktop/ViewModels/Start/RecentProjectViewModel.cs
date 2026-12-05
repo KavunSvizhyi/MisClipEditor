@@ -4,9 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using MisClipEditor.Desktop.Formatting;
 using MisClipEditor.Desktop.Services;
 using MisClipEditor.Desktop.Services.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MisClipEditor.Desktop.ViewModels.Start
 {

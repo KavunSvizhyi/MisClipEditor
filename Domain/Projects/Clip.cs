@@ -1,10 +1,6 @@
 ﻿using MisClipEditor.Domain.Common;
 using MisClipEditor.Domain.Effects;
 using MisClipEditor.Domain.Objects;
-using System;
-using System.Collections.Generic;
-using System.Reflection.Metadata;
-using System.Text;
 
 namespace MisClipEditor.Domain.Projects
 {
@@ -35,18 +31,27 @@ namespace MisClipEditor.Domain.Projects
         public Guid AssetId { get; }
 
         public TimeSpan TimelineStart { get; private set; }
+        public TimeSpan TimelineEnd => TimelineStart + Duration;
+        public TimeSpan Duration => ToTimelineLength(SourceOut - SourceIn);
 
         public TimeSpan SourceIn { get; private set; }
         public TimeSpan SourceOut { get; private set; }
 
         public double Volume { get; private set; } = 1.0;
-
         public double Speed { get; private set; } = 1;
 
-        public TimeSpan Duration => ToTimelineLength(SourceOut - SourceIn);
+        public IReadOnlyList<ClipEffect> Effects => _effects;
 
-        internal TimeSpan ToTimelineLength(TimeSpan sourceLength) =>
-            TimeSpan.FromTicks((long)Math.Round(sourceLength.Ticks / Speed));
+        public IReadOnlyList<Keyframe> Keyframes => _keyframes;
+
+        public ClipTransform Transform { get; private set; } = ClipTransform.Identity;
+
+        public ObjectContent? Content { get; private set; }
+        public bool IsObject => Content is not null;
+
+        public bool AudioRemoved { get; private set; }
+
+        public ClipTransition? TransitionIn { get; private set; }
 
         public void SetSpeed(double speed)
         {
@@ -61,53 +66,11 @@ namespace MisClipEditor.Domain.Projects
             Speed = speed;
         }
 
-        private void ScaleKeyframes(double factor)
+        public ClipTemplate ToTemplate(Guid trackId, TrackKind trackKind, TimeSpan offset)
         {
-            if (Math.Abs(factor - 1) < 1e-9) return;
-
-            for (var i = 0; i < _keyframes.Count; i++)
-            {
-                _keyframes[i] = _keyframes[i] with
-                {
-                    Time = TimeSpan.FromTicks((long)Math.Round(_keyframes[i].Time.Ticks * factor))
-                };
-            }
+            return new ClipTemplate(trackId, trackKind, AssetId, offset, SourceIn, SourceOut, 
+                Volume, _effects, Transform, _keyframes, Content, AudioRemoved, Speed);
         }
-        public TimeSpan TimelineEnd => TimelineStart + Duration;
-
-        public IReadOnlyList<ClipEffect> Effects => _effects;
-        public IReadOnlyList<Keyframe> Keyframes => _keyframes;
-
-        public ClipTransform Transform { get; private set; } = ClipTransform.Identity;
-
-        public ObjectContent? Content { get; private set; }
-        public bool IsObject => Content is not null;
-
-        public bool AudioRemoved { get; private set; }
-
-        public void SetAudioRemoved(bool value) => AudioRemoved = value;
-
-        public ClipTemplate ToTemplate(Guid trackId, TrackKind trackKind, TimeSpan offset) =>
-            new(trackId, trackKind, AssetId, offset, SourceIn, SourceOut, Volume,
-                _effects.ToArray(), Transform, _keyframes.ToArray(), Content, AudioRemoved, Speed);
-
-        internal static Clip FromTemplate(ClipTemplate template, TimeSpan start)
-        {
-            var clip = new Clip(template.AssetId, start, template.SourceIn, template.SourceOut, content: template.Content);
-
-            if (template.Speed != 1) clip.SetSpeed(template.Speed);
-
-            clip.SetVolume(template.Volume);
-            clip.SetTransform(template.Transform, template.Keyframes);
-            clip.SetAudioRemoved(template.AudioRemoved);
-
-            foreach (var effect in template.Effects)
-                clip.AddEffect(effect);
-
-            return clip;
-        }
-
-        public ClipTransition? TransitionIn { get; private set; }
 
         public void SetTransitionIn(ClipTransition? transition)
         {
@@ -122,8 +85,12 @@ namespace MisClipEditor.Domain.Projects
             TransitionIn = transition;
         }
 
-        public static Clip CreateObject(ObjectContent content, TimeSpan timelineStart, TimeSpan duration) =>
-            new(Guid.Empty, timelineStart, TimeSpan.Zero, duration, null, content);
+        public void SetAudioRemoved(bool value) => AudioRemoved = value;
+
+        public static Clip CreateObject(ObjectContent content, TimeSpan timelineStart, TimeSpan duration)
+        {
+            return new Clip(Guid.Empty, timelineStart, TimeSpan.Zero, duration, null, content);
+        }
 
         public void SetContent(ObjectContent content)
         {
@@ -155,72 +122,39 @@ namespace MisClipEditor.Domain.Projects
             }
         }
 
-        private static void ValidateTransform(ClipTransform transform)
-        {
-            const double eps = 1e-9;
-
-            static bool IsCrop(double value) =>
-                double.IsFinite(value) && value >= 0 && value <= TransformLimits.MaxCrop + eps;
-
-            var valid = double.IsFinite(transform.X) && double.IsFinite(transform.Y)
-                        && double.IsFinite(transform.Scale) && double.IsFinite(transform.Rotation)
-                        && double.IsFinite(transform.Opacity)
-                        && Math.Abs(transform.X) <= TransformLimits.MaxOffset
-                        && Math.Abs(transform.Y) <= TransformLimits.MaxOffset
-                        && transform.Scale is >= TransformLimits.MinScale and <= TransformLimits.MaxScale
-                        && Math.Abs(transform.Rotation) <= TransformLimits.MaxRotation
-                        && transform.Opacity is >= TransformLimits.MinOpacity and <= TransformLimits.MaxOpacity
-                        && IsCrop(transform.CropLeft) && IsCrop(transform.CropRight)
-                        && IsCrop(transform.CropTop) && IsCrop(transform.CropBottom)
-                        && transform.CropLeft + transform.CropRight <= TransformLimits.MaxCrop + eps
-                        && transform.CropTop + transform.CropBottom <= TransformLimits.MaxCrop + eps;
-
-            if (!valid)
-                throw new DomainException("The clip position, scale, rotation, opacity, or crop is invalid.");
-        }
-
-        private static List<Keyframe> NormalizeKeyframes(IReadOnlyList<Keyframe> keyframes)
-        {
-            if (keyframes.Count > TransformLimits.MaxKeyframes)
-                throw new DomainException($"A clip cannot have more than {TransformLimits.MaxKeyframes} keyframes.");
-
-            var sorted = keyframes.OrderBy(k => k.Time).ToList();
-
-            for (var i = 0; i < sorted.Count; i++)
-            {
-                var key = sorted[i];
-
-                if (key.Time.Duration() > TransformLimits.MaxKeyframeTime)
-                    throw new DomainException("The keyframe time is invalid.");
-
-                if (!Enum.IsDefined(key.Easing))
-                    throw new DomainException("Unknown keyframe easing.");
-
-                ValidateTransform(new ClipTransform(key.X, key.Y, key.Scale, key.Rotation, key.Opacity));
-
-                if (i > 0 && key.Time == sorted[i - 1].Time)
-                    throw new DomainException("Two keyframes cannot have the same timestamp.");
-            }
-
-            return sorted;
-        }
-
-        private void ShiftKeyframes(TimeSpan delta)
-        {
-            if (delta == TimeSpan.Zero) return;
-
-            for (var i = 0; i < _keyframes.Count; i++)
-                _keyframes[i] = _keyframes[i] with { Time = _keyframes[i].Time + delta };
-        }
-
         public void AddEffect(ClipEffect effect) => _effects.Add(effect);
 
         public void RemoveEffect(ClipEffect effect) => _effects.Remove(effect);
 
+
+        internal TimeSpan ToTimelineLength(TimeSpan sourceLength)
+        {
+            return TimeSpan.FromTicks((long)Math.Round(sourceLength.Ticks / Speed));
+        }
+
+        internal static Clip FromTemplate(ClipTemplate template, TimeSpan start)
+        {
+            var clip = new Clip(template.AssetId, start, template.SourceIn, template.SourceOut, content: template.Content);
+
+            if (template.Speed != 1) 
+                clip.SetSpeed(template.Speed);
+
+            clip.SetVolume(template.Volume);
+            clip.SetTransform(template.Transform, template.Keyframes);
+            clip.SetAudioRemoved(template.AudioRemoved);
+
+            foreach (var effect in template.Effects)
+                clip.AddEffect(effect);
+
+            return clip;
+        }
+
         internal Clip CreateCopy(TimeSpan timelineStart)
         {
             var copy = new Clip(AssetId, timelineStart, SourceIn, SourceOut, content: Content);
-            if (Speed != 1) copy.SetSpeed(Speed);
+
+            if (Speed != 1) 
+                copy.SetSpeed(Speed);
             copy.SetVolume(Volume);
             copy.SetTransform(Transform, _keyframes);
             copy.SetAudioRemoved(AudioRemoved);
@@ -277,10 +211,12 @@ namespace MisClipEditor.Domain.Projects
                 right._keyframes.AddRange(rightKeys);
             }
 
-            foreach (var effect in _effects.Where(e => e is not FadeInEffect)) right.AddEffect(effect);
+            foreach (var effect in _effects.Where(e => e is not FadeInEffect)) 
+                right.AddEffect(effect);
             _effects.RemoveAll(e => e is FadeOutEffect);
 
             SourceOut = SourceIn + sourceOffset;
+
             return right;
         }
 
@@ -309,10 +245,86 @@ namespace MisClipEditor.Domain.Projects
                 throw new DomainException("The effect parameters are invalid.");
 
             var index = _effects.FindIndex(e => e.GetType() == effect.GetType());
+
             if (index >= 0)
                 _effects[index] = effect;
             else
                 _effects.Add(effect);
+        }
+
+
+        private void ShiftKeyframes(TimeSpan delta)
+        {
+            if (delta == TimeSpan.Zero) 
+                return;
+
+            for (var i = 0; i < _keyframes.Count; i++)
+                _keyframes[i] = _keyframes[i] with { Time = _keyframes[i].Time + delta };
+        }
+
+        private static List<Keyframe> NormalizeKeyframes(IReadOnlyList<Keyframe> keyframes)
+        {
+            if (keyframes.Count > TransformLimits.MaxKeyframes)
+                throw new DomainException($"A clip cannot have more than {TransformLimits.MaxKeyframes} keyframes.");
+
+            var sorted = keyframes.OrderBy(k => k.Time).ToList();
+
+            for (var i = 0; i < sorted.Count; i++)
+            {
+                var key = sorted[i];
+
+                if (key.Time.Duration() > TransformLimits.MaxKeyframeTime)
+                    throw new DomainException("The keyframe time is invalid.");
+
+                if (!Enum.IsDefined(key.Easing))
+                    throw new DomainException("Unknown keyframe easing.");
+
+                ValidateTransform(new ClipTransform(key.X, key.Y, key.Scale, key.Rotation, key.Opacity));
+
+                if (i > 0 && key.Time == sorted[i - 1].Time)
+                    throw new DomainException("Two keyframes cannot have the same timestamp.");
+            }
+
+            return sorted;
+        }
+
+        private static void ValidateTransform(ClipTransform transform)
+        {
+            const double eps = 1e-9;
+
+            static bool IsCrop(double value) =>
+                double.IsFinite(value) && value >= 0 && value <= TransformLimits.MaxCrop + eps;
+
+            var valid = double.IsFinite(transform.X) 
+                        && double.IsFinite(transform.Y)
+                        && double.IsFinite(transform.Scale) 
+                        && double.IsFinite(transform.Rotation)
+                        && double.IsFinite(transform.Opacity)
+                        && Math.Abs(transform.X) <= TransformLimits.MaxOffset
+                        && Math.Abs(transform.Y) <= TransformLimits.MaxOffset
+                        && transform.Scale is >= TransformLimits.MinScale and <= TransformLimits.MaxScale
+                        && Math.Abs(transform.Rotation) <= TransformLimits.MaxRotation
+                        && transform.Opacity is >= TransformLimits.MinOpacity and <= TransformLimits.MaxOpacity
+                        && IsCrop(transform.CropLeft) && IsCrop(transform.CropRight)
+                        && IsCrop(transform.CropTop) && IsCrop(transform.CropBottom)
+                        && transform.CropLeft + transform.CropRight <= TransformLimits.MaxCrop + eps
+                        && transform.CropTop + transform.CropBottom <= TransformLimits.MaxCrop + eps;
+
+            if (!valid)
+                throw new DomainException("The clip position, scale, rotation, opacity, or crop is invalid.");
+        }
+
+        private void ScaleKeyframes(double factor)
+        {
+            if (Math.Abs(factor - 1) < 1e-9) return;
+
+            for (var i = 0; i < _keyframes.Count; i++)
+            {
+                _keyframes[i] = _keyframes[i] with
+                {
+                    Time = TimeSpan.FromTicks((long)Math.Round(_keyframes[i].Time.Ticks * factor))
+                };
+            }
         }
 
         private static void ValidateRange(TimeSpan start, TimeSpan sourceIn, TimeSpan sourceOut)

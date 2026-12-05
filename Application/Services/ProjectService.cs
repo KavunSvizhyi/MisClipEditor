@@ -8,10 +8,7 @@ using System.Text;
 
 namespace MisClipEditor.Application.Services
 {
-    public sealed class ProjectService(
-        IProjectRepository repository,
-        IVideoRenderer renderer,
-        ProjectSession session)
+    public sealed class ProjectService(IProjectRepository repository, IVideoRenderer renderer, ProjectSession session)
     {
         public async Task RecoverAsync(string recoveryFilePath, string? originalPath, CancellationToken ct = default)
         {
@@ -48,11 +45,7 @@ namespace MisClipEditor.Application.Services
             session.Open(project, filePath);
         }
 
-        public Task RenderAsync(
-            string outputPath,
-            RenderSettings settings,
-            IProgress<RenderProgress>? progress = null,
-            CancellationToken ct = default)
+        public Task RenderAsync(string outputPath, RenderSettings settings, IProgress<RenderProgress>? progress = null, CancellationToken ct = default)
         {
             var project = session.Require();
             if (project.Timeline.Duration == TimeSpan.Zero)

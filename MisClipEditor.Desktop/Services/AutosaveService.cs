@@ -2,10 +2,7 @@
 using MisClipEditor.Application.Abstractions;
 using MisClipEditor.Application.Projects;
 using MisClipEditor.Desktop.Services.Contracts;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
 using System.Text.Json;
 
 namespace MisClipEditor.Desktop.Services
@@ -88,8 +85,11 @@ namespace MisClipEditor.Desktop.Services
             try { _tail.Wait(TimeSpan.FromSeconds(2)); } catch { }
         }
 
-        private static TimeSpan IntervalOf(AppSettings settings) =>
-            TimeSpan.FromSeconds(Math.Clamp(settings.AutosaveIntervalSeconds, 5, 3600));
+
+        private static TimeSpan IntervalOf(AppSettings settings)
+        {
+            return TimeSpan.FromSeconds(Math.Clamp(settings.AutosaveIntervalSeconds, 5, 3600));
+        }
 
         private void OnSettingsChanged()
         {
@@ -171,8 +171,10 @@ namespace MisClipEditor.Desktop.Services
             Changed?.Invoke();
         }
 
-        private void Enqueue(Func<Task> work) =>
+        private void Enqueue(Func<Task> work)
+        {
             _tail = _tail.ContinueWith(_ => work(), TaskScheduler.Default).Unwrap();
+        }
 
         private async Task WriteAsync(string data, AutosaveInfo info)
         {
