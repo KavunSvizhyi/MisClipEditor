@@ -248,10 +248,10 @@
             new("Proxies for Preview",
                 "Smaller copies of demanding videos make playback smoother.",
                 [
-                    "For video above Full HD resolution (such as 4K), the application creates a smaller copy (proxy) in the background and uses it in the player. The tile in the Media tab shows progress, such as “Proxy: 45%,” followed by “Proxy ready.”",
+                    "For video above HD resolution (such as 4K), the application creates a smaller copy (proxy) in the background and uses it in the player. The tile in the Media tab shows progress, such as “Proxy: 45%,” followed by “Proxy ready.”",
                     "Until the proxy is ready, preview uses the original file. Proxy creation runs in the background and does not block your work. Proxies are stored on disk and reused in future projects and sessions.",
                     "Exports always use the original files, so proxies do not affect the quality of the finished video.",
-                    "In Settings, you can disable proxies, enable them for all videos (useful for demanding codecs such as HEVC, even at Full HD), and clear the cache."
+                    "In Settings, you can disable proxies, enable them for all videos (useful for demanding codecs such as HEVC, even at HD), and clear the cache."
                 ],
                 "proxi.mp4"),
 
