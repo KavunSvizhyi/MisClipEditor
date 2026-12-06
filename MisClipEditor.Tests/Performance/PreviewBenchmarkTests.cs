@@ -135,7 +135,6 @@ public class PreviewBenchmarkTests(MediaLab lab, ITestOutputHelper output) : ICl
     [InlineData(3840, 2160)]
     public async Task Proxy_BuildsUsableFileForEverySourceResolution(int width, int height)
     {
-        // Проксі кладуться в реальний кеш користувача (LocalAppData\VideoEditor\proxies): це невеликі файли
         var asset = lab.Asset(lab.Video(width, height, 5));
         using var proxies = new FFmpegProxyService { Mode = ProxyMode.All };
 

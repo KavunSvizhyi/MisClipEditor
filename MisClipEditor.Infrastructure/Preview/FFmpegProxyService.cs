@@ -41,7 +41,7 @@ namespace MisClipEditor.Infrastructure.Preview
         private readonly Channel<Entry> _queue = Channel.CreateUnbounded<Entry>();
         private readonly CancellationTokenSource _lifetime = new();
         private readonly string _folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VideoEditor", "proxies");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MisClipEditor", "proxies");
 
         private ProxyMode _mode = ProxyMode.Off;
         private Entry? _current;

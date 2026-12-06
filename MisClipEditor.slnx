@@ -1,18 +1,10 @@
 <Solution>
-  <Folder Name="/Core/">
-    <Project Path="Application/MisClipEditor.Application.csproj" />
-    <Project Path="Domain/MisClipEditor.Domain.csproj" />
-  </Folder>
-  <Folder Name="/Infrastructure/">
-    <Project Path="MisClipEditor.Infrastructure/MisClipEditor.Infrastructure.csproj" Id="87b31415-2c43-43dc-a10a-c018f4c72740" />
-  </Folder>
-  <Folder Name="/Presentation/">
-    <Project Path="MisClipEditor.Desktop/MisClipEditor.Desktop.csproj" Id="d8c6196f-a4bc-49d5-8adb-d1afbea8f464" />
-  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
   </Folder>
-  <Folder Name="/Tests/">
-    <Project Path="MisClipEditor.Tests/MisClipEditor.Tests.csproj" Id="926cbb51-b807-4d2a-8b1c-bd25a7bb3813" />
-  </Folder>
+  <Project Path="Application/MisClipEditor.Application.csproj" />
+  <Project Path="Domain/MisClipEditor.Domain.csproj" />
+  <Project Path="MisClipEditor.Desktop/MisClipEditor.Desktop.csproj" Id="d8c6196f-a4bc-49d5-8adb-d1afbea8f464" />
+  <Project Path="MisClipEditor.Infrastructure/MisClipEditor.Infrastructure.csproj" Id="87b31415-2c43-43dc-a10a-c018f4c72740" />
+  <Project Path="MisClipEditor.Tests/MisClipEditor.Tests.csproj" Id="926cbb51-b807-4d2a-8b1c-bd25a7bb3813" />
 </Solution>

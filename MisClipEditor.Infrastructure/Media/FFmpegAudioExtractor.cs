@@ -8,7 +8,7 @@ namespace MisClipEditor.Infrastructure.Media
     public sealed class FFmpegAudioExtractor : IAudioExtractor
     {
         private static readonly string Folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VideoEditor", "extracted-audio");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MisClipEditor", "extracted-audio");
 
         public async Task<string> ExtractAsync(string videoPath, CancellationToken ct = default)
         {

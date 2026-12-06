@@ -53,7 +53,7 @@ namespace MisClipEditor.Desktop.ViewModels.Settings
 
             Accents =
             [
-                new AccentOption("Default", null, Color.Parse("#4C8DFF")),
+                new AccentOption("Default", "#4C8DFF", Color.Parse("#4C8DFF")),
                 new AccentOption("Purple", "#8B5CF6", Color.Parse("#8B5CF6")),
                 new AccentOption("Teal", "#14B8A6", Color.Parse("#14B8A6")),
                 new AccentOption("Green", "#22C55E", Color.Parse("#22C55E")),

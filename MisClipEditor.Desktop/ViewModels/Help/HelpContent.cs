@@ -128,7 +128,7 @@
                 [
                     "Select visual clips (video, image, text, shape) and press Shift+H to flip them horizontally or Shift+V to flip them vertically. The buttons are on the timeline toolbar. Pressing it again on clips that are already flipped flips them back.",
                     "Select video clips with sound and press Ctrl+E (or the speaker button on the toolbar) to extract the audio. The sound is copied to a separate audio file without re-encoding, added to the Media panel and placed on the first free audio track at the same position. The video clip becomes completely silent.",
-                    "Extracted audio files are stored in %LOCALAPPDATA%\\VideoEditor\\extracted-audio. Ctrl+Z undoes the whole extraction at once."
+                    "Extracted audio files are stored in %LOCALAPPDATA%\\MisClipEditor\\extracted-audio. Ctrl+Z undoes the whole extraction at once."
                 ],
                 "flip.mp4"),
 

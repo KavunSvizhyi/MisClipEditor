@@ -93,7 +93,7 @@ namespace MisClipEditor.Desktop.Services
                 AllowMultiple = false,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("VideoEditor project") { Patterns = ["*.mce"] }
+                    new FilePickerFileType("MisClip project") { Patterns = ["*.mce"] }
                 ]
             });
 
